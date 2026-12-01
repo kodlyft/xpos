@@ -1,0 +1,337 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:template_name",
+ "creation": "2026-12-01 10:00:00.000000",
+ "description": "Barcode label layout designed in the X POS Label Designer.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_name",
+  "is_default",
+  "column_break_ident",
+  "pos_profile",
+  "disabled",
+  "section_stock",
+  "label_width",
+  "label_height",
+  "columns",
+  "column_break_stock",
+  "column_gap",
+  "row_gap",
+  "left_margin",
+  "column_break_offset",
+  "offset_x",
+  "offset_y",
+  "section_printer",
+  "output_mode",
+  "dpi",
+  "html_page_rotation",
+  "html_media",
+  "transport",
+  "column_break_printer",
+  "printer_ip",
+  "printer_port",
+  "column_break_tspl",
+  "tspl_direction",
+  "tspl_speed",
+  "tspl_density",
+  "section_data",
+  "price_list",
+  "column_break_data",
+  "price_decimals",
+  "show_currency_symbol",
+  "section_layout",
+  "layout_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Template Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "0",
+   "description": "Used when no template is chosen and the POS Profile has none of its own.",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Default Template"
+  },
+  {
+   "fieldname": "column_break_ident",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Make this the default template for one POS Profile.",
+   "fieldname": "pos_profile",
+   "fieldtype": "Link",
+   "label": "Default for POS Profile",
+   "options": "POS Profile"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
+  },
+  {
+   "fieldname": "section_stock",
+   "fieldtype": "Section Break",
+   "label": "Label Stock (mm)"
+  },
+  {
+   "default": "32",
+   "fieldname": "label_width",
+   "fieldtype": "Float",
+   "label": "Label Width (mm)",
+   "reqd": 1
+  },
+  {
+   "default": "25",
+   "fieldname": "label_height",
+   "fieldtype": "Float",
+   "label": "Label Height (mm)",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "columns",
+   "fieldtype": "Int",
+   "label": "Labels Across (Columns)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_stock",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "2",
+   "description": "Horizontal liner gap between two labels in a row.",
+   "fieldname": "column_gap",
+   "fieldtype": "Float",
+   "label": "Column Gap (mm)"
+  },
+  {
+   "default": "2",
+   "description": "Vertical liner gap between rows (TSPL GAP).",
+   "fieldname": "row_gap",
+   "fieldtype": "Float",
+   "label": "Row Gap (mm)"
+  },
+  {
+   "default": "0",
+   "description": "Liner width left of the first label column.",
+   "fieldname": "left_margin",
+   "fieldtype": "Float",
+   "label": "Left Margin (mm)"
+  },
+  {
+   "fieldname": "column_break_offset",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "description": "Calibration shift of the whole print to the right (negative moves left).",
+   "fieldname": "offset_x",
+   "fieldtype": "Float",
+   "label": "Offset X (mm)"
+  },
+  {
+   "default": "0",
+   "description": "Calibration shift of the whole print down (negative moves up).",
+   "fieldname": "offset_y",
+   "fieldtype": "Float",
+   "label": "Offset Y (mm)"
+  },
+  {
+   "fieldname": "section_printer",
+   "fieldtype": "Section Break",
+   "label": "Printer"
+  },
+  {
+   "default": "HTML",
+   "description": "HTML prints through the browser and printer driver. TSPL sends native commands to TSC/Xprinter style thermal printers.",
+   "fieldname": "output_mode",
+   "fieldtype": "Select",
+   "label": "Output Mode",
+   "options": "HTML\nTSPL",
+   "reqd": 1
+  },
+  {
+   "default": "203",
+   "fieldname": "dpi",
+   "fieldtype": "Select",
+   "label": "Printer Resolution (dpi)",
+   "options": "203\n300\n600"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.output_mode=='HTML'",
+   "description": "If labels print sideways or across label gaps, set 90 or 270: the page is sent portrait-shaped and the content is turned to match the driver.",
+   "fieldname": "html_page_rotation",
+   "fieldtype": "Select",
+   "label": "HTML Page Rotation",
+   "options": "0\n90\n270"
+  },
+  {
+   "default": "Labels with gaps",
+   "depends_on": "eval:doc.output_mode=='HTML'",
+   "description": "Labels with gaps: each printed page is one label tall and the driver must be set to the same media type with the gap set to Row Gap, so the printer re-aligns on every gap. Continuous: each page is label + row gap tall and the driver must be set to continuous media (no gap sensing); small measuring errors add up over long runs.",
+   "fieldname": "html_media",
+   "fieldtype": "Select",
+   "label": "HTML Paper Feed",
+   "options": "Labels with gaps\nContinuous"
+  },
+  {
+   "default": "WebUSB",
+   "depends_on": "eval:doc.output_mode=='TSPL'",
+   "fieldname": "transport",
+   "fieldtype": "Select",
+   "label": "TSPL Connection",
+   "options": "Network\nWebUSB"
+  },
+  {
+   "fieldname": "column_break_printer",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.output_mode=='TSPL' && doc.transport=='Network'",
+   "fieldname": "printer_ip",
+   "fieldtype": "Data",
+   "label": "Printer IP / Host"
+  },
+  {
+   "default": "9100",
+   "depends_on": "eval:doc.output_mode=='TSPL' && doc.transport=='Network'",
+   "fieldname": "printer_port",
+   "fieldtype": "Int",
+   "label": "Printer Port"
+  },
+  {
+   "fieldname": "column_break_tspl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.output_mode=='TSPL'",
+   "description": "1 prints the label the right way up as it leaves most desktop printers.",
+   "fieldname": "tspl_direction",
+   "fieldtype": "Select",
+   "label": "TSPL Direction",
+   "options": "0\n1"
+  },
+  {
+   "default": "4",
+   "depends_on": "eval:doc.output_mode=='TSPL'",
+   "fieldname": "tspl_speed",
+   "fieldtype": "Int",
+   "label": "TSPL Speed"
+  },
+  {
+   "default": "8",
+   "depends_on": "eval:doc.output_mode=='TSPL'",
+   "fieldname": "tspl_density",
+   "fieldtype": "Int",
+   "label": "TSPL Density (0-15)"
+  },
+  {
+   "fieldname": "section_data",
+   "fieldtype": "Section Break",
+   "label": "Data"
+  },
+  {
+   "description": "Leave empty to use the POS Profile price list.",
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "label": "Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "column_break_data",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "price_decimals",
+   "fieldtype": "Int",
+   "label": "Price Decimals"
+  },
+  {
+   "default": "0",
+   "fieldname": "show_currency_symbol",
+   "fieldtype": "Check",
+   "label": "Show Currency Symbol"
+  },
+  {
+   "fieldname": "section_layout",
+   "fieldtype": "Section Break",
+   "label": "Layout"
+  },
+  {
+   "description": "Element list maintained by the Label Designer in X POS.",
+   "fieldname": "layout_json",
+   "fieldtype": "JSON",
+   "label": "Layout JSON"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "X POS",
+ "name": "XPOS Label Template",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Stock Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Item Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Stock User"
+  },
+  {
+   "read": 1,
+   "role": "Sales User"
+  },
+  {
+   "read": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "template_name",
+ "track_changes": 1
+}

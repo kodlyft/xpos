@@ -104,6 +104,7 @@ import {
 	BarChart3,
 	Banknote,
 	ScanBarcode,
+	PenTool,
 	ScrollText,
 } from "lucide-vue-next";
 
@@ -242,6 +243,7 @@ const purchaseNavItems = [
 const toolsNavItems = [
 	{ route: "/price-checker", label: __("Price Checker"), icon: ScanBarcode, show: true },
 	{ route: "/barcode-print", label: __("Barcode Printer"), icon: Printer, show: true },
+	{ route: "/label-designer", label: __("Label Designer"), icon: PenTool, show: true },
 ];
 
 const financeNavItems = computed(() => [

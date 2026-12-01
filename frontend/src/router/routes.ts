@@ -15,6 +15,7 @@ const BankDropView = () => import("@/views/BankDropView.vue");
 const LoginView = () => import("@/views/LoginView.vue");
 const ResetPasswordView = () => import("@/views/ResetPasswordView.vue");
 const BarcodePrintView = () => import("@/views/BarcodePrintView.vue");
+const LabelDesignerView = () => import("@/views/LabelDesignerView.vue");
 const RolePermissionsView = () => import("@/views/RolePermissionsView.vue");
 import { RouteRecordRaw } from "vue-router";
 
@@ -76,6 +77,12 @@ const routes: RouteRecordRaw[] = [
 		name: "barcode-print",
 		component: BarcodePrintView,
 		meta: { title: "Barcode Printer", requiresAuth: true },
+	},
+	{
+		path: "/label-designer",
+		name: "label-designer",
+		component: LabelDesignerView,
+		meta: { title: "Label Designer", requiresAuth: true },
 	},
 	{
 		path: "/purchase-order",

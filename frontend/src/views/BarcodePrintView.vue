@@ -38,76 +38,72 @@
 					</div>
 
 					<div
-						class="space-y-3 rounded-2xl border border-border bg-surface-raised p-3 shadow-raised"
+						class="space-y-2 rounded-2xl border border-border bg-surface-raised p-3 shadow-raised"
 					>
-						<div class="grid grid-cols-2 gap-2">
-							<div>
-								<label class="mb-1 block text-xs font-semibold text-muted-foreground">
-									{{ __("Barcode Type") }}
-								</label>
-								<Select
-									v-model="barcodeType"
-									:items="barcodeTypeOptions"
-									:aria-label="__('Barcode Type')"
-								/>
-							</div>
-							<div>
-								<label class="mb-1 block text-xs font-semibold text-muted-foreground">
-									{{ __("Label Size") }}
-								</label>
-								<Select
-									v-model="labelSize"
-									:items="labelSizeOptions"
-									:aria-label="__('Label Size')"
-								/>
-							</div>
-						</div>
-
-						<div v-if="labelSize === 'custom'" class="grid grid-cols-2 gap-2">
-							<div>
-								<label class="mb-1 block text-xs font-semibold text-muted-foreground">
-									{{ __("Width (mm)") }}
-								</label>
-								<NumberInput
-									:allow-decimal="false"
-									v-model="customWidth"
-									:min="10"
-									:max="200"
-									class="h-10 w-full rounded-lg border border-border bg-card px-2 text-sm shadow-inset focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/12"
-								/>
-							</div>
-							<div>
-								<label class="mb-1 block text-xs font-semibold text-muted-foreground">
-									{{ __("Height (mm)") }}
-								</label>
-								<NumberInput
-									:allow-decimal="false"
-									v-model="customHeight"
-									:min="10"
-									:max="200"
-									class="h-10 w-full rounded-lg border border-border bg-card px-2 text-sm shadow-inset focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/12"
-								/>
-							</div>
-						</div>
-
-						<div class="flex items-center gap-4">
-							<label class="flex cursor-pointer items-center gap-2 text-sm">
-								<Checkbox
-									:checked="showPrice"
-									@update:checked="showPrice = Boolean($event)"
-									class="rounded"
-								/>
-								<span class="select-none">{{ __("Show Price") }}</span>
+						<div class="flex items-center justify-between gap-2">
+							<label class="text-xs font-semibold text-muted-foreground">
+								{{ __("Label Template") }}
 							</label>
-							<label class="flex cursor-pointer items-center gap-2 text-sm">
-								<Checkbox
-									:checked="includeQR"
-									@update:checked="includeQR = Boolean($event)"
-									class="rounded"
-								/>
-								<span class="select-none">{{ __("Include QR Code") }}</span>
-							</label>
+							<button
+								type="button"
+								class="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+								@click="openDesigner(selectedTemplate?.name)"
+							>
+								<PenTool class="size-3.5" aria-hidden="true" />
+								{{ selectedTemplate ? __("Edit in Designer") : __("Open Designer") }}
+							</button>
 						</div>
+						<Select
+							v-model="selectedTemplateName"
+							:items="templateOptions"
+							:placeholder="templates.length ? __('Choose a template') : __('No templates yet')"
+							:disabled="templates.length === 0"
+							:aria-label="__('Label Template')"
+						/>
+						<template v-if="selectedTemplate">
+							<div class="space-y-0.5 text-xs text-muted-foreground">
+								<p class="tabular-nums">
+									{{ selectedTemplate.label_width }} x
+									{{ selectedTemplate.label_height }} mm, {{ selectedTemplate.columns }}
+									{{ __("across") }}, {{ selectedTemplate.dpi }} dpi
+								</p>
+								<p v-if="selectedTemplate.output_mode === 'HTML'">
+									{{ __("Printer paper") }}:
+									<span class="font-mono tabular-nums"
+										>{{ paperSize.width }} x {{ paperSize.height }} mm</span
+									>,
+									{{
+										selectedTemplate.html_media === "Continuous"
+											? __("continuous media")
+											: __("labels with gaps, gap {0} mm", [selectedTemplate.row_gap])
+									}}
+								</p>
+								<p v-else>TSPL, {{ transportLabel }}</p>
+							</div>
+							<div
+								class="flex justify-center rounded-xl border border-border bg-surface-sunken p-2 shadow-inset"
+								v-html="templatePreview"
+							/>
+							<div class="grid grid-cols-2 gap-2">
+								<Button
+									variant="outline"
+									class="h-9 rounded-lg text-xs"
+									:disabled="isPrinting"
+									@click="printCalibration"
+								>
+									<Crosshair class="size-4" />
+									{{ __("Calibration Strip") }}
+								</Button>
+								<Button
+									variant="outline"
+									class="h-9 rounded-lg text-xs"
+									@click="helpOpen = true"
+								>
+									<CircleHelp class="size-4" />
+									{{ __("Printer Setup Help") }}
+								</Button>
+							</div>
+						</template>
 					</div>
 				</div>
 
@@ -174,7 +170,7 @@
 						v-if="items.length"
 						class="shrink-0 rounded-lg border border-border bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums"
 					>
-						{{ items.length }} {{ __("item(s)") }} &middot; {{ totalLabels }} {{ __("label(s)") }}
+						{{ items.length }} {{ __("item(s)") }}, {{ totalLabels }} {{ __("label(s)") }}
 					</span>
 				</div>
 
@@ -270,7 +266,7 @@
 					</Button>
 					<Button
 						class="h-12 flex-1 rounded-xl text-base font-semibold shadow-primary"
-						:disabled="items.length === 0 || isPrinting"
+						:disabled="items.length === 0 || isPrinting || !selectedTemplate"
 						@click="printLabels"
 					>
 						<Printer class="size-4.5" />
@@ -279,21 +275,37 @@
 				</div>
 			</section>
 		</div>
-		<div ref="printContainer" class="hidden"></div>
+		<LabelPrinterHelp v-model:open="helpOpen" :template="selectedTemplate" />
 	</div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from "vue";
-import { call } from "@/services/api";
+import { ref, computed, onMounted, nextTick, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { call, showError, showSuccess } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { __ } from "@/lib/translate";
-import { Search, Plus, Minus, X, Printer, Trash2, Barcode, Package } from "lucide-vue-next";
-import Checkbox from "@/components/ui/checkbox/Checkbox.vue";
+import {
+	Search,
+	Plus,
+	Minus,
+	X,
+	Printer,
+	Trash2,
+	Barcode,
+	Package,
+	PenTool,
+	Crosshair,
+	CircleHelp,
+} from "lucide-vue-next";
 import { Select } from "@/components/ui/select";
 import { NumberInput } from "@/components/ui/number-input";
+import LabelPrinterHelp from "@/components/labels/LabelPrinterHelp.vue";
 import { usePosStore } from "@/stores/posStore";
-import { formatWithSymbol } from "@/composables/useCurrency";
+import { fetchDefaultTemplateName, fetchTemplates } from "@/services/labels/api";
+import { driverPaperSize, renderLabelSvg } from "@/services/labels/renderLabel";
+import { printWithTemplate } from "@/services/labels/transports";
+import type { LabelRecord, LabelTemplate, PrintItem } from "@/services/labels/types";
 
 interface ItemBarcode {
 	barcode: string;
@@ -315,34 +327,8 @@ interface SearchResult {
 	barcodes?: ItemBarcode[];
 }
 
-interface LabelData {
-	item_code: string;
-	item_name: string;
-	barcode_value: string;
-	barcode_uri: string;
-	qrcode_uri: string;
-	price: number;
-	currency: string;
-	uom: string;
-}
-
 const ITEM_CODE_VALUE = "__item_code__";
-
-const barcodeTypeOptions = [
-	{ label: "CODE 128", value: "code128" },
-	{ label: "CODE 39", value: "code39" },
-	{ label: "EAN-13", value: "ean13" },
-	{ label: "EAN-8", value: "ean8" },
-	{ label: "UPC-A", value: "upca" },
-	{ label: "ITF", value: "itf" },
-];
-
-const labelSizeOptions = [
-	{ label: __("Small (38x25mm)"), value: "small" },
-	{ label: __("Medium (50x30mm)"), value: "medium" },
-	{ label: __("Large (60x40mm)"), value: "large" },
-	{ label: __("Custom"), value: "custom" },
-];
+const TEMPLATE_KEY = "xpos-barcode-label-template";
 
 function barcodeOptions(item: BarcodeItem) {
 	return [
@@ -354,46 +340,114 @@ function barcodeOptions(item: BarcodeItem) {
 	];
 }
 
+const route = useRoute();
+const router = useRouter();
+const posStore = usePosStore();
+
 const searchInput = ref<HTMLInputElement | null>(null);
-const printContainer = ref<HTMLDivElement | null>(null);
 const searchQuery = ref("");
 const searchResults = ref<SearchResult[]>([]);
 const isSearching = ref(false);
 const isPrinting = ref(false);
-
+const helpOpen = ref(false);
 const items = ref<BarcodeItem[]>([]);
-const barcodeType = ref("code128");
-const labelSize = ref("medium");
-const customWidth = ref(50);
-const customHeight = ref(30);
-const showPrice = ref(true);
-const includeQR = ref(false);
+const templates = ref<LabelTemplate[]>([]);
+const selectedTemplateName = ref("");
 
 let searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
 const totalLabels = computed(() => items.value.reduce((sum, item) => sum + (item.qty || 1), 0));
+const selectedTemplate = computed(
+	() => templates.value.find((t) => t.name === selectedTemplateName.value) ?? null,
+);
+const templateOptions = computed(() =>
+	templates.value.map((t) => ({
+		label: t.is_default ? `${t.template_name} (${__("default")})` : t.template_name,
+		value: t.name,
+	})),
+);
 
-const labelDims = computed(() => {
-	switch (labelSize.value) {
-		case "small":
-			return { w: "38mm", h: "25mm", bw: "34mm", bh: "10mm" };
-		case "large":
-			return { w: "60mm", h: "40mm", bw: "54mm", bh: "16mm" };
-		case "custom": {
-			const w = Math.max(Number(customWidth.value) || 0, 10);
-			const h = Math.max(Number(customHeight.value) || 0, 10);
-			const bw = Math.max(w - 6, 8);
-			const bh = Math.max(Math.round(h * 0.4), 6);
-			return { w: `${w}mm`, h: `${h}mm`, bw: `${bw}mm`, bh: `${bh}mm` };
-		}
-		default:
-			return { w: "50mm", h: "30mm", bw: "44mm", bh: "12mm" };
+const paperSize = computed(() => {
+	if (!selectedTemplate.value) return { width: 0, height: 0 };
+	const p = driverPaperSize(selectedTemplate.value);
+	return { width: +p.width.toFixed(2), height: +p.height.toFixed(2) };
+});
+
+const transportLabel = computed(() => {
+	const t = selectedTemplate.value;
+	if (!t) return "";
+	if (t.transport === "Network") return `${__("Network")} ${t.printer_ip || ""}`.trim();
+	return __("USB (WebUSB)");
+});
+
+const templatePreview = computed(() => {
+	const t = selectedTemplate.value;
+	if (!t) return "";
+	const first = items.value[0];
+	const record: LabelRecord = {
+		item_code: first?.item_code ?? "ITEM-0001",
+		qty: 1,
+		values: {
+			item_code: first?.item_code ?? "ITEM-0001",
+			item_name: first?.item_name ?? "Sample Item Name",
+			barcode: first?.selectedBarcode || first?.item_code || "9999999900105",
+			price: "280",
+		},
+		images: {},
+	};
+	const scale = Math.min(220 / t.label_width, 140 / t.label_height);
+	return renderLabelSvg(
+		t,
+		record,
+		`style="width:${t.label_width * scale}px;height:${t.label_height * scale}px;background:#fff;border-radius:4px"`,
+		true,
+	);
+});
+
+watch(selectedTemplateName, (name) => {
+	if (!name) return;
+	try {
+		localStorage.setItem(TEMPLATE_KEY, name);
+	} catch {
+		return;
 	}
 });
 
+function rememberedTemplate(): string | undefined {
+	try {
+		return localStorage.getItem(TEMPLATE_KEY) || undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+async function loadTemplates() {
+	try {
+		templates.value = await fetchTemplates();
+		const names = new Set(templates.value.map((t) => t.name));
+		const fromRoute = route.query.template as string | undefined;
+		const fallback = await fetchDefaultTemplateName(posStore.profileName);
+		selectedTemplateName.value =
+			[fromRoute, rememberedTemplate(), fallback, templates.value[0]?.name].find(
+				(n) => n && names.has(n),
+			) ?? "";
+	} catch (err) {
+		showError(
+			err instanceof Error && err.message !== "__offline__"
+				? err.message
+				: __("Could not load label templates."),
+		);
+	}
+}
+
 onMounted(() => {
 	nextTick(() => searchInput.value?.focus());
+	loadTemplates();
 });
+
+function openDesigner(name?: string) {
+	router.push({ path: "/label-designer", query: name ? { template: name } : {} });
+}
 
 function onSearch() {
 	if (searchTimeout) clearTimeout(searchTimeout);
@@ -468,153 +522,43 @@ function clearAll() {
 	items.value = [];
 }
 
-async function printLabels() {
-	if (items.value.length === 0) return;
+async function runPrint(printItems: PrintItem[], calibration = false) {
+	const template = selectedTemplate.value;
+	if (!template) {
+		showError(__("Choose a label template first."));
+		return;
+	}
 	isPrinting.value = true;
-
 	try {
-		const payload = items.value.map((i) => ({
-			item_code: i.item_code,
-			barcode: i.selectedBarcode || undefined,
-			barcode_type: selectedBarcodeType(i),
-			qty: i.qty,
-		}));
-
-		const labels = await call<LabelData[]>("xpos.x_pos.api.barcode_generator.get_item_barcode_labels", {
-			items: JSON.stringify(payload),
-			barcode_type: barcodeType.value,
-			include_qr: includeQR.value ? 1 : 0,
-			pos_profile: usePosStore().profileName,
+		const result = await printWithTemplate(template, printItems, {
+			posProfile: posStore.profileName,
+			calibration,
 		});
-
-		if (!labels || labels.length === 0) return;
-
-		const dims = labelDims.value;
-		let html = `<!DOCTYPE html>
-                <html>
-                <head>
-                <meta charset="utf-8" />
-                <title>Barcode Labels</title>
-                <style>
-                @page {
-                    size: ${dims.w} ${dims.h};
-                    margin: 0;
-                }
-                * { margin: 0; padding: 0; box-sizing: border-box; }
-                body {
-                    font-family: Arial, Helvetica, sans-serif;
-                    -webkit-print-color-adjust: exact;
-                    print-color-adjust: exact;
-                }
-                .label {
-                    width: ${dims.w};
-                    height: ${dims.h};
-                    padding: 1.5mm;
-                    text-align: center;
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    justify-content: center;
-                    page-break-after: always;
-                    overflow: hidden;
-                }
-                .label:last-child { page-break-after: auto; }
-                .label-name {
-                    font-size: 8px;
-                    font-weight: 700;
-                    text-transform: uppercase;
-                    letter-spacing: 0.3px;
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    max-width: calc(${dims.w} - 4mm);
-                    margin-bottom: 1mm;
-                }
-                .label-barcode img {
-                    max-width: ${dims.bw};
-                    height: ${dims.bh};
-                    object-fit: contain;
-                }
-                .label-barcode-text {
-                    font-size: 7px;
-                    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Roboto Mono', 'Cascadia Code', Menlo, Consolas, monospace;
-                    font-variant-numeric: tabular-nums;
-                    letter-spacing: 0.8px;
-                    margin-top: 0.5mm;
-                }
-                .label-price {
-                    font-size: 9px;
-                    font-weight: 900;
-                    margin-top: 0.5mm;
-                }
-                .label-qr img {
-                    width: 10mm;
-                    height: 10mm;
-                    margin-top: 0.5mm;
-                }
-                @media print {
-                    body { margin: 0; }
-                }
-                </style>
-                </head>
-                <body>
-        `;
-
-		for (const label of labels) {
-			html += `<div class="label">`;
-			html += `<div class="label-name">${escapeHtml(label.item_name)}</div>`;
-			if (label.barcode_uri) {
-				html += `<div class="label-barcode"><img src="${
-					label.barcode_uri
-				}" alt="${escapeHtml(label.barcode_value)}" /></div>`;
-			}
-			if (label.item_code && label.item_code !== label.barcode_value) {
-				html += `<div class="label-barcode-text">${escapeHtml(label.item_code)}</div>`;
-			}
-			if (showPrice.value && label.price != null) {
-				html += `<div class="label-price">${formatWithSymbol(
-					label.currency,
-					Number(label.price),
-				)}</div>`;
-			}
-			if (includeQR.value && label.qrcode_uri) {
-				html += `<div class="label-qr"><img src="${label.qrcode_uri}" alt="QR" /></div>`;
-			}
-			html += `</div>`;
-		}
-
-		html += `</body></html>`;
-
-		const printWin = window.open("", "_blank", "width=400,height=600");
-		if (printWin) {
-			printWin.document.write(html);
-			printWin.document.close();
-
-			printWin.onload = () => {
-				setTimeout(() => {
-					printWin.print();
-					printWin.close();
-				}, 500);
-			};
-			setTimeout(() => {
-				try {
-					printWin.print();
-					printWin.close();
-				} catch {
-					/* already closed */
-				}
-			}, 3000);
+		for (const w of result.warnings) showError(w);
+		if (template.output_mode === "TSPL") {
+			showSuccess(__("{0} label(s) sent to the printer", [String(result.labels)]));
 		}
 	} catch (err) {
-		console.error("Failed to generate barcode labels:", err);
+		const msg = err instanceof Error ? err.message : String(err);
+		if (msg) showError(msg);
 	} finally {
 		isPrinting.value = false;
 	}
 }
 
-function escapeHtml(str: string): string {
-	const div = document.createElement("div");
-	div.textContent = str;
-	return div.innerHTML;
+function printLabels() {
+	if (items.value.length === 0) return;
+	runPrint(
+		items.value.map((i) => ({
+			item_code: i.item_code,
+			barcode: i.selectedBarcode || undefined,
+			barcode_type: selectedBarcodeType(i),
+			qty: Math.max(Number(i.qty) || 1, 1),
+		})),
+	);
+}
+
+function printCalibration() {
+	runPrint([], true);
 }
 </script>

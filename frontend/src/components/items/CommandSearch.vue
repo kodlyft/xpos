@@ -226,6 +226,7 @@ import {
 	Wallet,
 	Landmark,
 	Barcode,
+	PenTool,
 	LogOut,
 	Repeat,
 	RotateCcw,
@@ -374,6 +375,14 @@ const pages: CommandResult[] = [
 		description: __("Print barcode labels"),
 		icon: Barcode,
 		action: () => router.push("/barcode-print"),
+	},
+	{
+		id: "page-label-designer",
+		type: "page",
+		label: __("Label Designer"),
+		description: __("Design barcode label templates"),
+		icon: PenTool,
+		action: () => router.push("/label-designer"),
 	},
 ];
 

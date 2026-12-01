@@ -8,8 +8,10 @@ data URIs for use in print formats, Jinja templates, and the frontend.
 """
 
 import base64
+import html
 import io
 import json
+import re
 from typing import Literal
 
 import frappe
@@ -146,6 +148,114 @@ def generate_barcode(
 		return ""
 
 
+GUARDED_TYPES = {"ean13": 13, "jan": 13, "ean8": 8}
+
+
+def encode_modules(value: str, barcode_type: str) -> tuple[str, str, str]:
+	"""Encode ``value`` into a module string ('1' bar, 'G' guard bar, '0' space)."""
+	barcode_type = normalize_barcode_type(barcode_type)
+	barcode_cls = get_barcode_class(barcode_type)
+	try:
+		if barcode_type in GUARDED_TYPES:
+			code = barcode_cls(value, guardbar=True)
+			digits = re.sub(r"\D", "", code.get_fullcode())
+			if len(value) == GUARDED_TYPES[barcode_type] and digits != value:
+				raise ValueError(f"Invalid check digit for {barcode_type}: {value}")
+			return barcode_type, "".join(code.build()), digits
+		return barcode_type, "".join(barcode_cls(value).build()), value
+	except Exception:
+		if barcode_type == "code128":
+			raise
+		return encode_modules(value, "code128")
+
+
+def generate_fitted_barcode(
+	value: str,
+	barcode_type: str = "code128",
+	max_width: float = 27.0,
+	height: float = 8.0,
+	bar_width: float = 0.0,
+	dpi: int = 203,
+	text_size: float = 7.0,
+) -> dict:
+	"""Generate a barcode SVG at its exact printed size, for thermal labels."""
+	empty = {"uri": "", "width": 0, "height": 0, "barcode_type": barcode_type}
+	if not value:
+		return empty
+
+	try:
+		value = str(value).strip()
+		barcode_type, modules, text = encode_modules(value, barcode_type)
+		guarded = barcode_type in GUARDED_TYPES
+		font = max(float(text_size or 0), 0) * 25.4 / 72
+		lead = 7 if guarded and font and len(text) == 13 else 0
+		total_modules = lead + len(modules)
+
+		dot = 25.4 / (dpi or 203)
+		if bar_width and bar_width > 0:
+			dots = max(round(bar_width / dot), 1)
+		else:
+			dots = max(int(max_width / total_modules / dot), 1)
+		module = dots * dot
+		width = module * total_modules
+		text_height = font * 0.85 + 0.3 if font else 0
+		total_height = height + text_height
+
+		parts = []
+		for m in re.finditer(r"G+|1+", modules):
+			bar_height = height + (text_height * 0.55 if m.group()[0] == "G" else 0)
+			parts.append(
+				f'<rect x="{(lead + m.start()) * module:.4f}" width="{(m.end() - m.start()) * module:.4f}" '
+				f'height="{bar_height:.4f}"/>'
+			)
+
+		if font:
+			baseline = total_height - 0.1
+
+			def text_el(chars: str, start: float, span: float, anchor: str = "start") -> str:
+				fit = ""
+				too_wide = len(chars) * font * 0.6 > span
+				if anchor == "start" or too_wide:
+					adjust = "spacingAndGlyphs" if too_wide else "spacing"
+					fit = f' textLength="{span:.4f}" lengthAdjust="{adjust}"'
+					anchor, x = "start", start
+				else:
+					x = start + span / 2
+				return (
+					f'<text x="{x:.4f}" y="{baseline:.4f}" text-anchor="{anchor}"{fit}>'
+					f"{html.escape(chars)}</text>"
+				)
+
+			if guarded and len(text) == 13:
+				parts.append(text_el(text[0], 0, lead * module * 0.8, "middle"))
+				parts.append(text_el(text[1:7], (lead + 4) * module, 41 * module))
+				parts.append(text_el(text[7:], (lead + 50) * module, 41 * module))
+			elif guarded and len(text) == 8:
+				parts.append(text_el(text[:4], 4 * module, 27 * module))
+				parts.append(text_el(text[4:], 36 * module, 27 * module))
+			else:
+				parts.append(text_el(text, 0, width, "middle"))
+
+		svg = (
+			f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.3f}mm" height="{total_height:.3f}mm" '
+			f'viewBox="0 0 {width:.4f} {total_height:.4f}" shape-rendering="crispEdges">'
+			f'<rect width="100%" height="100%" fill="#fff"/>'
+			f'<g fill="#000" font-family="Consolas, \'Courier New\', monospace" font-weight="bold" '
+			f'font-size="{font:.4f}">{"".join(parts)}</g></svg>'
+		)
+		encoded = base64.b64encode(svg.encode("utf-8")).decode("utf-8")
+		return {
+			"uri": f"data:image/svg+xml;base64,{encoded}",
+			"width": round(width, 3),
+			"height": round(total_height, 3),
+			"barcode_type": barcode_type,
+		}
+
+	except Exception as e:
+		frappe.log_error(f"Barcode generation failed for '{value}': {e}", "X POS Barcode")
+		return empty
+
+
 def generate_qrcode(
 	value: str,
 	size: int = 4,
@@ -256,25 +366,9 @@ def generate_item_barcode_label(
 
 	barcode_type = normalize_barcode_type(barcode_type)
 
-	price = 0
-	currency = frappe.defaults.get_global_default("currency") or "USD"
-	pp = frappe.get_cached_doc("POS Profile", pos_profile) if pos_profile else None
-	default_price_list = None
-	if pp and pp.selling_price_list:
-		default_price_list = pp.selling_price_list
-	if not default_price_list:
-		default_price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list") or ""
+	from xpos.x_pos.api.label_designer import resolve_price
 
-	if default_price_list:
-		price_doc = frappe.db.get_value(
-			"Item Price",
-			{"item_code": item_code, "price_list": default_price_list, "selling": 1},
-			["price_list_rate", "currency"],
-			as_dict=True,
-		)
-		if price_doc:
-			price = price_doc.price_list_rate or 0
-			currency = price_doc.currency or currency
+	price, currency = resolve_price(item_code, item.stock_uom, pos_profile=pos_profile)
 
 	barcode_uri = generate_barcode(
 		barcode_value,
