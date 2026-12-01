@@ -38,54 +38,80 @@
 				</DialogHeader>
 
 				<div ref="listContainer" class="flex-1 min-h-0 overflow-y-auto xpos-scrollbar">
-					<div v-if="customerStore.isLoading" class="min-h-full p-4 space-y-3">
+					<div v-if="customerStore.isLoading" class="min-h-full space-y-2 p-3">
 						<div v-for="i in 5" :key="i" class="skeleton h-14 w-full rounded-xl"></div>
 					</div>
 
-					<div v-else-if="customerStore.customers.length > 0" class="p-2">
-						<button
-							v-for="(cust, idx) in customerStore.customers"
-							:key="cust.name"
-							:ref="
-								(el) => {
-									if (el) customerRefs[idx] = el as HTMLButtonElement;
-								}
-							"
-							@click="selectCustomer(cust)"
-							@mouseenter="highlightedIndex = idx"
-							class="w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-start group"
-							:class="
-								idx === highlightedIndex
-									? 'bg-primary/10 dark:bg-primary/20 ring-1 ring-primary/30 border border-primary/40'
-									: 'hover:bg-accent border border-transparent'
-							"
-						>
-							<Avatar class="shrink-0">
-								<img
-									v-if="cust.image"
-									:src="cust.image as string"
-									:alt="cust.customer_name"
-									class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-									loading="lazy"
+					<div v-else-if="customerStore.customers.length > 0" class="p-3">
+						<div class="overflow-hidden rounded-xl border-t border-border" role="listbox">
+							<button
+								v-for="(cust, idx) in customerStore.customers"
+								:key="cust.name"
+								:ref="
+									(el) => {
+										if (el) customerRefs[idx] = el as HTMLButtonElement;
+									}
+								"
+								type="button"
+								role="option"
+								:aria-selected="cust.name === currentCustomer"
+								class="group relative flex min-h-14 w-full min-w-0 items-center gap-3 border-x border-b border-x-border border-b-border/70 px-3 py-2 text-start transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+								:class="[
+									cust.name === currentCustomer
+										? 'bg-surface-selected text-surface-selected-foreground'
+										: idx === highlightedIndex
+											? 'bg-surface-hover'
+											: 'bg-card hover:bg-surface-hover',
+									idx === highlightedIndex &&
+										'before:absolute before:inset-y-0 before:inset-s-0 before:w-0.5 before:bg-primary',
+								]"
+								@click="selectCustomer(cust)"
+								@mouseenter="highlightedIndex = idx"
+							>
+								<Avatar class="size-9 shrink-0">
+									<img
+										v-if="cust.image"
+										:src="cust.image as string"
+										:alt="cust.customer_name"
+										class="h-full w-full object-cover"
+										loading="lazy"
+									/>
+									<AvatarFallback
+										v-else
+										class="bg-primary/10 text-xs font-bold text-primary"
+									>
+										{{ initials(cust.customer_name) }}
+									</AvatarFallback>
+								</Avatar>
+								<span class="min-w-0 flex-1">
+									<span
+										class="block truncate text-sm font-semibold text-foreground"
+										dir="auto"
+									>
+										{{ cust.customer_name }}
+									</span>
+									<span
+										v-if="cust.mobile_no || cust.email_id"
+										class="flex min-w-0 items-center gap-x-3 text-[0.6875rem] leading-4 text-muted-foreground"
+									>
+										<span v-if="cust.mobile_no" class="shrink-0 font-mono tabular-nums">{{
+											cust.mobile_no
+										}}</span>
+										<span v-if="cust.email_id" class="truncate">{{ cust.email_id }}</span>
+									</span>
+								</span>
+								<Check
+									v-if="cust.name === currentCustomer"
+									class="size-4 shrink-0 text-primary"
+									aria-hidden="true"
 								/>
-								<AvatarFallback v-else class="bg-primary/10 text-primary text-sm font-bold">
-									{{ initials(cust.customer_name) }}
-								</AvatarFallback>
-							</Avatar>
-							<div class="flex-1 min-w-0">
-								<p class="text-sm font-medium text-foreground truncate">
-									{{ cust.customer_name }}
-								</p>
-								<div class="flex items-center gap-2 text-[11px] text-muted-foreground">
-									<span v-if="cust.mobile_no">{{ cust.mobile_no }}</span>
-									<span v-if="cust.email_id && cust.mobile_no">&bull;</span>
-									<span v-if="cust.email_id" class="truncate">{{ cust.email_id }}</span>
-								</div>
-							</div>
-							<ChevronRight
-								class="w-4 h-4 text-muted-foreground/40 group-hover:text-primary transition-colors"
-							/>
-						</button>
+								<ChevronRight
+									v-else
+									class="size-4 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-primary rtl:rotate-180"
+									aria-hidden="true"
+								/>
+							</button>
+						</div>
 					</div>
 
 					<div
@@ -110,9 +136,9 @@
 					<div class="flex items-center gap-3">
 						<button
 							@click="showNewForm = false"
-							class="p-1 rounded-md hover:bg-accent transition-colors"
+							class="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
 						>
-							<ArrowLeft class="w-4 h-4 text-muted-foreground" />
+							<ArrowLeft class="size-4 rtl:rotate-180" />
 						</button>
 						<div>
 							<DialogTitle>{{ __("New Customer") }}</DialogTitle>
@@ -304,12 +330,13 @@ import { Input } from "@/components/ui/input";
 import { Autocomplete } from "@/components/ui/autocomplete";
 import type { AutocompleteOption } from "@/components/ui/autocomplete";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Search, ChevronRight, Users, UserPlus, ArrowLeft, Loader2 } from "lucide-vue-next";
+import { Search, Check, ChevronRight, Users, UserPlus, ArrowLeft, Loader2 } from "lucide-vue-next";
 import __ from "@/lib/translate";
 import { initials } from "@/lib/utils";
 import DateTimePicker from "../ui/datetime-picker/DateTimePicker.vue";
 
 const cartStore = useCartStore();
+const currentCustomer = computed(() => cartStore.customer?.name ?? "");
 const customerStore = useCustomerStore();
 const posStore = usePosStore();
 
