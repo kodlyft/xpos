@@ -142,6 +142,7 @@ class CustomPOSInvoiceMergeLog(ERPNextPOSInvoiceMergeLog):
 		sales_invoice = self.merge_pos_invoice_into(sales_invoice, data)
 
 		sales_invoice.is_consolidated = 1
+		sales_invoice.flags.is_consolidated = True
 		sales_invoice.set_posting_time = 1
 		sales_invoice.update_stock = 1
 
@@ -176,6 +177,7 @@ class CustomPOSInvoiceMergeLog(ERPNextPOSInvoiceMergeLog):
 			credit_note = self.merge_pos_invoice_into(credit_note, value)
 			credit_note.return_against = key
 			credit_note.is_consolidated = 1
+			credit_note.flags.is_consolidated = True
 			credit_note.set_posting_time = 1
 			credit_note.update_stock = 1
 			credit_note.posting_date = getdate(self.posting_date)
