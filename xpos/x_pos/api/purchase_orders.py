@@ -2137,13 +2137,17 @@ def update_item_prices(items: list, pos_profile: dict):
 	buying_price_list = None
 
 	if pos_profile.get("update_selling_price"):
-		selling_price_list = pos_profile.get("selling_price_list", pos_profile) or frappe.db.get_value(
-			"Price List", {"selling": 1, "company": pos_profile.get("company")}, "name"
+		selling_price_list = (
+			pos_profile.get("selling_price_list")
+			or frappe.db.get_single_value("Selling Settings", "selling_price_list")
+			or frappe.db.get_value("Price List", {"selling": 1, "enabled": 1}, "name")
 		)
 
 	if pos_profile.get("update_buying_price"):
-		buying_price_list = pos_profile.get("buying_price_list", pos_profile) or frappe.db.get_value(
-			"Price List", {"buying": 1, "company": pos_profile.get("company")}, "name"
+		buying_price_list = (
+			pos_profile.get("buying_price_list")
+			or frappe.db.get_single_value("Buying Settings", "buying_price_list")
+			or frappe.db.get_value("Price List", {"buying": 1, "enabled": 1}, "name")
 		)
 
 	for row in items:
