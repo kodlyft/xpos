@@ -96,6 +96,20 @@ def upsert_item_price(
 	return doc.name
 
 
+def get_price_list(kind: str, pos_profile: str | dict | None = None) -> str | None:
+	field = f"{kind}_price_list"
+	if isinstance(pos_profile, dict):
+		value = pos_profile.get(field)
+	else:
+		value = get(field, pos_profile)
+	settings = "Buying Settings" if kind == "buying" else "Selling Settings"
+	return (
+		value
+		or frappe.db.get_single_value(settings, field)
+		or frappe.db.get_value("Price List", {kind: 1, "enabled": 1}, "name")
+	)
+
+
 def build_items_map(items: list[dict]) -> dict[str, list[dict]]:
 	items_by_code = {}
 	for row in items or []:
@@ -482,9 +496,7 @@ def create_purchase_order(data: str | dict) -> dict:
 	if not supplier_currency:
 		supplier_currency = frappe.get_value("Company", company, "default_currency")
 
-	buying_price_list = get("buying_price_list", profile) or frappe.db.get_value(
-		"Price List", {"buying": 1, "company": company}, "name"
-	)
+	buying_price_list = get_price_list("buying", profile)
 	price_list_currency = frappe.get_value("Price List", buying_price_list, "currency")
 
 	if price_list_currency and price_list_currency != supplier_currency:
@@ -1559,9 +1571,7 @@ def save_po_draft(data: str | dict, pos_profile: str) -> dict:
 		supplier_currency = supplier_doc.default_currency or frappe.get_value(
 			"Company", company, "default_currency"
 		)
-		buying_price_list = get("buying_price_list", pos_profile) or frappe.db.get_value(
-			"Price List", {"buying": 1, "company": company}, "name"
-		)
+		buying_price_list = get_price_list("buying", pos_profile)
 		po_doc = frappe.get_doc(
 			{
 				"doctype": "Purchase Order",
@@ -1900,9 +1910,7 @@ def load_pi_draft(name: str, pos_profile: str) -> dict:
 				{"uom": row.uom, "conversion_factor": row.conversion_factor}
 			)
 
-	selling_price_list = get("selling_price_list", pos_profile) or frappe.db.get_value(
-		"Price List", {"selling": 1, "company": doc.company}, "name"
-	)
+	selling_price_list = get_price_list("selling", pos_profile)
 
 	selling_map = {}
 	if selling_price_list and item_codes:
@@ -2077,9 +2085,7 @@ def get_purchase_orders_for_invoice(
 		limit_page_length=50,
 	)
 
-	selling_price_list = get("selling_price_list", pos_profile) or frappe.db.get_value(
-		"Price List", {"selling": 1, "company": company}, "name"
-	)
+	selling_price_list = get_price_list("selling", pos_profile)
 
 	for po in pos:
 		items = frappe.get_all(
@@ -2280,9 +2286,7 @@ def get_item_purchase_details(item_code: str, pos_profile: str | None = None) ->
 		stock_rate = flt(item.last_purchase_rate) or flt(item.standard_rate) or flt(item.valuation_rate)
 		buying_rate = stock_rate * purchase_cf
 
-	selling_price_list = get("selling_price_list", pos_profile) or frappe.db.get_value(
-		"Price List", {"selling": 1, "company": item.company}, "name"
-	)
+	selling_price_list = get_price_list("selling", pos_profile)
 
 	selling_rate = 0
 	if selling_price_list:
