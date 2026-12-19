@@ -6,7 +6,7 @@ import { getDoc } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Plus, ChevronRight, Calendar, Receipt, FileText } from "lucide-vue-next";
+import { Plus, ChevronRight, Calendar, Receipt } from "lucide-vue-next";
 import __ from "@/lib/translate";
 import type { PurchaseInvoice } from "@/types/pos.types";
 import ListView from "@/components/core/ListView.vue";
@@ -72,7 +72,6 @@ function statusVariant(
 				'company',
 				'posting_date',
 				'bill_no',
-				'purchase_order',
 				'grand_total',
 				'outstanding_amount',
 				'status',
@@ -120,10 +119,6 @@ function statusVariant(
 								<span class="flex items-center gap-1 whitespace-nowrap">
 									<Calendar class="h-3 w-3 shrink-0" />
 									{{ formatDate(invoice.posting_date) }}
-								</span>
-								<span v-if="invoice.purchase_order" class="flex items-center gap-1 truncate">
-									<FileText class="h-3 w-3 shrink-0" />
-									{{ invoice.purchase_order }}
 								</span>
 							</div>
 						</div>
