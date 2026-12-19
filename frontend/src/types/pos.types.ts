@@ -960,6 +960,8 @@ export interface PurchaseItem {
 	custom_class?: string;
 	custom_item_packing?: string;
 	custom_pack_units?: number;
+	purchase_order?: string;
+	purchase_receipt?: string;
 }
 
 export interface PurchaseOrder {
@@ -1008,8 +1010,6 @@ export interface PurchaseInvoice {
 	docstatus: number;
 	currency?: string;
 	items: PurchaseItem[];
-	purchase_order?: string;
-	purchase_receipt?: string;
 	is_paid?: boolean;
 	[key: string]: unknown;
 }

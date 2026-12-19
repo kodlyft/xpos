@@ -54,17 +54,17 @@
 						</span>
 						<p class="font-medium text-foreground">{{ invoice.bill_no }}</p>
 					</div>
-					<div v-if="invoice.purchase_order" class="space-y-1">
+					<div v-if="purchaseOrders" class="space-y-1">
 						<span class="text-xs text-muted-foreground uppercase tracking-wide">
 							{{ __("Purchase Order") }}
 						</span>
-						<p class="font-medium text-foreground">{{ invoice.purchase_order }}</p>
+						<p class="font-medium text-foreground">{{ purchaseOrders }}</p>
 					</div>
-					<div v-if="invoice.purchase_receipt" class="space-y-1">
+					<div v-if="purchaseReceipts" class="space-y-1">
 						<span class="text-xs text-muted-foreground uppercase tracking-wide">
 							{{ __("Purchase Receipt") }}
 						</span>
-						<p class="font-medium text-foreground">{{ invoice.purchase_receipt }}</p>
+						<p class="font-medium text-foreground">{{ purchaseReceipts }}</p>
 					</div>
 					<div v-if="(invoice as any).is_paid" class="space-y-1">
 						<span class="text-xs text-muted-foreground uppercase tracking-wide">
@@ -343,6 +343,14 @@ function getTax(item: PurchaseItem): number {
 function getItemAmount(item: PurchaseItem): number {
 	return Number(item.amount || 0) || getGross(item);
 }
+
+function linkedNames(field: "purchase_order" | "purchase_receipt"): string {
+	const names = (props.invoice?.items || []).map((item: PurchaseItem) => item[field]).filter(Boolean);
+	return [...new Set(names)].join(", ");
+}
+
+const purchaseOrders = computed(() => linkedNames("purchase_order"));
+const purchaseReceipts = computed(() => linkedNames("purchase_receipt"));
 
 const totalQty = computed(() =>
 	(props.invoice?.items || []).reduce((sum: number, item: PurchaseItem) => sum + (item.qty || 0), 0),
