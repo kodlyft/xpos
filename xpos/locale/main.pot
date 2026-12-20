@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: X POS VERSION\n"
 "Report-Msgid-Bugs-To: ar.frappe.dev@gmail.com\n"
-"POT-Creation-Date: 2026-12-06 18:04+0000\n"
-"PO-Revision-Date: 2026-12-06 18:04+0000\n"
+"POT-Creation-Date: 2026-12-20 15:23+0000\n"
+"PO-Revision-Date: 2026-12-20 15:23+0000\n"
 "Last-Translator: ar.frappe.dev@gmail.com\n"
 "Language-Team: ar.frappe.dev@gmail.com\n"
 "MIME-Version: 1.0\n"
@@ -870,7 +870,7 @@ msgstr ""
 msgid "At least one item is required"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1857
+#: xpos/x_pos/api/purchase_orders.py:1867
 msgid "At least one item is required."
 msgstr ""
 
@@ -1051,7 +1051,7 @@ msgstr ""
 msgid "Barcode scanner ready · the last result stays until the next scan"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:318
+#: xpos/x_pos/api/purchase_orders.py:332
 #, python-brace-format
 msgid "Barcode {0} already exists."
 msgstr ""
@@ -1285,11 +1285,11 @@ msgstr ""
 msgid "Cannot consolidate: the following items were sold beyond available stock.<br><ul>{0}</ul>"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1712
+#: xpos/x_pos/api/purchase_orders.py:1722
 msgid "Cannot delete a submitted Purchase Order."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1968
+#: xpos/x_pos/api/purchase_orders.py:1976
 #, python-brace-format
 msgid "Cannot delete submitted invoice {0}."
 msgstr ""
@@ -1303,7 +1303,7 @@ msgstr ""
 msgid "Cannot sync while offline"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1551
+#: xpos/x_pos/api/purchase_orders.py:1563
 msgid "Cannot update a submitted Purchase Order as draft."
 msgstr ""
 
@@ -1885,9 +1885,9 @@ msgstr ""
 msgid "Company is required"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:470 xpos/x_pos/api/purchase_orders.py:640
-#: xpos/x_pos/api/purchase_orders.py:1541
-#: xpos/x_pos/api/purchase_orders.py:1774
+#: xpos/x_pos/api/purchase_orders.py:484 xpos/x_pos/api/purchase_orders.py:652
+#: xpos/x_pos/api/purchase_orders.py:1553
+#: xpos/x_pos/api/purchase_orders.py:1784
 msgid "Company is required."
 msgstr ""
 
@@ -2146,7 +2146,7 @@ msgstr ""
 msgid "Create a Referral Code for customers created from XPOS, using the company's Final Customer Offer and Referral Campaign."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:298
+#: xpos/x_pos/api/purchase_orders.py:312
 msgid "Create items"
 msgstr ""
 
@@ -2154,7 +2154,7 @@ msgstr ""
 msgid "Create purchase orders"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:235
+#: xpos/x_pos/api/purchase_orders.py:249
 msgid "Create suppliers"
 msgstr ""
 
@@ -3016,8 +3016,8 @@ msgstr ""
 msgid "Draft saved successfully"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1884
-#: xpos/x_pos/api/purchase_orders.py:2019
+#: xpos/x_pos/api/purchase_orders.py:1894
+#: xpos/x_pos/api/purchase_orders.py:2027
 #, python-brace-format
 msgid "Draft {0} not found."
 msgstr ""
@@ -4574,9 +4574,9 @@ msgstr ""
 msgid "Invoice {0} is not a draft and cannot be updated"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1786
-#: xpos/x_pos/api/purchase_orders.py:1888
-#: xpos/x_pos/api/purchase_orders.py:2023
+#: xpos/x_pos/api/purchase_orders.py:1796
+#: xpos/x_pos/api/purchase_orders.py:1898
+#: xpos/x_pos/api/purchase_orders.py:2031
 #, python-brace-format
 msgid "Invoice {0} is not a draft."
 msgstr ""
@@ -4778,7 +4778,7 @@ msgstr ""
 msgid "Item code digits"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:305
+#: xpos/x_pos/api/purchase_orders.py:319
 msgid "Item code is required."
 msgstr ""
 
@@ -4810,7 +4810,7 @@ msgstr ""
 msgid "Item {0} already has a promotion; a manual discount cannot be added to it."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:2210
+#: xpos/x_pos/api/purchase_orders.py:2220
 #, python-brace-format
 msgid "Item {0} has no conversion factor for {1}; {2} is used instead."
 msgstr ""
@@ -5925,15 +5925,15 @@ msgstr ""
 msgid "No items selected"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:962
+#: xpos/x_pos/api/purchase_orders.py:974
 msgid "No items to invoice. Please ensure there are items on the Purchase Order."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1130 xpos/x_pos/api/stock_transfer.py:248
+#: xpos/x_pos/api/purchase_orders.py:1142 xpos/x_pos/api/stock_transfer.py:248
 msgid "No items to receive."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:222
+#: xpos/x_pos/api/purchase_orders.py:236
 msgid "No items to receive. Please enter received quantities."
 msgstr ""
 
@@ -6063,7 +6063,7 @@ msgstr ""
 msgid "No unsettled invoices"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1188 xpos/x_pos/api/stock_transfer.py:309
+#: xpos/x_pos/api/purchase_orders.py:1200 xpos/x_pos/api/stock_transfer.py:309
 msgid "No valid items to receive."
 msgstr ""
 
@@ -7239,7 +7239,7 @@ msgstr ""
 
 #: frontend/src/stores/purchaseStore.ts:961
 #: frontend/src/views/PurchaseInvoiceView.vue:637
-#: xpos/x_pos/api/purchase_orders.py:1533
+#: xpos/x_pos/api/purchase_orders.py:1545
 msgid "Please select a supplier before saving a draft."
 msgstr ""
 
@@ -7263,12 +7263,12 @@ msgstr ""
 msgid "Please select the customer."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:423
+#: xpos/x_pos/api/purchase_orders.py:437
 #, python-brace-format
 msgid "Please set Default Payable Account in Company {0}"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:380
+#: xpos/x_pos/api/purchase_orders.py:394
 #, python-brace-format
 msgid "Please set default account for Mode of Payment {0} in company {1}"
 msgstr ""
@@ -7818,12 +7818,12 @@ msgstr ""
 msgid "Purchase Order"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1649
+#: xpos/x_pos/api/purchase_orders.py:1659
 #, python-brace-format
 msgid "Purchase Order '{0}' is not a draft."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1645
+#: xpos/x_pos/api/purchase_orders.py:1655
 #, python-brace-format
 msgid "Purchase Order '{0}' not found."
 msgstr ""
@@ -7844,7 +7844,7 @@ msgstr ""
 msgid "Purchase Order Report"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1119
+#: xpos/x_pos/api/purchase_orders.py:1131
 msgid "Purchase Order is required."
 msgstr ""
 
@@ -7853,17 +7853,17 @@ msgstr ""
 msgid "Purchase Order {0} created"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1059
+#: xpos/x_pos/api/purchase_orders.py:1071
 #, python-brace-format
 msgid "Purchase Order {0} does not exist."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1123
+#: xpos/x_pos/api/purchase_orders.py:1135
 #, python-brace-format
 msgid "Purchase Order {0} is not submitted."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:621
+#: xpos/x_pos/api/purchase_orders.py:633
 #, python-brace-format
 msgid "Purchase Order {0} processing failed: {1}"
 msgstr ""
@@ -7882,23 +7882,23 @@ msgstr ""
 msgid "Purchase Taxes"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:734
+#: xpos/x_pos/api/purchase_orders.py:746
 msgid "Purchase invoice requires at least one item with quantity."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:649
+#: xpos/x_pos/api/purchase_orders.py:661
 msgid "Purchase invoice requires at least one item."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:628
+#: xpos/x_pos/api/purchase_orders.py:640
 msgid "Purchase invoices"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:579
+#: xpos/x_pos/api/purchase_orders.py:591
 msgid "Purchase order requires at least one item with quantity."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:478
+#: xpos/x_pos/api/purchase_orders.py:492
 msgid "Purchase order requires at least one item."
 msgstr ""
 
@@ -7910,7 +7910,7 @@ msgstr ""
 msgid "Purchase order synced successfully"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:454
+#: xpos/x_pos/api/purchase_orders.py:468
 msgid "Purchase orders"
 msgstr ""
 
@@ -8087,7 +8087,7 @@ msgstr ""
 
 #: frontend/src/components/items/CommandSearch.vue:348
 #: frontend/src/components/purchase/StockReceiving.vue:523
-#: xpos/x_pos/api/purchase_orders.py:458 xpos/x_pos/api/purchase_orders.py:632
+#: xpos/x_pos/api/purchase_orders.py:472 xpos/x_pos/api/purchase_orders.py:644
 msgid "Receive stock"
 msgstr ""
 
@@ -9967,7 +9967,7 @@ msgstr ""
 msgid "Stock Receiving"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:307
+#: xpos/x_pos/api/purchase_orders.py:321
 msgid "Stock UOM is required."
 msgstr ""
 
@@ -10098,7 +10098,7 @@ msgstr ""
 msgid "Supplier"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1537
+#: xpos/x_pos/api/purchase_orders.py:1549
 #, python-brace-format
 msgid "Supplier '{0}' not found."
 msgstr ""
@@ -10111,23 +10111,23 @@ msgstr ""
 msgid "Supplier Name"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1299
+#: xpos/x_pos/api/purchase_orders.py:1311
 msgid "Supplier and PO Category are required."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1770
+#: xpos/x_pos/api/purchase_orders.py:1780
 msgid "Supplier is required to save a draft."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:462 xpos/x_pos/api/purchase_orders.py:636
+#: xpos/x_pos/api/purchase_orders.py:476 xpos/x_pos/api/purchase_orders.py:648
 msgid "Supplier is required."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:239
+#: xpos/x_pos/api/purchase_orders.py:253
 msgid "Supplier name is required."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:466
+#: xpos/x_pos/api/purchase_orders.py:480
 #, python-brace-format
 msgid "Supplier {0} was not found."
 msgstr ""
@@ -10883,7 +10883,7 @@ msgstr ""
 msgid "UOM"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:2192
+#: xpos/x_pos/api/purchase_orders.py:2202
 #, python-brace-format
 msgid "UOM {0} has no conversion factor for item {1}."
 msgstr ""
@@ -11346,7 +11346,7 @@ msgstr ""
 msgid "Warehouse Stock Movement"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:645
+#: xpos/x_pos/api/purchase_orders.py:657
 msgid "Warehouse is required when receiving stock with a Purchase Invoice."
 msgstr ""
 
@@ -11516,7 +11516,7 @@ msgstr ""
 msgid "X POS Local ID"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:620
+#: xpos/x_pos/api/purchase_orders.py:632
 msgid "X POS Purchase Order Flow Failed"
 msgstr ""
 
