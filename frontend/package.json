@@ -59,7 +59,7 @@
     "vite": "^8.2.4",
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^4.1.11",
-    "vue-tsc": "^3.3.6"
+    "vue-tsc": "^3.3.14"
   },
   "resolutions": {
     "ws": "^8.21.0",
