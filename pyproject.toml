@@ -13,7 +13,7 @@ keywords = ["frappe", "erpnext", "xpos", "point-of-sale", "retail", "offline", "
 dependencies = [
     # "frappe~=15.0.0" # Installed and managed by bench.
     "python-barcode>=0.16.1",
-    "qrcode[pil]>=8.2",
+    "qrcode[pil]>=8.3.1",
 ]
 
 [project.urls]
