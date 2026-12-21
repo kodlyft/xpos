@@ -109,7 +109,7 @@ Once a gift card is in the tender, the total is not rounded, so the card pays to
 | A return is cancelled | The refund is taken off the card again. This is refused if the card no longer holds it. |
 | The card sale itself is returned or cancelled | Allowed only while the card still holds its full value, that is, nothing has been spent, or every spend was reversed. The card becomes **Voided** and the buyer is refunded. Partial returns of a card are refused. |
 | A voided card | Cannot be spent, refunded to, or adjusted. |
-| **Balance adjustment** (damaged card, goodwill and so on) | An Accounts Manager posts a Journal Entry against the gift card liability account, then calls `xpos.api.gift_cards.adjust_gift_card(gift_card, journal_entry, remarks)`. The card moves by exactly what the Journal Entry moved on the liability, and each Journal Entry can be used once. Balances are never edited by hand. |
+| **Balance adjustment** (damaged card, goodwill and so on) | An Accounts Manager posts a Journal Entry against the gift card liability account, then opens the **Gift Card**, clicks **Adjust Balance** and picks that Journal Entry. The card moves by exactly what the Journal Entry moved on the liability, and each Journal Entry can be used once. Balances are never edited by hand. |
 
 Every movement is a **Gift Card Transaction**:
 - Types are Issue, Redeem, Refund, Void and Adjustment.
