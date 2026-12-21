@@ -3,6 +3,7 @@ from erpnext.accounts.doctype.pos_invoice_merge_log.pos_invoice_merge_log import
 	get_invoice_customer_map,
 	split_invoices,
 )
+from frappe.query_builder.functions import Count, IfNull
 from frappe.utils import get_time, getdate
 
 from xpos.api.utilities import get_invoice_type
@@ -118,17 +119,20 @@ def submit_printed_invoices(pos_opening_shift, doctype):
 
 
 def consolidate_closing_shift_invoices(closing_shift_doc):
-	if get_invoice_type() != "POS Invoice":
-		return
+	if get_invoice_type() == "POS Invoice":
+		enqueue_closing_shift_consolidation(closing_shift_doc.name)
+
+
+def enqueue_closing_shift_consolidation(closing_shift):
 	frappe.enqueue(
 		run_closing_shift_consolidation,
 		queue="long",
 		timeout=7200,
-		job_id=f"xpos_consolidate::{closing_shift_doc.name}",
+		job_id=f"xpos_consolidate::{closing_shift}",
 		deduplicate=True,
 		enqueue_after_commit=True,
 		now=frappe.in_test,
-		closing_shift=closing_shift_doc.name,
+		closing_shift=closing_shift,
 	)
 
 
@@ -174,21 +178,59 @@ def sync_closing_shift_sales_invoices(closing_shift):
 	)
 
 
-def count_unlinked_closing_rows(closing_shift):
-	return frappe.db.sql(
-		"""
-		select count(*)
-		from `tabSales Invoice Reference` r
-		join `tabPOS Invoice` p on p.name = r.pos_invoice
-		where r.parenttype = 'POS Closing Shift'
-			and r.parent = %s
-			and not (ifnull(r.sales_invoice, '') <=> ifnull(p.consolidated_invoice, ''))
-		""",
-		closing_shift,
-	)[0][0]
+def unmerged_rows_query(row, invoice):
+	consolidated = IfNull(invoice.consolidated_invoice, "")
+	return (
+		frappe.qb.from_(row)
+		.join(invoice)
+		.on(invoice.name == row.pos_invoice)
+		.where(row.parenttype == "POS Closing Shift")
+		.where(
+			((invoice.docstatus == 1) & (consolidated == ""))
+			| (IfNull(row.sales_invoice, "") != consolidated)
+		)
+	)
+
+
+def count_unmerged_rows(closing_shift):
+	row = frappe.qb.DocType("Sales Invoice Reference")
+	invoice = frappe.qb.DocType("POS Invoice")
+	query = unmerged_rows_query(row, invoice).where(row.parent == closing_shift)
+	return query.select(Count("*")).run()[0][0]
+
+
+def get_unmerged_rows(closing_shift, limit=100):
+	row = frappe.qb.DocType("Sales Invoice Reference")
+	invoice = frappe.qb.DocType("POS Invoice")
+	return (
+		unmerged_rows_query(row, invoice)
+		.where(row.parent == closing_shift)
+		.select(
+			invoice.name.as_("pos_invoice"),
+			invoice.posting_date,
+			invoice.customer,
+			invoice.currency,
+			invoice.grand_total,
+			invoice.consolidated_invoice,
+		)
+		.orderby(invoice.posting_date)
+		.orderby(invoice.posting_time)
+		.orderby(invoice.name)
+		.limit(limit)
+		.run(as_dict=True)
+	)
+
+
+def get_shifts_with_unmerged_rows():
+	row = frappe.qb.DocType("Sales Invoice Reference")
+	invoice = frappe.qb.DocType("POS Invoice")
+	return unmerged_rows_query(row, invoice).select(row.parent).distinct().run(pluck=True)
 
 
 def run_closing_shift_consolidation(closing_shift):
+	if frappe.db.get_value("POS Closing Shift", closing_shift, "docstatus") != 1:
+		return
+
 	pos_invoices = get_unconsolidated_invoices(closing_shift)
 	if not pos_invoices:
 		sync_closing_shift_sales_invoices(closing_shift)

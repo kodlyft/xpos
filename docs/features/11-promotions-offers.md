@@ -76,6 +76,8 @@ Offers can be triggered based on:
 | Customer | Required for the Gift Card coupon type; it is the only customer who can use it |
 | Campaign | Marketing campaign association |
 
+To check or change the discount behind a coupon, open the POS Coupon and click **Open POS Offer**.
+
 ### Applying a Coupon
 The **Coupon** button is shown when **Allow coupon entry** is enabled on the POS Profile. It is independent of **Auto fetch coupons gifts**, which only controls fetching and auto-applying offers as items are added.
 

@@ -36,8 +36,8 @@ frappe.ui.form.on("POS Coupon", {
 		frm.refresh_field("coupon_code");
 	},
 	refresh: function (frm) {
-		if (frm.doc.pricing_rule) {
-			frm.add_custom_button(__("Add/Edit Coupon Conditions"), function () {
+		if (frm.doc.pos_offer) {
+			frm.add_custom_button(__("Open POS Offer"), function () {
 				frappe.set_route("Form", "POS Offer", frm.doc.pos_offer);
 			});
 		}
