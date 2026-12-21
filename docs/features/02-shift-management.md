@@ -78,6 +78,32 @@ Gift cards sold for cash count in the Cash row. Gift-card payments appear on the
 
 ---
 
+## Shift Actions in the Desk
+
+### Closing a shift from the Desk
+1. Open the **POS Opening Shift** while its status is **Open**
+2. Click **Create Closing Shift**. A draft POS Closing Shift opens with the invoices, payments and expected amounts filled in. Expected cash already leaves out expenses and deposits
+3. Enter the closing amounts, then save and submit
+
+Draft invoices of the shift that were already printed are submitted when the draft is prepared, the same as when closing from the POS.
+
+Once closed, the same place shows **View Closing Shift**.
+
+### Finding invoices that were not merged
+When the POS uses **POS Invoice**, closing a shift merges its invoices into Sales Invoices in the background. If that did not finish, the submitted **POS Closing Shift** shows an orange warning and these buttons:
+
+| Button | What it does |
+|---|---|
+| **View Unmerged Invoices** | Lists the affected invoices (the first 100) with date, customer and amount |
+| **View Error** | Opens the latest error recorded for this shift. Needs access to Error Log |
+| **Retry Consolidation** | Starts the merge again for the remaining invoices only. Reload the shift after a few minutes |
+
+To find affected shifts, open the **POS Closing Shift** list and click **Show Unmerged Shifts**. It lists the latest 100.
+
+If the merge keeps failing, open **View Error** first. A common cause is an item sold beyond its available stock: correct the stock, then retry.
+
+---
+
 ## Tips
 
 - Always reconcile cash carefully before closing the shift - discrepancies are recorded permanently

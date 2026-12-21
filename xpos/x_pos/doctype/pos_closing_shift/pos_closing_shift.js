@@ -24,6 +24,27 @@ frappe.ui.form.on("POS Closing Shift", {
 		if (frm.doc.docstatus === 1) set_html_data(frm);
 	},
 
+	refresh(frm) {
+		if (frm.doc.docstatus !== 1) return;
+		frm.call("get_unconsolidated_count").then(({ message: count }) => {
+			if (!count) return;
+			frm.dashboard.set_headline(
+				__("{0} POS Invoices are not yet merged or linked to their Sales Invoices.", [count]),
+				"orange",
+			);
+			frm.add_custom_button(__("Retry Consolidation"), () =>
+				frm.call("retry_consolidation").then(() => {
+					frappe.show_alert({
+						message: __("Consolidation queued. Reload in a few minutes."),
+						indicator: "blue",
+					});
+				}),
+			);
+			frm.add_custom_button(__("View Unmerged Invoices"), () => show_unmerged_invoices(frm, count));
+			add_error_button(frm);
+		});
+	},
+
 	pos_opening_shift(frm) {
 		if (frm.doc.pos_opening_shift && frm.doc.user) {
 			reset_values(frm);
@@ -31,6 +52,7 @@ frappe.ui.form.on("POS Closing Shift", {
 				() => frm.trigger("set_opening_amounts"),
 				() => frm.trigger("get_pos_invoices"),
 				() => frm.trigger("get_pos_payments"),
+				() => frm.trigger("get_cash_movements"),
 			]);
 		}
 	},
@@ -78,14 +100,80 @@ frappe.ui.form.on("POS Closing Shift", {
 			},
 		});
 	},
+
+	async get_cash_movements(frm) {
+		const movements = await frappe.db.get_list("POS Cash Movement", {
+			filters: { pos_opening_shift: frm.doc.pos_opening_shift, docstatus: 1 },
+			fields: ["amount"],
+			limit: 0,
+		});
+		const total = movements.reduce((sum, { amount }) => sum + flt(amount), 0);
+		if (!total) return;
+		const mode_of_payment = await get_cash_mode_of_payment(frm);
+		const cash = frm.doc.payment_reconciliation.find((row) => row.mode_of_payment === mode_of_payment);
+		if (cash) {
+			cash.expected_amount -= total;
+		} else {
+			frm.add_child("payment_reconciliation", {
+				mode_of_payment,
+				opening_amount: 0,
+				expected_amount: -total,
+			});
+		}
+		refresh_fields(frm);
+	},
 });
 
 frappe.ui.form.on("POS Closing Shift Detail", {
 	closing_amount: (frm, cdt, cdn) => {
 		const row = locals[cdt][cdn];
-		frappe.model.set_value(cdt, cdn, "difference", flt(row.expected_amount - row.closing_amount));
+		frappe.model.set_value(cdt, cdn, "difference", flt(row.closing_amount - row.expected_amount));
 	},
 });
+
+async function show_unmerged_invoices(frm, count) {
+	const { message: rows } = await frm.call("get_unmerged_invoices");
+	const link = (doctype, name) => (name ? frappe.utils.get_form_link(doctype, name, true) : "");
+	const body = rows
+		.map(
+			(row) => `<tr>
+				<td>${link("POS Invoice", row.pos_invoice)}</td>
+				<td>${frappe.datetime.str_to_user(row.posting_date)}</td>
+				<td>${frappe.utils.escape_html(row.customer || "")}</td>
+				<td class="text-right">${format_currency(row.grand_total, row.currency)}</td>
+				<td>${link("Sales Invoice", row.consolidated_invoice) || __("Not merged")}</td>
+			</tr>`,
+		)
+		.join("");
+	const dialog = new frappe.ui.Dialog({
+		title: __("Showing {0} of {1} unmerged invoices", [rows.length, count]),
+		size: "large",
+		fields: [{ fieldname: "invoices", fieldtype: "HTML" }],
+	});
+	dialog.fields_dict.invoices.$wrapper.html(`<table class="table table-bordered">
+		<thead><tr>
+			<th>${__("POS Invoice")}</th>
+			<th>${__("Date")}</th>
+			<th>${__("Customer")}</th>
+			<th class="text-right">${__("Amount")}</th>
+			<th>${__("Sales Invoice")}</th>
+		</tr></thead>
+		<tbody>${body}</tbody>
+	</table>`);
+	dialog.show();
+}
+
+async function add_error_button(frm) {
+	if (!frappe.model.can_read("Error Log")) return;
+	const name = frm.doc.name;
+	const [log] = await frappe.db.get_list("Error Log", {
+		filters: { reference_doctype: frm.doctype, reference_name: name },
+		order_by: "creation desc",
+		limit: 1,
+	});
+	if (!log || frm.doc.name !== name) return;
+	frm.add_custom_button(__("View Error"), () => frappe.set_route("Form", "Error Log", log.name));
+}
 
 async function set_form_data(data, frm) {
 	if (!Array.isArray(data)) {

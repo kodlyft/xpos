@@ -10,7 +10,7 @@ frappe.ui.form.on("POS Opening Shift", {
 		}
 		frm.set_query("user", function (doc) {
 			return {
-				query: "xpos.x_pos.doctype.pos_closing_shift.pos_closing_shift.get_cashiers",
+				query: "xpos.x_pos.doctype.pos_closing_shift.closing_processing.data.get_cashiers",
 				filters: { parent: doc.pos_profile },
 			};
 		});
@@ -28,6 +28,24 @@ frappe.ui.form.on("POS Opening Shift", {
 			}
 			frm.trigger("set_posting_date_read_only");
 		}
+		if (frm.doc.docstatus !== 1) return;
+		if (frm.doc.pos_closing_shift) {
+			frm.add_custom_button(__("View Closing Shift"), () =>
+				frappe.set_route("Form", "POS Closing Shift", frm.doc.pos_closing_shift),
+			);
+		} else if (frm.doc.status === "Open" && frappe.model.can_create("POS Closing Shift")) {
+			frm.add_custom_button(__("Create Closing Shift"), () => frm.trigger("create_closing_shift"));
+		}
+	},
+
+	async create_closing_shift(frm) {
+		const { message } = await frappe.call({
+			method: "xpos.x_pos.doctype.pos_closing_shift.closing_processing.creation.make_closing_shift_from_opening",
+			args: { opening_shift: frm.doc },
+			freeze: true,
+		});
+		const [closing_shift] = frappe.model.sync(message);
+		frappe.set_route("Form", "POS Closing Shift", closing_shift.name);
 	},
 
 	set_posting_date_read_only(frm) {
