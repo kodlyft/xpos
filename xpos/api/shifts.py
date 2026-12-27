@@ -170,7 +170,7 @@ def get_shift_payment_totals(
 def get_shift_expected_amounts(opening, doctype: str, invoices: list) -> dict[str, dict]:
 	"""Return the expected closing amount per mode of payment, computed server-side.
 
-	Expected = opening float + payments collected - cash taken out of the drawer by submitted
+	Expected = opening float + payments collected + debts collected - cash taken out of the drawer by submitted
 	POS Cash Movements, each in that mode's own tender currency. The opening float is already
 	recorded per mode, so once "Cash USD" is its own mode every figure here is natively
 	per-currency. This must never be taken from the client: it is the figure the counted cash is
@@ -204,6 +204,23 @@ def get_shift_expected_amounts(opening, doctype: str, invoices: list) -> dict[st
 	)
 	if movement_total:
 		collect(cash_mode, None, -movement_total)
+
+	for row in frappe.get_all(
+		"Payment Entry",
+		filters={
+			"reference_no": opening.name,
+			"docstatus": 1,
+			"payment_type": "Receive",
+			"party_type": "Customer",
+			"company": opening.company,
+		},
+		fields=["mode_of_payment", "paid_to_account_currency", "received_amount"],
+	):
+		collect(
+			row_value(row, "mode_of_payment"),
+			row_value(row, "paid_to_account_currency"),
+			row_value(row, "received_amount", 0),
+		)
 
 	return expected
 
