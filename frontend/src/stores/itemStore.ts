@@ -416,6 +416,19 @@ export const useItemStore = defineStore("items", () => {
 		}
 	}
 
+	async function refreshStock(): Promise<void> {
+		const warehouse = usePosStore().warehouse;
+		if (!warehouse || items.value.length === 0 || !isOnline()) return;
+		const fresh = await fetchStockAvailability(
+			items.value.map((item) => item.item_code),
+			warehouse,
+		);
+		const stock = new Map(fresh.map((row) => [row.item_code, row.actual_qty || 0]));
+		for (const item of items.value) {
+			item.actual_qty = stock.get(item.item_code) ?? item.actual_qty;
+		}
+	}
+
 	async function fetchPriceForUOM(itemCode: string, uom: string, posProfile: string): Promise<number> {
 		try {
 			const result = await call<{ rate: number }>("xpos.api.items.get_price_for_uom", {
@@ -495,6 +508,7 @@ export const useItemStore = defineStore("items", () => {
 		openVariantPicker,
 		closeVariantPicker,
 		fetchStockAvailability,
+		refreshStock,
 		fetchPriceForUOM,
 		fetchBundleComponents,
 		cacheAllItems,

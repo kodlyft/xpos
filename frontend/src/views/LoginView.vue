@@ -116,7 +116,7 @@ async function handleLogin() {
 	const success = await authStore.login(username.value, password.value);
 	if (success) {
 		const redirectTo = (router.currentRoute.value.query.redirect as string) || "/pos";
-		router.push(redirectTo);
+		window.location.href = router.resolve(redirectTo).href;
 	}
 }
 

@@ -81,7 +81,7 @@
 							variant="ghost"
 							size="icon"
 							class="text-destructive h-8 w-8 shrink-0"
-							@click.stop="handleDelete(expense.name)"
+							@click.stop="pendingCancel = expense.name"
 						>
 							<Trash2 class="w-4 h-4" />
 						</Button>
@@ -101,6 +101,18 @@
 		/>
 
 		<ExpenseDetailDialog :expense="selectedExpense" @close="selectedExpense = null" />
+
+		<ConfirmDialog
+			:open="!!pendingCancel"
+			:title="__('Cancel this expense?')"
+			:description="__('It cannot be undone.')"
+			:confirm-label="__('Cancel expense')"
+			:cancel-label="__('Keep')"
+			variant="destructive"
+			:icon="Trash2"
+			@confirm="confirmCancel"
+			@cancel="pendingCancel = ''"
+		/>
 	</div>
 </template>
 
@@ -116,6 +128,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import ListView from "@/components/core/ListView.vue";
+import ConfirmDialog from "@/components/dialogs/ConfirmDialog.vue";
 import ExpenseDetailDialog from "@/components/dialogs/ExpenseDetailDialog.vue";
 import ExpenseFormDialog from "@/components/dialogs/ExpenseFormDialog.vue";
 import { Plus, Trash2, Receipt, ArrowDownCircle, Calendar as CalendarIcon } from "lucide-vue-next";
@@ -146,6 +159,7 @@ const isSaving = ref(false);
 const showForm = ref(false);
 const selectedExpense = ref<Expense | null>(null);
 const browserListKey = ref(0);
+const pendingCancel = ref("");
 
 const browserFields = [
 	"name",
@@ -217,7 +231,7 @@ function expenseTitle(expense: Expense) {
 }
 
 function canDelete(expense: Expense) {
-	return expense.docstatus === 0 || !!expense.can_delete;
+	return expense.can_delete ?? Number(expense.docstatus || 0) < 2;
 }
 
 function openForm() {
@@ -274,6 +288,12 @@ async function handleSave(values: { expense_account: string; amount: number; rea
 	} finally {
 		isSaving.value = false;
 	}
+}
+
+function confirmCancel() {
+	const id = pendingCancel.value;
+	pendingCancel.value = "";
+	if (id) void handleDelete(id);
 }
 
 async function handleDelete(id: number | string) {

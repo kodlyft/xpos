@@ -957,6 +957,7 @@ import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
 import { useCartStore } from "@/stores/cartStore";
 import { useCartSessionStore } from "@/stores/cartSessionStore";
+import { useItemStore } from "@/stores/itemStore";
 import { useCustomerStore } from "@/stores/customerStore";
 import { useAuthStore } from "@/stores/authStore";
 import { usePaymentStore } from "@/stores/paymentStore";
@@ -1053,6 +1054,7 @@ const { moneyPrecision, percent } = useMoney();
 const { printInvoice } = usePrintInvoice();
 const { completeOfflineSale, lastFailure } = useOfflineSale();
 const cartStore = useCartStore();
+const itemStore = useItemStore();
 const cartSessions = useCartSessionStore();
 const customerStore = useCustomerStore();
 const authStore = useAuthStore();
@@ -1930,6 +1932,7 @@ async function submitPayment(withPrint: boolean = true) {
 		}
 
 		finishOrigin();
+		void itemStore.refreshStock();
 		if (withPrint && result.name) {
 			try {
 				await printInvoice(result.name);
@@ -2014,6 +2017,7 @@ async function submitGiftCardSale(invoiceData: InvoiceData, withPrint: boolean) 
 	showSuccess(__("Invoice {0} saved successfully!", [result.name]));
 	if (result.issued_gift_cards?.length) cartStore.showIssuedGiftCards(result.issued_gift_cards);
 	finishOrigin();
+	void itemStore.refreshStock();
 	if (withPrint && result.name) {
 		try {
 			await printInvoice(result.name);

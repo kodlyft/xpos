@@ -95,6 +95,16 @@ function extractErrorMessage(data: Record<string, unknown>, status: number, trac
 	return STATUS_MESSAGES[status] || "Something went wrong. Please try again.";
 }
 
+function showNotices(data: Record<string, unknown>): void {
+	if (!data?._server_messages) return;
+	try {
+		for (const entry of JSON.parse(data._server_messages as string)) {
+			const notice = typeof entry === "string" ? JSON.parse(entry) : entry;
+			if (notice?.alert && notice.message) toastInfo(stripHtml(String(notice.message)));
+		}
+	} catch {}
+}
+
 function stripHtml(value: string): string {
 	const doc = new DOMParser().parseFromString(value, "text/html");
 	return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
@@ -190,6 +200,7 @@ function handleResponse<T>(
 		if (data.exc_type) err.excType = data.exc_type;
 		throw err;
 	}
+	showNotices(data);
 	if (data && typeof data === "object" && "message" in data) {
 		return data.message as T;
 	}

@@ -593,8 +593,12 @@ function decrementQty() {
 }
 
 function onQtyChange(e: Event) {
-	const val = parseFloat((e.target as HTMLInputElement).value) || 0;
+	const input = e.target as HTMLInputElement;
+	const val = parseFloat(input.value) || 0;
 	emit("update-qty", props.index, val);
+	nextTick(() => {
+		input.value = String(props.item.qty);
+	});
 }
 
 function onRateChange(e: Event) {
