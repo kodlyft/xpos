@@ -15,6 +15,8 @@ from typing import Literal
 import frappe
 from frappe import _
 
+from xpos.api.profile_rules import get_line_rate
+
 BARCODE_TYPES = {
 	"code128": "code128",
 	"code39": "code39",
@@ -264,15 +266,8 @@ def generate_item_barcode_label(
 		default_price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list") or ""
 
 	if default_price_list:
-		price_doc = frappe.db.get_value(
-			"Item Price",
-			{"item_code": item_code, "price_list": default_price_list, "selling": 1},
-			["price_list_rate", "currency"],
-			as_dict=True,
-		)
-		if price_doc:
-			price = price_doc.price_list_rate or 0
-			currency = price_doc.currency or currency
+		price = get_line_rate(default_price_list, item_code) or 0
+		currency = frappe.db.get_value("Price List", default_price_list, "currency") or currency
 
 	barcode_uri = generate_barcode(
 		barcode_value,

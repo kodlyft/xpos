@@ -8,6 +8,7 @@ from frappe.query_builder import DocType
 from frappe.query_builder.functions import Sum
 from frappe.utils import cint, flt, getdate, nowdate
 
+from xpos.api.profile_rules import get_line_rate
 from xpos.api.utilities import SAFE_FIELDNAME, get_invoice_type, get_item_search_settings
 
 
@@ -175,14 +176,7 @@ def get_pos_items(
 
 	stock = get_stock_qty_map([item.item_code for item in items], warehouse, pos_profile)
 	for item in items:
-		item.rate = (
-			frappe.db.get_value(
-				"Item Price",
-				{"item_code": item.item_code, "price_list": price_list, "selling": 1},
-				"price_list_rate",
-			)
-			or 0
-		)
+		item.rate = get_line_rate(price_list, item.item_code) or 0
 
 		item.actual_qty = stock.get(item.item_code, 0)
 
@@ -329,17 +323,8 @@ def search_barcode(barcode: str, pos_profile: str | None = None):
 	if not price_list:
 		price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
 
-	def _get_item_rate(item_code):
-		rate = (
-			frappe.db.get_value(
-				"Item Price",
-				{"item_code": item_code, "price_list": price_list, "selling": 1},
-				"price_list_rate",
-			)
-			if price_list
-			else 0
-		)
-		return flt(rate)
+	def _get_item_rate(item_code, uom=None):
+		return flt(get_line_rate(price_list, item_code, uom))
 
 	barcode_data = frappe.db.get_value(
 		"Item Barcode",
@@ -357,7 +342,7 @@ def search_barcode(barcode: str, pos_profile: str | None = None):
 			"barcode": barcode_data.barcode,
 			"uom": barcode_data.uom or item.stock_uom,
 			"stock_uom": item.stock_uom,
-			"rate": _get_item_rate(item.name),
+			"rate": _get_item_rate(item.name, barcode_data.uom),
 			"has_batch_no": item.has_batch_no,
 			"has_serial_no": item.has_serial_no,
 			"is_stock_item": item.is_stock_item,
@@ -457,15 +442,7 @@ def get_item_detail(
 		"allow_negative_stock": item.allow_negative_stock,
 	}
 
-	rate = frappe.db.get_value(
-		"Item Price",
-		{
-			"item_code": item_code,
-			"price_list": price_list,
-			"selling": 1,
-		},
-		"price_list_rate",
-	)
+	rate = get_line_rate(price_list, item_code, customer=customer)
 	result["rate"] = flt(rate)
 	result["price_list_rate"] = flt(rate)
 	result["uom"] = item.stock_uom
@@ -559,12 +536,7 @@ def get_item_variants(
 		return {"variants": [], "attributes_meta": {}}
 
 	for v in variants:
-		rate = frappe.db.get_value(
-			"Item Price",
-			{"item_code": v["item_code"], "price_list": price_list, "selling": 1},
-			"price_list_rate",
-		)
-		v["rate"] = flt(rate)
+		v["rate"] = flt(get_line_rate(price_list, v["item_code"]))
 		v["actual_qty"] = (
 			get_stock_qty(v["item_code"], warehouse, pos_profile=pos_profile) if warehouse else 0
 		)
@@ -688,28 +660,7 @@ def get_price_for_uom(
 	if not price_list:
 		price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
 
-	rate = frappe.db.get_value(
-		"Item Price",
-		{"item_code": item_code, "price_list": price_list, "selling": 1, "uom": uom},
-		"price_list_rate",
-	)
-	if rate:
-		return {"rate": flt(rate)}
-
-	base_rate = frappe.db.get_value(
-		"Item Price",
-		{"item_code": item_code, "price_list": price_list, "selling": 1},
-		"price_list_rate",
-	)
-	conversion_factor = (
-		frappe.db.get_value(
-			"UOM Conversion Detail",
-			{"parent": item_code, "uom": uom},
-			"conversion_factor",
-		)
-		or 1.0
-	)
-	return {"rate": flt(base_rate) * flt(conversion_factor)}
+	return {"rate": flt(get_line_rate(price_list, item_code, uom))}
 
 
 def get_stock_qty_map(item_codes: list[str], warehouse: str, pos_profile: str | None = None):

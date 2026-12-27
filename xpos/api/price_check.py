@@ -14,6 +14,7 @@ import frappe
 from frappe.utils import flt
 
 from xpos.api.items import get_stock_qty
+from xpos.api.profile_rules import get_line_rate
 
 
 def _resolve_profile(pos_profile: str | None):
@@ -42,18 +43,8 @@ def _resolve_profile(pos_profile: str | None):
 
 
 def _get_rate(item_code: str, price_list: str | None, uom: str | None = None):
-	"""Best selling rate for an item from the given price list."""
-	if not price_list:
-		return 0.0
-
-	filters = {"item_code": item_code, "price_list": price_list, "selling": 1}
-	if uom:
-		rate = frappe.db.get_value("Item Price", {**filters, "uom": uom}, "price_list_rate")
-		if rate is not None:
-			return flt(rate)
-
-	rate = frappe.db.get_value("Item Price", filters, "price_list_rate")
-	return flt(rate or 0)
+	"""Selling rate for an item in ``uom`` (its stock UOM by default) from the given price list."""
+	return flt(get_line_rate(price_list, item_code, uom))
 
 
 def _find_item_code(barcode: str) -> str | None:

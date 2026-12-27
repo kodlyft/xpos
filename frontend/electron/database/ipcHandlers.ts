@@ -127,7 +127,10 @@ export function registerDbHandlers(): void {
       COALESCE(
         (SELECT ip.\`price_list_rate\` FROM \`item_prices\` ip
          WHERE ip.\`item_code\` = i.\`item_code\` AND ip.\`price_list\` = ? AND ip.\`selling\` = 1
-         ORDER BY ip.\`valid_from\` DESC LIMIT 1),
+         AND (ip.\`uom\` IS NULL OR ip.\`uom\` = '' OR ip.\`uom\` = i.\`stock_uom\`)
+         AND (ip.\`valid_from\` IS NULL OR ip.\`valid_from\` <= CURDATE())
+         AND (ip.\`valid_upto\` IS NULL OR ip.\`valid_upto\` >= CURDATE())
+         ORDER BY ip.\`valid_from\` DESC, ip.\`uom\` DESC LIMIT 1),
         i.\`standard_rate\`, 0
       ) AS rate,
       i.\`stock_uom\` AS uom,
