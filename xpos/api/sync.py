@@ -128,6 +128,9 @@ def get_item_prices(
 			"modified",
 		]
 
+	for party in ("customer", "supplier", "batch_no"):
+		filters[party] = ["is", "not set"]
+
 	return frappe.get_all(
 		"Item Price",
 		fields=fields,

@@ -4,6 +4,8 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, flt
 
+from xpos.api.profile_rules import get_line_rate
+
 
 def get_scale_barcode_settings():
 	"""Return the Scale Barcode Settings single document"""
@@ -413,15 +415,7 @@ def get_items_from_barcode(selling_price_list: str, currency: str, barcode: str)
 	if scale_price is not None:
 		rate = flt(scale_price)
 	else:
-		rate = frappe.db.get_value(
-			"Item Price",
-			{
-				"item_code": item_code,
-				"price_list": selling_price_list,
-				"currency": currency,
-			},
-			"price_list_rate",
-		)
+		rate = get_line_rate(selling_price_list, item_code, item_uom)
 
 	return {
 		"item_code": item_doc.name,
