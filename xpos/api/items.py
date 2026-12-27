@@ -6,10 +6,11 @@ import json
 import frappe
 from frappe import _
 from frappe.query_builder import DocType
-from frappe.query_builder.functions import Count, Max, Sum
+from frappe.query_builder.functions import Count, IfNull, Max, Sum
 from frappe.utils import cint, flt, getdate, nowdate
 from pypika.terms import ExistsCriterion
 
+from xpos.api.profile_rules import get_line_rate
 from xpos.api.utilities import get_invoice_type, get_item_search_settings
 
 
@@ -72,28 +73,50 @@ def get_item_group_names(item_groups: list[str]) -> list[str]:
 	return [row[0] for row in rows]
 
 
-def get_price_map(item_codes: list[str], price_list: str | None) -> dict[str, float]:
-	"""Selling rate per item on ``price_list``, read in one query.
+def current_selling_prices(item_codes: list[str], price_list: str) -> list:
+	"""Item Prices valid today for any customer and batch, with the UOM each one prices.
 
-	Mirrors the per-item ``get_value`` it replaces: same filters, and the most recently
-	created matching row wins.
+	Ordered as ERPNext picks among them: latest valid_from first, then a UOM-specific row
+	before a blank one, then the newest.
 	"""
-	if not item_codes or not price_list:
-		return {}
 	ItemPrice = DocType("Item Price")
+	Item = DocType("Item")
+	today = nowdate()
 	rows = (
 		frappe.qb.from_(ItemPrice)
-		.select(ItemPrice.item_code, ItemPrice.price_list_rate)
+		.join(Item)
+		.on(Item.name == ItemPrice.item_code)
+		.select(ItemPrice.item_code, ItemPrice.price_list_rate, ItemPrice.uom, Item.stock_uom)
 		.where(ItemPrice.item_code.isin(item_codes))
 		.where(ItemPrice.price_list == price_list)
 		.where(ItemPrice.selling == 1)
+		.where(IfNull(ItemPrice.customer, "") == "")
+		.where(IfNull(ItemPrice.supplier, "") == "")
+		.where(IfNull(ItemPrice.batch_no, "") == "")
+		.where(IfNull(ItemPrice.valid_from, "2000-01-01") <= today)
+		.where(IfNull(ItemPrice.valid_upto, "2500-12-31") >= today)
+		.orderby(ItemPrice.valid_from, order=frappe.qb.desc)
+		.orderby(ItemPrice.uom, order=frappe.qb.desc)
 		.orderby(ItemPrice.creation, order=frappe.qb.desc)
 		.orderby(ItemPrice.name, order=frappe.qb.desc)
 		.run(as_dict=True)
 	)
-	prices: dict[str, float] = {}
 	for row in rows:
-		prices.setdefault(row.item_code, flt(row.price_list_rate))
+		row.uom = row.uom or row.stock_uom
+	return rows
+
+
+def get_price_map(item_codes: list[str], price_list: str | None) -> dict[str, float]:
+	"""Selling rate per item in its stock UOM on ``price_list``, read in one query.
+
+	A price set for another UOM, such as a box, is never taken for the stock UOM.
+	"""
+	if not item_codes or not price_list:
+		return {}
+	prices: dict[str, float] = {}
+	for row in current_selling_prices(item_codes, price_list):
+		if row.uom == row.stock_uom:
+			prices.setdefault(row.item_code, flt(row.price_list_rate))
 	return prices
 
 
@@ -437,20 +460,13 @@ def uom_conversion_map(item_codes: list[str]) -> dict[tuple[str, str], float]:
 
 
 def uom_price_map(item_codes: list[str], price_list: str | None) -> dict[tuple[str, str], float]:
-	"""(item, UOM) -> the selling price set specifically for that UOM on the price list."""
+	"""(item, UOM) -> the selling price valid today for that UOM on the price list."""
 	if not item_codes or not price_list:
 		return {}
-	rows = frappe.get_all(
-		"Item Price",
-		filters={
-			"item_code": ["in", item_codes],
-			"price_list": price_list,
-			"selling": 1,
-			"uom": ["is", "set"],
-		},
-		fields=["item_code", "uom", "price_list_rate"],
-	)
-	return {(row.item_code, row.uom): flt(row.price_list_rate) for row in rows}
+	prices: dict[tuple[str, str], float] = {}
+	for row in current_selling_prices(item_codes, price_list):
+		prices.setdefault((row.item_code, row.uom), flt(row.price_list_rate))
+	return prices
 
 
 def barcode_pricing(
@@ -495,16 +511,7 @@ def search_barcode(barcode: str, pos_profile: str | None = None):
 		price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
 
 	def get_item_rate(item_code):
-		rate = (
-			frappe.db.get_value(
-				"Item Price",
-				{"item_code": item_code, "price_list": price_list, "selling": 1},
-				"price_list_rate",
-			)
-			if price_list
-			else 0
-		)
-		return flt(rate)
+		return flt(get_line_rate(price_list, item_code))
 
 	barcode_data = frappe.db.get_value(
 		"Item Barcode",
@@ -637,15 +644,7 @@ def get_item_detail(
 		"allow_negative_stock": item.allow_negative_stock,
 	}
 
-	rate = frappe.db.get_value(
-		"Item Price",
-		{
-			"item_code": item_code,
-			"price_list": price_list,
-			"selling": 1,
-		},
-		"price_list_rate",
-	)
+	rate = get_line_rate(price_list, item_code, customer=customer)
 	result["rate"] = flt(rate)
 	result["price_list_rate"] = flt(rate)
 	result["uom"] = item.stock_uom
@@ -874,28 +873,7 @@ def get_price_for_uom(
 	if not price_list:
 		price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
 
-	rate = frappe.db.get_value(
-		"Item Price",
-		{"item_code": item_code, "price_list": price_list, "selling": 1, "uom": uom},
-		"price_list_rate",
-	)
-	if rate:
-		return {"rate": flt(rate)}
-
-	base_rate = frappe.db.get_value(
-		"Item Price",
-		{"item_code": item_code, "price_list": price_list, "selling": 1},
-		"price_list_rate",
-	)
-	conversion_factor = (
-		frappe.db.get_value(
-			"UOM Conversion Detail",
-			{"parent": item_code, "uom": uom},
-			"conversion_factor",
-		)
-		or 1.0
-	)
-	return {"rate": flt(base_rate) * flt(conversion_factor)}
+	return {"rate": flt(get_line_rate(price_list, item_code, uom))}
 
 
 def get_bin_qty_map(item_codes: list[str], warehouse: str | None) -> dict[str, float]:

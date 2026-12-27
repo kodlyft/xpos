@@ -8,6 +8,7 @@ from erpnext.accounts.party import get_party_account
 from frappe import _
 from frappe.utils import cint, flt, getdate, nowdate
 
+from xpos.api.profile_rules import get_line_rate
 from xpos.api.profiles import resolve_pos_profile
 
 from .utils import get, get_default_warehouse
@@ -94,6 +95,11 @@ def upsert_item_price(
 	doc.flags.ignore_permissions = True
 	doc.insert()
 	return doc.name
+
+
+def row_sale_price(item_code: str, price_list: str | None, conversion_factor: float = 1) -> float:
+	"""Sale price of a purchase row in its UOM: the stock-UOM price times the factor, as update_item_prices divides it back."""
+	return flt(get_line_rate(price_list, item_code)) * (flt(conversion_factor) or 1)
 
 
 def get_price_list(kind: str, pos_profile: str | dict | None = None) -> str | None:
@@ -1912,20 +1918,6 @@ def load_pi_draft(name: str, pos_profile: str) -> dict:
 
 	selling_price_list = get_price_list("selling", pos_profile)
 
-	selling_map = {}
-	if selling_price_list and item_codes:
-		sp_rows = frappe.get_all(
-			"Item Price",
-			filters={
-				"item_code": ["in", item_codes],
-				"price_list": selling_price_list,
-				"selling": 1,
-			},
-			fields=["item_code", "price_list_rate", "uom"],
-		)
-		for row in sp_rows:
-			selling_map[row.item_code] = flt(row.price_list_rate)
-
 	items = []
 	for item in doc.items:
 		uoms = uom_map.get(item.item_code, [])
@@ -1946,7 +1938,7 @@ def load_pi_draft(name: str, pos_profile: str) -> dict:
 				"discount_percent": flt(item.discount_percentage),
 				"discount_amount": flt(item.discount_amount),
 				"item_uoms": uoms,
-				"sale_price": selling_map.get(item.item_code, 0),
+				"sale_price": row_sale_price(item.item_code, selling_price_list, item.conversion_factor),
 				"purchase_order": item.purchase_order,
 				"po_detail": item.po_detail,
 			}
@@ -2109,19 +2101,9 @@ def get_purchase_orders_for_invoice(
 
 		for item in items:
 			item["pending_qty"] = flt(item["qty"]) - flt(item.get("received_qty") or 0)
-			if selling_price_list:
-				sp = frappe.db.get_value(
-					"Item Price",
-					{
-						"item_code": item["item_code"],
-						"price_list": selling_price_list,
-						"selling": 1,
-					},
-					"price_list_rate",
-				)
-				item["sale_price"] = flt(sp)
-			else:
-				item["sale_price"] = 0
+			item["sale_price"] = row_sale_price(
+				item["item_code"], selling_price_list, item["conversion_factor"]
+			)
 
 			uoms = frappe.get_all(
 				"UOM Conversion Detail",
@@ -2288,16 +2270,9 @@ def get_item_purchase_details(item_code: str, pos_profile: str | None = None) ->
 
 	selling_price_list = get_price_list("selling", pos_profile)
 
-	selling_rate = 0
-	if selling_price_list:
-		sp = frappe.db.get_value(
-			"Item Price",
-			{"item_code": item_code, "price_list": selling_price_list, "selling": 1},
-			"price_list_rate",
-		)
-		selling_rate = flt(sp)
+	selling_rate = row_sale_price(item_code, selling_price_list, purchase_cf)
 	if not selling_rate:
-		selling_rate = flt(item.standard_selling_rate)
+		selling_rate = flt(item.standard_selling_rate) * (flt(purchase_cf) or 1)
 
 	barcodes = [b.barcode for b in (item.barcodes or []) if b.barcode]
 

@@ -537,3 +537,58 @@ class TestBarcodeScan(CatalogSyncTestCase):
 	def test_a_barcode_wins_over_another_items_code(self):
 		TestCatalogBarcodes.set_barcodes(self, code(1), [(code(2), None)])
 		self.assertEqual(self.scan(code(2))["item_code"], code(1))
+
+
+class TestUnitPrices(CatalogSyncTestCase):
+	"""A price set for another UOM, an expired price or a customer's own price never becomes the unit price."""
+
+	def add_price(self, item, rate, **fields):
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item,
+				"price_list": PRICE_LIST,
+				"price_list_rate": rate,
+				"selling": 1,
+				**fields,
+			}
+		).insert(ignore_permissions=True)
+
+	def add_box_price(self):
+		TestCatalogBarcodes.set_barcodes(self, code(1), [("590001", None)], uoms=[("Box", 12)])
+		self.add_price(code(1), 108, uom="Box")
+
+	def test_a_box_price_added_after_the_unit_price_leaves_the_unit_price_alone(self):
+		from xpos.api import items, price_check
+
+		self.add_box_price()
+		self.assertEqual(items.get_price_map([code(1)], PRICE_LIST), {code(1): 10})
+		self.assertEqual(items.uom_price_map([code(1)], PRICE_LIST)[(code(1), "Box")], 108)
+		self.assertEqual(items.get_item_detail(code(1), PROFILE)["rate"], 10)
+		self.assertEqual(items.get_price_for_uom(code(1), "Nos", PROFILE)["rate"], 10)
+		self.assertEqual(items.get_price_for_uom(code(1), "Box", PROFILE)["rate"], 108)
+		self.assertEqual(price_check.get_rate(code(1), PRICE_LIST), 10)
+		self.assertEqual(price_check.get_rate(code(1), PRICE_LIST, "Box"), 108)
+		frappe.set_user(CASHIER)
+		self.assertEqual(items.search_barcode("590001", PROFILE)["rate"], 10)
+		self.assertEqual(self.row(self.download(self.begin()), code(1)).rate, 10)
+
+	def test_only_a_box_price_gives_no_unit_price(self):
+		from xpos.api import items
+
+		frappe.db.delete("Item Price", {"item_code": code(2), "price_list": PRICE_LIST})
+		TestCatalogBarcodes.set_barcodes(self, code(2), [], uoms=[("Box", 12)])
+		self.add_price(code(2), 108, uom="Box")
+		self.assertNotIn(code(2), items.get_price_map([code(2)], PRICE_LIST))
+
+	def test_expired_and_customer_prices_are_not_the_catalogue_price(self):
+		from xpos.api import items
+
+		self.add_price(code(1), 7, valid_from="2000-01-01", valid_upto="2000-12-31")
+		self.add_price(code(1), 5, customer="_Test Customer")
+		self.assertEqual(items.get_price_map([code(1)], PRICE_LIST), {code(1): 10})
+		self.assertEqual(items.get_item_detail(code(1), PROFILE)["rate"], 10)
+		self.assertEqual(items.get_item_detail(code(1), PROFILE, customer="_Test Customer")["rate"], 5)
+
+	def row(self, rows, item):
+		return next(r for r in rows if r.item_code == item)

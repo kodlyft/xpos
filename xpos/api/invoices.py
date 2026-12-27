@@ -2244,11 +2244,7 @@ def get_invoice_for_repeat(invoice_name: str, pos_profile: str = "", doctype: st
 		}
 
 		if price_list:
-			current_rate = frappe.db.get_value(
-				"Item Price",
-				{"item_code": item.item_code, "price_list": price_list, "selling": 1},
-				"price_list_rate",
-			)
+			current_rate = get_line_rate(price_list, item.item_code, item.uom, doc.customer)
 			if current_rate is not None:
 				item_data["rate"] = flt(current_rate)
 				item_data["discount_percentage"] = 0
