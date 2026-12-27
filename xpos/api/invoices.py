@@ -2010,7 +2010,7 @@ def get_invoice_for_return(invoice_name: str, pos_profile: str = "", doctype: st
 				"item_code": item.item_code,
 				"item_name": item.item_name,
 				"qty": item.qty,
-				"rate": item.rate,
+				"rate": paid_rate(item),
 				"amount": item.amount,
 				"uom": item.uom,
 				"serial_no": getattr(item, "serial_no", None),
@@ -2136,6 +2136,15 @@ def _build_invoice_response(invoice_doc: dict) -> dict:
 	}
 
 
+def paid_rate(item) -> float:
+	"""What one unit of a sold line really cost, after its share of the discount on the whole sale."""
+	discount = flt(item.get("distributed_discount_amount"))
+	before_discount = flt(item.net_amount) + discount
+	if not discount or not before_discount:
+		return flt(item.rate)
+	return flt(flt(item.rate) * flt(item.net_amount) / before_discount, item.precision("rate"))
+
+
 def _validate_return_invoice(return_against: str, customer: str, items: str | list) -> list:
 	"""Validate return invoice data against the original invoice and attach source row references."""
 	doctype = "Sales Invoice"
@@ -2185,6 +2194,19 @@ def _validate_return_invoice(return_against: str, customer: str, items: str | li
 
 		if item_code not in original_items_by_code:
 			frappe.throw(_("Item {0} was not in the original invoice {1}").format(item_code, return_against))
+
+		sent_rate = flt(item.get("rate"))
+		if flt(item.get("discount_percentage")):
+			sent_rate *= 1 - flt(item.get("discount_percentage")) / 100
+		else:
+			sent_rate -= flt(item.get("discount_amount"))
+		highest_rate = max(paid_rate(source_item) for source_item in original_items_by_code[item_code])
+		if sent_rate > highest_rate + 0.01:
+			frappe.throw(
+				_("Item {0}: cannot refund {1} per unit, because only {2} was paid.").format(
+					item_code, sent_rate, highest_rate
+				)
+			)
 
 		remaining_to_allocate = return_qty
 		total_original_qty = sum(flt(source_item.qty) for source_item in original_items_by_code[item_code])

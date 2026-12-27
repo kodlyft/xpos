@@ -514,6 +514,76 @@ class TestValidateReturnInvoice(unittest.TestCase):
 			self.assertLessEqual(abs(ret_item["qty"]), orig["qty"])
 
 
+class SoldLine(dict):
+	"""A submitted invoice row, read as a document child row."""
+
+	__getattr__ = dict.get
+
+	def precision(self, fieldname):
+		return 2
+
+
+class TestReturnRefundsWhatWasPaid(unittest.TestCase):
+	"""A return refunds the price the customer paid, after the discount on the whole sale."""
+
+	def sold_lines(self):
+		return [
+			SoldLine(
+				name="ROW-1",
+				item_code="ITEM-001",
+				qty=1,
+				rate=4000,
+				net_amount=3600,
+				distributed_discount_amount=400,
+			),
+			SoldLine(
+				name="ROW-2",
+				item_code="ITEM-002",
+				qty=1,
+				rate=2900,
+				net_amount=2610,
+				distributed_discount_amount=290,
+			),
+		]
+
+	def test_return_rate_is_what_the_customer_paid_after_invoice_discount(self):
+		rates = [invoices.paid_rate(line) for line in self.sold_lines()]
+
+		self.assertEqual(rates, [3600, 2610])
+		self.assertEqual(sum(rates), 6210)
+
+	def test_return_rate_without_invoice_discount_is_the_line_rate(self):
+		line = SoldLine(
+			item_code="ITEM-001", qty=1, rate=4000, net_amount=4000, distributed_discount_amount=0
+		)
+
+		self.assertEqual(invoices.paid_rate(line), 4000)
+
+	@patch("xpos.api.invoices.frappe")
+	def call_validator(self, items, mock_frappe):
+		mock_frappe.db.exists.return_value = True
+		mock_frappe.get_doc.return_value = SimpleNamespace(
+			customer="CUST-1", customer_name="Customer 1", items=self.sold_lines()
+		)
+		mock_frappe.db.sql.return_value = []
+		mock_frappe.throw.side_effect = Exception
+		return invoices._validate_return_invoice("INV-001", "CUST-1", items)
+
+	def test_return_accepting_what_was_paid(self):
+		prepared = self.call_validator(
+			[
+				{"item_code": "ITEM-001", "qty": -1, "rate": 3600},
+				{"item_code": "ITEM-002", "qty": -1, "rate": 2610},
+			]
+		)
+
+		self.assertEqual([row["sales_invoice_item"] for row in prepared], ["ROW-1", "ROW-2"])
+
+	def test_return_refusing_more_than_was_paid(self):
+		with self.assertRaises(Exception):
+			self.call_validator([{"item_code": "ITEM-001", "qty": -1, "rate": 4000}])
+
+
 if __name__ == "__main__":
 	unittest.main()
 
