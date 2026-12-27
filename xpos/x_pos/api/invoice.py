@@ -29,6 +29,7 @@ def validate(doc, method):
 	validate_delivery_charge(doc)
 	auto_set_delivery_charges(doc)
 	calc_delivery_charges(doc)
+	set_till_cost_center(doc)
 	apply_tax_inclusive(doc)
 	validate_tender_currency_legs(doc)
 	validate_invoice_gift_cards(doc)
@@ -311,6 +312,18 @@ def calc_delivery_charges(doc):
 
 	if calculate_taxes_and_totals:
 		doc.calculate_taxes_and_totals()
+
+
+def set_till_cost_center(doc):
+	"""Book a till's income, cost and taxes on its POS Profile's cost center, not the Company default."""
+	if not doc.get("is_pos") or not doc.get("pos_profile") or is_consolidated(doc):
+		return
+	cost_center = frappe.get_cached_value("POS Profile", doc.pos_profile, "cost_center")
+	if not cost_center:
+		return
+	doc.cost_center = cost_center
+	for row in [*(doc.get("items") or []), *(doc.get("taxes") or [])]:
+		row.cost_center = cost_center
 
 
 def apply_tax_inclusive(doc):
