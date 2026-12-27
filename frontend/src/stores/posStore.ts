@@ -495,7 +495,6 @@ export const usePosStore = defineStore("pos", () => {
 			disableRoundedTotal.value = false;
 			printSettings.value = null;
 			isReady.value = false;
-			showClosingDialog.value = false;
 			showOpeningDialog.value = true;
 			printFormats.value = [];
 			lastInvoiceName.value = "";

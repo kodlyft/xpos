@@ -3018,6 +3018,34 @@ msgstr "Échec de la clôture de la session : {0}"
 msgid "Counted"
 msgstr "Compté"
 
+#: frontend/src/components/dialogs/ClosingDialog.vue:12
+msgid "Shift closed"
+msgstr "Session fermée"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Shift Summary"
+msgstr "Résumé de la session"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Shift"
+msgstr "Session"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Terminal"
+msgstr "Terminal"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Debts collected"
+msgstr "Dettes encaissées"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Bank deposits"
+msgstr "Dépôts bancaires"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Purchases paid in cash"
+msgstr "Achats payés en espèces"
+
 #: frontend/src/components/dialogs/ClosingDialog.vue:400
 #, python-brace-format
 msgid "Enter the amount you counted for {0}."

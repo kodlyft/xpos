@@ -32,7 +32,7 @@
 				</div>
 			</div>
 
-			<OpeningDialog v-else-if="posStore.showOpeningDialog" />
+			<OpeningDialog v-else-if="posStore.showOpeningDialog && !posStore.showClosingDialog" />
 
 			<DefaultLayout v-else-if="posStore.isReady">
 				<router-view v-slot="{ Component }">

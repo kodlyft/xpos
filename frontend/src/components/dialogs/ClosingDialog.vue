@@ -9,7 +9,7 @@
 	>
 		<DialogScrollContent class="max-w-2xl p-0 gap-0 overflow-hidden">
 			<DialogHeader class="shrink-0 px-5 pt-5 pb-3 border-b border-border">
-				<DialogTitle>{{ __("Close Shift") }}</DialogTitle>
+				<DialogTitle>{{ shiftClosed ? __("Shift closed") : __("Close Shift") }}</DialogTitle>
 				<DialogDescription>{{ __("Review and reconcile your shift") }}</DialogDescription>
 			</DialogHeader>
 
@@ -47,7 +47,7 @@
 									{{ __("Grand Total") }}
 								</p>
 								<p class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
-									{{ money(summary.grand_total ?? 0) }}
+									{{ moneyIn(shiftCurrency, summary.grand_total ?? 0) }}
 								</p>
 							</CardContent>
 						</Card>
@@ -57,7 +57,7 @@
 									{{ __("Net Total") }}
 								</p>
 								<p class="text-2xl font-extrabold text-blue-700 dark:text-blue-300">
-									{{ money(summary.net_total ?? 0) }}
+									{{ moneyIn(shiftCurrency, summary.net_total ?? 0) }}
 								</p>
 							</CardContent>
 						</Card>
@@ -86,7 +86,7 @@
 									{{ __("Total Taxes") }}
 								</p>
 								<p class="text-lg font-bold text-violet-700 dark:text-violet-300">
-									{{ money((summary as any).total_taxes ?? 0) }}
+									{{ moneyIn(shiftCurrency, (summary as any).total_taxes ?? 0) }}
 								</p>
 							</CardContent>
 						</Card>
@@ -105,7 +105,9 @@
 								<span class="text-muted-foreground">{{
 									tax.description || tax.account_head
 								}}</span>
-								<span class="font-medium text-foreground">{{ money(tax.amount ?? 0) }}</span>
+								<span class="font-medium text-foreground">{{
+									moneyIn(shiftCurrency, tax.amount ?? 0)
+								}}</span>
 							</div>
 						</div>
 					</div>
@@ -195,6 +197,7 @@
 													class="w-28 text-end text-sm ms-auto"
 													data-testid="closing-input"
 													:disabled="
+														shiftClosed ||
 														detail.mode_of_payment === posStore.giftCardMode
 													"
 													@change="calculateDifference(index)"
@@ -230,7 +233,7 @@
 			<DialogFooter class="shrink-0 border-t border-border px-5 py-4">
 				<template v-if="shiftClosed">
 					<Button
-						v-if="closedShiftName && !blind"
+						v-if="closedShiftName"
 						variant="outline"
 						class="gap-1.5"
 						@click="printShiftSummary"
@@ -304,7 +307,8 @@ interface ClosingDetail {
 }
 
 const posStore = usePosStore();
-const { money } = useMoney();
+const { moneyIn } = useMoney();
+const shiftCurrency = posStore.invoiceCurrency;
 
 const isLoading = ref(true);
 const isClosing = ref(false);
@@ -417,7 +421,9 @@ async function handleCloseShift() {
 function printShiftSummary() {
 	const name = closedShiftName.value;
 	if (!name) return;
-	const url = `/printview?doctype=POS+Closing+Entry&name=${name}&no_letterhead=0&trigger_print=1`;
+	const url = `/printview?doctype=${encodeURIComponent("POS Closing Shift")}&name=${encodeURIComponent(
+		name,
+	)}&format=${encodeURIComponent("XPOS Shift Summary")}&no_letterhead=1&trigger_print=1`;
 	window.open(url, "_blank");
 }
 

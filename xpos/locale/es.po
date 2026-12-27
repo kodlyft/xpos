@@ -3018,6 +3018,34 @@ msgstr "Error al cerrar el turno: {0}"
 msgid "Counted"
 msgstr "Contado"
 
+#: frontend/src/components/dialogs/ClosingDialog.vue:12
+msgid "Shift closed"
+msgstr "Turno cerrado"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Shift Summary"
+msgstr "Resumen del turno"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Shift"
+msgstr "Turno"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Terminal"
+msgstr "Terminal"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Debts collected"
+msgstr "Deudas cobradas"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Bank deposits"
+msgstr "Depósitos bancarios"
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Purchases paid in cash"
+msgstr "Compras pagadas en efectivo"
+
 #: frontend/src/components/dialogs/ClosingDialog.vue:400
 #, python-brace-format
 msgid "Enter the amount you counted for {0}."
