@@ -189,6 +189,7 @@ def _create_purchase_receipt(
 			"supplier": po_doc.supplier,
 			"company": po_doc.company,
 			"posting_date": receipt_date,
+			"set_posting_time": int(str(receipt_date) != nowdate()),
 			"currency": po_doc.currency,
 		}
 	)
@@ -677,6 +678,7 @@ def create_purchase_invoice_direct(data: str | dict) -> dict:
 			"supplier": supplier,
 			"company": company,
 			"posting_date": posting_date,
+			"set_posting_time": int(str(posting_date) != nowdate()),
 			"bill_no": payload.get("bill_no") or None,
 			"remarks": payload.get("remarks") or None,
 			"currency": payload.get("currency")
@@ -935,6 +937,7 @@ def _create_purchase_invoice(
 			"supplier": po_doc.supplier,
 			"company": po_doc.company,
 			"posting_date": invoice_date,
+			"set_posting_time": int(str(invoice_date) != nowdate()),
 			"purchase_order": po_doc.name,
 			"currency": payload.get("currency") or po_doc.currency,
 		}
@@ -1802,6 +1805,7 @@ def save_pi_draft(data: str | dict) -> dict:
 	pi_doc.supplier = supplier
 	pi_doc.company = company
 	pi_doc.posting_date = posting_date
+	pi_doc.set_posting_time = int(str(posting_date) != nowdate())
 	pi_doc.bill_no = payload.get("bill_no") or None
 	pi_doc.remarks = payload.get("remarks") or None
 	pi_doc.update_stock = update_stock

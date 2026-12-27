@@ -554,6 +554,8 @@ export const useCartStore = defineStore("cart", () => {
 			return { success: false, message: stockCheck.message };
 		}
 
+		if (!items.value.length) postingDate.value = nowDate();
+
 		const existing = items.value.find(
 			(i: CartItem) => i.item_code === item.item_code && !i.serial_no && !i.batch_no,
 		);
@@ -671,6 +673,8 @@ export const useCartStore = defineStore("cart", () => {
 				return { success: false, message: stockCheck.message };
 			}
 		}
+
+		if (!items.value.length) postingDate.value = nowDate();
 
 		if (!serialNo) {
 			const existing = items.value.find(

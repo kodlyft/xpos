@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nowDate, nowDatetime } from "@/utils/datetime";
 import { computed, ref, watch, type HTMLAttributes } from "vue";
 import { CalendarClock } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
@@ -98,9 +99,9 @@ function clearValue() {
 
 function setNow() {
 	if (props.mode === "date") {
-		onValueChange(new Date().toISOString().slice(0, 10));
+		onValueChange(nowDate());
 	} else {
-		onValueChange(new Date().toISOString().slice(0, 19));
+		onValueChange(nowDatetime().replace(" ", "T"));
 	}
 	open.value = false;
 }

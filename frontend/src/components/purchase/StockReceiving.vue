@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { localDate } from "@/utils/datetime";
 import { ref, computed, onMounted } from "vue";
 import { usePurchaseStore } from "@/stores/purchaseStore";
 import { usePosStore } from "@/stores/posStore";
@@ -51,7 +52,7 @@ const hasShortageData = computed(() => transitFormItems.value.some((i) => i.retu
 
 function formatDate(d: string): string {
 	if (!d) return "";
-	const dt = new Date(d);
+	const dt = localDate(d);
 	return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 

@@ -208,3 +208,7 @@ export function yearStart(value?: DayjsInput): string {
 export function yearEnd(value?: DayjsInput): string {
 	return (parseValue(value) || nowInConfiguredTimeZone()).endOf("year").format(SYSTEM_DATE_FORMAT);
 }
+
+export function localDate(value: string): Date {
+	return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
+}

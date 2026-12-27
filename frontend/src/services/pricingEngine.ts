@@ -7,6 +7,7 @@
  * rules that was cached while the terminal was still online.
  */
 
+import { nowDate } from "@/utils/datetime";
 import { getCachedPricingRules } from "@/services/dbBridge";
 
 export interface PricingRuleSnapshot {
@@ -134,7 +135,7 @@ function round(value: number, precision = 2): number {
 }
 
 function today(): string {
-	return new Date().toISOString().slice(0, 10);
+	return nowDate();
 }
 
 export async function loadPricingRuleSnapshot(posProfile: string): Promise<PricingRuleSnapshot[]> {

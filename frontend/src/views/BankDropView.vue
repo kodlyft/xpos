@@ -267,6 +267,7 @@
 </template>
 
 <script setup lang="ts">
+import { localDate, nowDate } from "@/utils/datetime";
 import { computed, ref, watch } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
@@ -458,7 +459,7 @@ watch(
 
 function formatDate(date: string) {
 	if (!date) return "";
-	return new Date(date).toLocaleDateString(undefined, {
+	return localDate(date).toLocaleDateString(undefined, {
 		year: "numeric",
 		month: "short",
 		day: "numeric",
@@ -730,7 +731,7 @@ async function handleSave() {
 	if (!canSubmit.value) return;
 	isSaving.value = true;
 	try {
-		const postingDate = new Date().toISOString().slice(0, 10);
+		const postingDate = nowDate();
 		if (isElectronMode) {
 			await createBankDrop({
 				to_account: form.value.target_account,
