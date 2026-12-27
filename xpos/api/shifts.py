@@ -167,11 +167,37 @@ def get_shift_payment_totals(
 	return totals
 
 
+def get_shift_cash_purchases(opening, cash_mode: str) -> float:
+	"""Cash the shift's user paid to suppliers while it was open, found by user and time."""
+	start = row_value(opening, "period_start_date")
+	closing = row_value(opening, "pos_closing_shift")
+	end = frappe.db.get_value("POS Closing Shift", closing, "period_end_date") if closing else None
+	filters = {
+		"owner": row_value(opening, "user"),
+		"company": row_value(opening, "company"),
+		"mode_of_payment": cash_mode,
+		"docstatus": 1,
+		"creation": ["between", [start, end]] if end else [">=", start],
+	}
+	invoices = frappe.get_all("Purchase Invoice", filters={**filters, "is_paid": 1}, pluck="base_paid_amount")
+	payments = frappe.get_all(
+		"Payment Entry",
+		filters={
+			**filters,
+			"payment_type": "Pay",
+			"party_type": "Supplier",
+			"reference_no": ["!=", row_value(opening, "name")],
+		},
+		pluck="base_paid_amount",
+	)
+	return sum(flt(amount) for amount in [*invoices, *payments])
+
+
 def get_shift_expected_amounts(opening, doctype: str, invoices: list) -> dict[str, dict]:
 	"""Return the expected closing amount per mode of payment, computed server-side.
 
 	Expected = opening float + payments collected + debts collected - cash taken out of the drawer by submitted
-	POS Cash Movements, each in that mode's own tender currency. The opening float is already
+	POS Cash Movements and by purchases, each in that mode's own tender currency. The opening float is already
 	recorded per mode, so once "Cash USD" is its own mode every figure here is natively
 	per-currency. This must never be taken from the client: it is the figure the counted cash is
 	reconciled against.
@@ -202,6 +228,7 @@ def get_shift_expected_amounts(opening, doctype: str, invoices: list) -> dict[st
 			fields=["amount"],
 		)
 	)
+	movement_total += get_shift_cash_purchases(opening, cash_mode)
 	if movement_total:
 		collect(cash_mode, None, -movement_total)
 

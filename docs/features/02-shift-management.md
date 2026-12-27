@@ -57,12 +57,12 @@ Before closing, you can review a complete summary of the shift:
 1. The dialog shows a **payment reconciliation table** with columns:
    - **Payment Method** - Each mode of payment used during the shift
    - **Opening Amount** - Balance entered at shift start
-   - **Expected Amount** - System-calculated amount based on invoices
-   - **Closing Amount** - The actual amount you count and enter
-   - **Difference** - Calculated surplus or shortage (over/short)
+   - **Expected Amount** - System-calculated amount based on invoices. Expected cash leaves out expenses, deposits and purchases you paid in cash during the shift
+   - **Closing Amount** - The actual amount you count and enter. It starts empty, so type what you counted, even when it is 0
+   - **Difference** - Calculated surplus or shortage (over/short). It shows "-" until you enter an amount
 2. Enter the **actual closing amounts** for each payment method
 3. Review any discrepancies between expected and actual amounts
-4. Click **Close Shift** to finalize
+4. Click **Close Shift** to finalize. If an amount is still empty, the dialog tells you which payment method to count first
 
 Gift cards sold for cash count in the Cash row. Gift-card payments appear on their own **Gift Card** row, which is filled in for you and cannot be edited, because no money reaches the till. See [Gift Cards](29-gift-cards.md#shifts-and-reports).
 
@@ -82,7 +82,7 @@ Gift cards sold for cash count in the Cash row. Gift-card payments appear on the
 
 ### Closing a shift from the Desk
 1. Open the **POS Opening Shift** while its status is **Open**
-2. Click **Create Closing Shift**. A draft POS Closing Shift opens with the invoices, payments and expected amounts filled in. Expected cash already leaves out expenses and deposits
+2. Click **Create Closing Shift**. A draft POS Closing Shift opens with the invoices, payments and expected amounts filled in. Expected cash already leaves out expenses, deposits and purchases paid in cash
 3. Enter the closing amounts, then save and submit
 
 Draft invoices of the shift that were already printed are submitted when the draft is prepared, the same as when closing from the POS.

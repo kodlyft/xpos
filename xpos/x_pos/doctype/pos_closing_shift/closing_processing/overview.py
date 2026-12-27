@@ -4,6 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, json
 
+from xpos.api.shifts import get_shift_cash_purchases
 from xpos.api.utilities import get_invoice_type
 from xpos.x_pos.doctype.pos_closing_shift.closing_processing.data import (
 	ensure_opening_shift_read,
@@ -574,7 +575,10 @@ def get_closing_shift_overview(pos_opening_shift: str | dict):
 				if base_overpayment_change:
 					row["company_currency_total"] -= flt(base_overpayment_change)
 
-		if cash_movement_company_currency_total:
+		cash_out = flt(cash_movement_company_currency_total) + get_shift_cash_purchases(
+			opening_shift_doc, cash_mode_of_payment
+		)
+		if cash_out:
 			cash_key = (cash_mode_of_payment, company_currency)
 			cash_row = payments_by_mode.setdefault(
 				cash_key,
@@ -586,8 +590,8 @@ def get_closing_shift_overview(pos_opening_shift: str | dict):
 					"exchange_rates": set(),
 				},
 			)
-			cash_row["total"] -= flt(cash_movement_company_currency_total)
-			cash_row["company_currency_total"] -= flt(cash_movement_company_currency_total)
+			cash_row["total"] -= cash_out
+			cash_row["company_currency_total"] -= cash_out
 
 	cash_expected_totals = []
 	cash_expected_company_currency_total = 0

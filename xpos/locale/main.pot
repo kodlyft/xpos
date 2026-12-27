@@ -3025,6 +3025,15 @@ msgstr ""
 msgid "Failed to close shift: {0}"
 msgstr ""
 
+#: frontend/src/components/dialogs/ClosingDialog.vue:194
+msgid "Counted"
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:400
+#, python-brace-format
+msgid "Enter the amount you counted for {0}."
+msgstr ""
+
 #: frontend/src/components/errors/ErrorInspector.vue:318
 msgid "Failed to copy"
 msgstr ""

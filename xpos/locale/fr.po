@@ -3014,6 +3014,15 @@ msgstr "Échec de l'effacement des données"
 msgid "Failed to close shift: {0}"
 msgstr "Échec de la clôture de la session : {0}"
 
+#: frontend/src/components/dialogs/ClosingDialog.vue:194
+msgid "Counted"
+msgstr "Compté"
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:400
+#, python-brace-format
+msgid "Enter the amount you counted for {0}."
+msgstr "Saisissez le montant que vous avez compté pour {0}."
+
 #: frontend/src/components/errors/ErrorInspector.vue:318
 msgid "Failed to copy"
 msgstr "Échec de la copie"

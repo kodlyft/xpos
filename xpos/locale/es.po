@@ -3014,6 +3014,15 @@ msgstr "No se pudieron borrar los datos"
 msgid "Failed to close shift: {0}"
 msgstr "Error al cerrar el turno: {0}"
 
+#: frontend/src/components/dialogs/ClosingDialog.vue:194
+msgid "Counted"
+msgstr "Contado"
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:400
+#, python-brace-format
+msgid "Enter the amount you counted for {0}."
+msgstr "Escriba el valor que contó en {0}."
+
 #: frontend/src/components/errors/ErrorInspector.vue:318
 msgid "Failed to copy"
 msgstr "No se pudo copiar"

@@ -1,6 +1,7 @@
 import frappe
 from frappe.utils import flt, json
 
+from xpos.api.shifts import get_shift_cash_purchases
 from xpos.api.utilities import get_invoice_type
 from xpos.x_pos.doctype.pos_closing_shift.closing_processing.data import (
 	get_payments_entries,
@@ -170,6 +171,7 @@ def make_closing_shift_from_opening(opening_shift: str | dict):
 		fields=["amount"],
 	)
 	cash_movement_total = sum(flt(row.get("amount")) for row in cash_movements)
+	cash_movement_total += get_shift_cash_purchases(opening_shift, cash_mode_of_payment)
 	if cash_movement_total:
 		existing_cash = [pay for pay in payments if pay.mode_of_payment == cash_mode_of_payment]
 		if existing_cash:
