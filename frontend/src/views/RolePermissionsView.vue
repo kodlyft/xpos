@@ -122,6 +122,8 @@ const PERMISSION_GROUPS: { title: string; items: { key: string; label: string }[
 		title: "Sales Operations",
 		items: [
 			{ key: "sale_return", label: "Sale Return" },
+			{ key: "recall_other_shift_tabs", label: "Recall Other Shifts' Tabs" },
+			{ key: "settle_outstanding_invoice", label: "Settle Outstanding Invoice" },
 			{ key: "sell_gift_card", label: "Sell Gift Card" },
 			{ key: "redeem_gift_card", label: "Accept Gift Card Payment" },
 		],
@@ -168,7 +170,7 @@ const totalCount = computed(() => PERMISSION_GROUPS.reduce((sum, group) => sum +
 
 const enabledCount = computed(() => {
 	const perms = matrix.value[selectedRole.value] ?? {};
-	return Object.values(perms).filter(Boolean).length;
+	return PERMISSION_GROUPS.flatMap((group) => group.items).filter((item) => perms[item.key]).length;
 });
 
 function rowKey(role: string, item: string): string {

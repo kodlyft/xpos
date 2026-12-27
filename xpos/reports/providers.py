@@ -138,7 +138,7 @@ def bundled_filter_sets() -> dict:
 			company_filter(),
 			date("from_date", "From Date", required=True, default=add_months(today(), -1)),
 			date("to_date", "To Date", required=True, default=today()),
-			multi_link("supplier", "Supplier", "Supplier"),
+			multi_link("supplier", "Supplier", "Supplier", required=True),
 		],
 		"Stock Audit Report": [
 			company_filter(),

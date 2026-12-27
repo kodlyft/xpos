@@ -81,7 +81,7 @@
 							variant="ghost"
 							size="icon"
 							class="text-destructive h-8 w-8 shrink-0"
-							@click.stop="handleDelete(String(drop.name || drop.id || ''))"
+							@click.stop="pendingCancel = String(drop.name || drop.id || '')"
 						>
 							<Trash2 class="w-4 h-4" />
 						</Button>
@@ -159,6 +159,18 @@
 		</Dialog>
 
 		<BankDropDetailDialog :bank-drop="selectedBankDrop" @close="selectedBankDrop = null" />
+
+		<ConfirmDialog
+			:open="!!pendingCancel"
+			:title="__('Cancel this deposit?')"
+			:description="__('It cannot be undone.')"
+			:confirm-label="__('Cancel deposit')"
+			:cancel-label="__('Keep')"
+			variant="destructive"
+			:icon="Trash2"
+			@confirm="confirmCancel"
+			@cancel="pendingCancel = ''"
+		/>
 	</div>
 </template>
 
@@ -174,6 +186,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import ListView from "@/components/core/ListView.vue";
+import ConfirmDialog from "@/components/dialogs/ConfirmDialog.vue";
 import BankDropDetailDialog from "@/components/dialogs/BankDropDetailDialog.vue";
 import { NumberInput } from "@/components/ui/number-input";
 import {
@@ -221,6 +234,7 @@ const isSaving = ref(false);
 const showForm = ref(false);
 const selectedBankDrop = ref<BankDrop | null>(null);
 const browserListKey = ref(0);
+const pendingCancel = ref("");
 
 const browserFields = [
 	"name",
@@ -368,6 +382,12 @@ async function handleSave() {
 	} finally {
 		isSaving.value = false;
 	}
+}
+
+function confirmCancel() {
+	const id = pendingCancel.value;
+	pendingCancel.value = "";
+	if (id) void handleDelete(id);
 }
 
 async function handleDelete(id: number | string) {

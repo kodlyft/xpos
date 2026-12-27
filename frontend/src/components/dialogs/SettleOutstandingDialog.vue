@@ -72,6 +72,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
+import { useCustomerStore } from "@/stores/customerStore";
 import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
 import { call, showSuccess, showError } from "@/services/api";
@@ -95,6 +96,7 @@ const props = defineProps<{ invoice: OutstandingInvoice | null }>();
 const emit = defineEmits<{ (e: "close"): void; (e: "settled"): void }>();
 
 const posStore = usePosStore();
+const customerStore = useCustomerStore();
 const { money } = useMoney();
 
 const amount = ref(0);
@@ -148,6 +150,8 @@ async function submit() {
 			pos_profile: posStore.profileName,
 		});
 		showSuccess(__("Payment recorded against {0}", [props.invoice.name]));
+		const chosen = customerStore.selectedCustomerInfo?.name;
+		if (chosen && chosen === props.invoice.customer) void customerStore.getCustomerInfo(chosen);
 		emit("settled");
 	} catch (error: unknown) {
 		showError(__("Failed to settle invoice: {0}", [extractErrorMessage(error)]));

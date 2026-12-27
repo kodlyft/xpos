@@ -379,7 +379,7 @@ const defaultNewCustomer = () => ({
 	city: "",
 	country: "",
 	email_id: "",
-	gender: "Male",
+	gender: "",
 	referral_code: "",
 	birthday: "",
 	customer_group: "Individual",
