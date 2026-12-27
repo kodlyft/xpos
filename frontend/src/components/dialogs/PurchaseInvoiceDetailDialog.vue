@@ -180,7 +180,7 @@
 											{{ qty(item.qty) }}
 										</td>
 										<td class="px-2 py-2.5 text-center text-muted-foreground text-xs">
-											{{ item.uom || item.stock_uom || "-" }}
+											{{ __(item.uom || item.stock_uom || "-") }}
 										</td>
 										<td class="px-2 py-2.5 text-center text-muted-foreground text-xs">
 											{{ getField(item, "conversion_factor") || 1 }}
@@ -284,7 +284,7 @@
 </template>
 
 <script setup lang="ts">
-import { localDate } from "@/utils/datetime";
+import { localDate, userLocale } from "@/utils/datetime";
 import { computed } from "vue";
 import {
 	Dialog,
@@ -317,7 +317,7 @@ function getField(item: PurchaseItem, field: string): any {
 
 function formatDate(date: string): string {
 	if (!date) return "-";
-	return localDate(date).toLocaleDateString();
+	return localDate(date).toLocaleDateString(userLocale());
 }
 
 function getGross(item: PurchaseItem): number {

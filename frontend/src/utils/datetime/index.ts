@@ -212,3 +212,7 @@ export function yearEnd(value?: DayjsInput): string {
 export function localDate(value: string): Date {
 	return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00` : value);
 }
+
+export function userLocale(): string | undefined {
+	return (typeof document !== "undefined" && document.documentElement.lang) || undefined;
+}

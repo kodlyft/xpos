@@ -113,7 +113,7 @@ function clearAll() {
 			:clearable="false"
 			:open-on-focus="true"
 			:min-chars="0"
-			:placeholder="placeholder"
+			:placeholder="__(placeholder)"
 			:aria-label="label"
 			class="w-full"
 			@select="addSelectedOption"

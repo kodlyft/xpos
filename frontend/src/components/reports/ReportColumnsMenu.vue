@@ -80,10 +80,10 @@ function frozenThrough(name: string): boolean {
 					<label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm">
 						<Checkbox
 							:checked="!isHidden(column.fieldname)"
-							:aria-label="column.label"
+							:aria-label="__(column.label)"
 							@update:checked="toggle(column.fieldname)"
 						/>
-						<span class="truncate">{{ column.label }}</span>
+						<span class="truncate">{{ __(column.label) }}</span>
 					</label>
 					<Button
 						variant="ghost"

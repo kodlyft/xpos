@@ -65,7 +65,7 @@
 							class="h-3.5 w-3.5 shrink-0 text-primary"
 						/>
 						<span v-else class="inline-block h-3.5 w-3.5 shrink-0" />
-						{{ field.label || field.fieldname }}
+						{{ __(field.label || field.fieldname) }}
 					</button>
 					<div v-if="filteredFields.length === 0" class="px-3 py-2 text-sm text-muted-foreground">
 						{{ __("No fields found") }}
@@ -172,7 +172,7 @@ const filteredFields = computed<DocField[]>(() => {
 
 const currentFieldLabel = computed(() => {
 	const found = sortableFields.value.find((f) => f.fieldname === currentField.value);
-	return found?.label || currentField.value;
+	return __(found?.label || currentField.value);
 });
 
 const showDropdown = ref(false);

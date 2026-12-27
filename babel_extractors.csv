@@ -1,2 +1,3 @@
 **.vue,xpos.gettext.vue_extractor.extract
 **.ts,xpos.gettext.vue_extractor.extract
+**/print_format/*/*.json,xpos.gettext.print_format_extractor.extract

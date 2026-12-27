@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { userLocale } from "@/utils/datetime";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { Loader2 } from "lucide-vue-next";
 import { TooltipWrapper } from "@/components/ui/tooltip";
@@ -70,7 +71,7 @@ const freshnessText = computed(() => {
 	if (!status || status.status !== "complete" || !status.pricesAsOf) return __("No offline catalogue yet.");
 	const hours = Math.floor((status.ageMs ?? 0) / 3_600_000);
 	const age = hours >= 1 ? __("{0}h old", [hours]) : __("under 1h old");
-	return __("Prices as of {0} ({1}).", [new Date(status.pricesAsOf).toLocaleString(), age]);
+	return __("Prices as of {0} ({1}).", [new Date(status.pricesAsOf).toLocaleString(userLocale()), age]);
 });
 
 const tooltip = computed(() => {

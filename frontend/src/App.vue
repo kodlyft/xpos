@@ -28,8 +28,8 @@
 							class="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"
 						></div>
 					</div>
-					<h2 class="text-xl font-semibold text-foreground">Loading X POS</h2>
-					<p class="text-muted-foreground mt-1">Preparing your workspace...</p>
+					<h2 class="text-xl font-semibold text-foreground">{{ __("Loading X POS") }}</h2>
+					<p class="text-muted-foreground mt-1">{{ __("Preparing your workspace...") }}</p>
 				</div>
 			</div>
 

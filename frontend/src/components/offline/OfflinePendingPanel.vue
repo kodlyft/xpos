@@ -114,11 +114,13 @@
 					</div>
 
 					<p class="text-xs text-muted-foreground">
-						{{ getItemCount(inv.data) }} item(s) &bull;
+						{{ __("{0} items", [getItemCount(inv.data)]) }} &bull;
 						{{ getPaymentMethods(inv.data) }}
 					</p>
 
-					<p v-if="inv.error" class="text-xs text-destructive">Error: {{ inv.error }}</p>
+					<p v-if="inv.error" class="text-xs text-destructive">
+						{{ __("Error: {0}", [inv.error]) }}
+					</p>
 					<p
 						v-if="inv.status === 'failed' && inv.next_attempt_at"
 						class="text-xs text-muted-foreground"
@@ -308,6 +310,7 @@
 </template>
 
 <script setup lang="ts">
+import { userLocale } from "@/utils/datetime";
 import { computed, onMounted, reactive } from "vue";
 import { useOfflineStore } from "@/stores/offlineStore";
 import { usePosStore } from "@/stores/posStore";
@@ -445,7 +448,7 @@ function statusLabel(inv: (typeof offlineStore.pendingInvoices)[number]): string
 function formatTime(isoString: string) {
 	try {
 		const d = new Date(isoString);
-		return d.toLocaleString(undefined, {
+		return d.toLocaleString(userLocale(), {
 			month: "short",
 			day: "numeric",
 			hour: "2-digit",

@@ -383,7 +383,7 @@ defineExpose({ focus, select, getInputEl, inputRef });
 						v-model="query"
 						type="text"
 						autocomplete="new-password"
-						:placeholder="modelValue ? displayText : placeholder"
+						:placeholder="modelValue ? displayText : __(placeholder)"
 						:disabled="disabled"
 						:aria-label="label || placeholder"
 						:class="
@@ -448,7 +448,7 @@ defineExpose({ focus, select, getInputEl, inputRef });
 
 					<div v-else-if="filteredOptions.length === 0" class="py-6 text-center">
 						<Search class="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
-						<p class="text-sm text-muted-foreground">{{ emptyText }}</p>
+						<p class="text-sm text-muted-foreground">{{ __(emptyText) }}</p>
 					</div>
 
 					<template v-else>

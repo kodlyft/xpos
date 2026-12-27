@@ -609,9 +609,8 @@ export const useOfflineStore = defineStore("offline", () => {
 					if (consecutiveTransient >= DRAIN_BREAKER) break;
 				}
 
-				if (synced > 0) showSuccess(`Synced ${synced} offline invoice${synced > 1 ? "s" : ""}`);
-				if (failed > 0)
-					showError(`Could not send ${failed} invoice${failed > 1 ? "s" : ""}. Will retry.`);
+				if (synced > 0) showSuccess(__("Offline invoices synced: {0}", [synced]));
+				if (failed > 0) showError(__("Invoices that failed to sync: {0}. Will retry.", [failed]));
 				if (rejected > 0) {
 					showError(
 						__(

@@ -105,7 +105,7 @@ const isSaving = ref(false);
 
 const modeOptions = computed(() =>
 	(posStore.posProfile?.payments || []).map((p) => ({
-		label: p.mode_of_payment,
+		label: __(p.mode_of_payment),
 		value: p.mode_of_payment,
 	})),
 );

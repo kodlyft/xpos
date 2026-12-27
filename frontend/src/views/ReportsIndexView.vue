@@ -177,7 +177,7 @@ function isFavorite(report: ReportDefinition): boolean {
 						:aria-label="section.category"
 					>
 						<h2 class="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-							{{ section.category }}
+							{{ __(section.category) }}
 							<span class="ms-1 font-normal">({{ section.reports.length }})</span>
 						</h2>
 						<ul

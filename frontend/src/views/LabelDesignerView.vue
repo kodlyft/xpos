@@ -453,6 +453,7 @@
 </template>
 
 <script setup lang="ts">
+import { userLocale } from "@/utils/datetime";
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, type Component } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -1043,7 +1044,7 @@ const SAMPLE: LabelRecord = {
 		currency: "PKR",
 		currency_symbol: "Rs",
 		uom: "Nos",
-		print_date: new Date().toLocaleDateString(),
+		print_date: new Date().toLocaleDateString(userLocale()),
 	},
 	images: {},
 };

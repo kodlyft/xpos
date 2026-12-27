@@ -8,7 +8,7 @@
 			:base-filters="browserBaseFilters"
 			default-order-by="posting_date desc, creation desc"
 			:default-page-size="20"
-			empty-title="No expenses found"
+			:empty-title="__('No expenses found')"
 			:empty-description="emptyDescription"
 			:empty-icon="Receipt"
 			item-key="name"
@@ -117,7 +117,7 @@
 </template>
 
 <script setup lang="ts">
-import { localDate } from "@/utils/datetime";
+import { localDate, userLocale } from "@/utils/datetime";
 import { computed, ref, watch } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
@@ -198,7 +198,7 @@ const expenseAccountOptions = computed(() => {
 
 function formatDate(date: string) {
 	if (!date) return "";
-	return localDate(date).toLocaleDateString(undefined, {
+	return localDate(date).toLocaleDateString(userLocale(), {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

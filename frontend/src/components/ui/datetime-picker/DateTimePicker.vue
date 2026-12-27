@@ -5,6 +5,7 @@ import localeModule from "air-datepicker/locale/en";
 import { CalendarDays, Clock, X } from "lucide-vue-next";
 import { inputVariants } from "@/components/ui/input";
 import { __, cn } from "@/lib/utils";
+import { userLocale } from "@/utils/datetime";
 import "air-datepicker/air-datepicker.css";
 type DateTimeMode = "date" | "time" | "datetime";
 
@@ -54,6 +55,29 @@ const localeEn = ((localeModule as unknown as { default?: typeof localeModule })
 	localeModule) as typeof localeModule;
 
 const pad = (value: number) => String(value).padStart(2, "0");
+
+function pickerLocale() {
+	const lang = userLocale();
+	const name = (month: number, day: number, options: Intl.DateTimeFormatOptions) =>
+		new Date(2024, month, day).toLocaleDateString(lang, options);
+	const week = (options: Intl.DateTimeFormatOptions) =>
+		Array.from({ length: 7 }, (_, i) => name(0, 7 + i, options));
+	const year = (options: Intl.DateTimeFormatOptions) =>
+		Array.from({ length: 12 }, (_, i) => name(i, 1, options));
+	return {
+		...localeEn,
+		days: week({ weekday: "long" }),
+		daysShort: week({ weekday: "short" }),
+		daysMin: week({ weekday: "short" }).map((day) => day.slice(0, 2)),
+		months: year({ month: "long" }),
+		monthsShort: year({ month: "short" }),
+		today: __("Today"),
+		clear: __("Clear"),
+		dateFormat,
+		timeFormat: timeFormat.value,
+		firstDay: props.firstDayOfWeek,
+	};
+}
 
 function parseUserDate(text: string): string | null {
 	const trimmed = text.trim();
@@ -166,14 +190,7 @@ function build() {
 	const withTime = props.mode !== "date";
 
 	picker = new AirDatepicker<HTMLInputElement>(element, {
-		locale: {
-			...localeEn,
-			dateFormat,
-			timeFormat: timeFormat.value,
-			firstDay: props.firstDayOfWeek,
-			today: __("Today"),
-			clear: __("Clear"),
-		},
+		locale: pickerLocale(),
 		dateFormat,
 		timeFormat: timeFormat.value,
 		timepicker: withTime,
@@ -253,7 +270,7 @@ watch(
 			minDate: props.minDate ? toDate(props.minDate) || undefined : undefined,
 			maxDate: props.maxDate ? toDate(props.maxDate) || undefined : undefined,
 			timeFormat: timeFormat.value,
-			locale: { ...localeEn, dateFormat, timeFormat: timeFormat.value, firstDay: props.firstDayOfWeek },
+			locale: pickerLocale(),
 		});
 		show(props.modelValue);
 	},
@@ -313,8 +330,8 @@ function openPicker() {
 				autocomplete="off"
 				inputmode="numeric"
 				:disabled="disabled"
-				:placeholder="placeholder"
-				:aria-label="ariaLabel || label || placeholder"
+				:placeholder="__(placeholder)"
+				:aria-label="ariaLabel || label || __(placeholder)"
 				:aria-invalid="invalid || undefined"
 				:class="
 					cn(

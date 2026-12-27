@@ -112,7 +112,7 @@ def check_coupon_code(coupon_code, customer=None, company=None):
 	res = {"coupon": None}
 	coupon_name = get_coupon_name(coupon_code)
 	if not coupon_name:
-		res["msg"] = _("Sorry, this coupon code not exists")
+		res["msg"] = _("Sorry, this coupon code does not exist")
 		return res
 
 	coupon = frappe.get_doc("POS Coupon", coupon_name)
@@ -177,7 +177,7 @@ def get_coupon_rejection(coupon, customer=None, company=None, on_date=None):
 		return _("Sorry, this coupon code cannot be used by this company")
 
 	if customer and coupon.one_use and count_customer_redemptions(coupon.name, customer):
-		return _("Sorry, {0} have used this coupon before").format(customer)
+		return _("Sorry, {0} has already used this coupon").format(customer)
 
 	return None
 
@@ -306,7 +306,7 @@ def lock_coupon(coupon_name):
 		for_update=True,
 	)
 	if not coupon:
-		frappe.throw(_("Sorry, this coupon code not exists"))
+		frappe.throw(_("Sorry, this coupon code does not exist"))
 
 	coupon.changed_in_flight = seen != coupon.modified
 	return coupon

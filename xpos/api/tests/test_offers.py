@@ -118,13 +118,13 @@ class TestGetPosCoupon(unittest.TestCase):
 	@patch("xpos.api.offers.check_coupon_code")
 	def test_get_pos_coupon_reports_why_a_coupon_is_rejected(self, mock_check, mock_frappe):
 		"""A rejected coupon carries the validator's reason and loads no offer."""
-		mock_check.return_value = {"coupon": None, "msg": "Sorry, CUST-001 have used this coupon before"}
+		mock_check.return_value = {"coupon": None, "msg": "Sorry, CUST-001 has already used this coupon"}
 
 		result = offers.get_pos_coupon("ONCE", "CUST-001", "Test Company")
 
 		self.assertEqual(
 			result,
-			{"coupon": None, "offer": None, "msg": "Sorry, CUST-001 have used this coupon before"},
+			{"coupon": None, "offer": None, "msg": "Sorry, CUST-001 has already used this coupon"},
 		)
 		mock_frappe.get_doc.assert_not_called()
 

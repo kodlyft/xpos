@@ -43,9 +43,9 @@ function noneOf(line: ReceivingLine): void {
 						<Badge v-if="line.has_serial_no" variant="secondary">{{ __("Serial") }}</Badge>
 					</div>
 					<p class="truncate text-xs text-muted-foreground">
-						{{ line.item_code }} · {{ line.uom }}
+						{{ line.item_code }} · {{ __(line.uom) }}
 						<template v-if="line.conversion_factor !== 1">
-							(× {{ line.conversion_factor }} {{ line.stock_uom }})
+							(x {{ line.conversion_factor }} {{ __(line.stock_uom) }})
 						</template>
 					</p>
 				</div>

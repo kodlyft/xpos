@@ -27,7 +27,7 @@ const emit = defineEmits<{
 		<TooltipWrapper
 			v-for="filter in filters"
 			:key="filter.fieldname"
-			:content="filter.label"
+			:content="__(filter.label)"
 			side="bottom"
 		>
 			<div class="relative w-44 min-w-0 flex-none">

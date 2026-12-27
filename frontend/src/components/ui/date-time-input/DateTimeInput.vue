@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import __ from "@/lib/translate";
 import { nowDate, nowDatetime } from "@/utils/datetime";
 import { computed, ref, watch, type HTMLAttributes } from "vue";
 import { CalendarClock } from "lucide-vue-next";
@@ -45,7 +46,7 @@ watch(
 
 const displayValue = computed(() => {
 	const value = localValue.value;
-	if (!value) return props.placeholder;
+	if (!value) return __(props.placeholder);
 
 	if (props.mode === "date") {
 		const [year, month, day] = value.split("-");
@@ -139,10 +140,10 @@ function setNow() {
 
 				<div class="flex items-center justify-end gap-2">
 					<Button type="button" variant="ghost" size="sm" class="h-7" @click="clearValue">
-						Clear
+						{{ __("Clear") }}
 					</Button>
 					<Button type="button" variant="outline" size="sm" class="h-7" @click="setNow">
-						Now
+						{{ __("Now") }}
 					</Button>
 				</div>
 			</div>

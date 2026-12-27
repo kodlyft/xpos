@@ -14,7 +14,7 @@
 						<DialogTitle class="text-lg">
 							{{ invoice?.name }}
 							<Badge v-if="invoice" :variant="statusVariant(invoice.status)" class="text-xs">
-								{{ invoice.status }}
+								{{ __(invoice.status) }}
 							</Badge>
 						</DialogTitle>
 						<DialogDescription>{{ __("Invoice details") }}</DialogDescription>
@@ -41,7 +41,7 @@
 							mode="datetime"
 							:disabled="true"
 							:clearable="false"
-							placeholder="Posting date"
+							:placeholder="__('Posting date')"
 							class="w-full"
 						/>
 					</div>
@@ -133,7 +133,7 @@
 											</div>
 										</td>
 										<td class="px-4 py-3 text-end text-muted-foreground">
-											{{ qty(item.qty) }} {{ item.uom }}
+											{{ qty(item.qty) }} {{ __(item.uom ?? "") }}
 										</td>
 										<td class="px-4 py-3 text-end text-muted-foreground">
 											{{ amount(item.rate) }}
@@ -215,7 +215,7 @@
 							:key="p.mode_of_payment"
 							class="flex justify-between items-center px-4 py-2.5"
 						>
-							<span class="text-muted-foreground text-sm">{{ p.mode_of_payment }}</span>
+							<span class="text-muted-foreground text-sm">{{ __(p.mode_of_payment) }}</span>
 							<span class="font-medium text-foreground">{{ money(p.amount) }}</span>
 						</div>
 						<div

@@ -77,7 +77,7 @@
 						>
 							{{ money(item.rate) }}
 							<span v-if="showUom" class="ms-1 text-xs font-normal text-muted-foreground"
-								>/ {{ item.stock_uom }}</span
+								>/ {{ __(item.stock_uom) }}</span
 							>
 						</span>
 						<span

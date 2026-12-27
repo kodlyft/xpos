@@ -1,3 +1,4 @@
+import __ from "@/lib/translate";
 import type { PendingPurchase, PendingInvoice } from "./idbService";
 import { sanitizeForIdb } from "./idbSanitize";
 import { newInvoiceId } from "./saleIdentity";
@@ -181,7 +182,9 @@ export async function addPendingInvoice(record: {
 			if (existing) {
 				if (JSON.stringify(existing.data) !== JSON.stringify(record.data)) {
 					const conflict = new Error(
-						"This sale is awaiting confirmation. Retry the original sale from Pending Invoices before changing it.",
+						__(
+							"This sale is awaiting confirmation. Retry the original sale from Pending Invoices before changing it.",
+						),
 					);
 					conflict.name = "SaleConflict";
 					throw conflict;

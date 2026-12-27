@@ -83,7 +83,7 @@ const paymentSelectValue = computed({
 });
 const paymentItems = computed(() => [
 	{ label: __("No Payment"), value: NO_PAYMENT },
-	...posStore.paymentMethods.map((pm) => ({ label: pm.mode_of_payment, value: pm.mode_of_payment })),
+	...posStore.paymentMethods.map((pm) => ({ label: __(pm.mode_of_payment), value: pm.mode_of_payment })),
 ]);
 
 const invoiceItems = ref<InvoiceItem[]>([]);
@@ -433,7 +433,7 @@ const invoiceColumns = computed<TableColumn[]>(() => {
 			align: "center" as const,
 			options: (row: any) => {
 				const uoms = row.item_uoms || [];
-				return uoms.map((u: any) => ({ label: u.uom, value: u.uom }));
+				return uoms.map((u: any) => ({ label: __(u.uom), value: u.uom }));
 			},
 		},
 		{
@@ -948,7 +948,7 @@ onMounted(() => {
 							<Autocomplete
 								v-model="purchaseStore.selectedSupplierName"
 								doctype="Supplier"
-								placeholder="Select Supplier"
+								:placeholder="__('Select Supplier')"
 								compact
 								class="flex-1"
 							/>
@@ -1102,7 +1102,7 @@ onMounted(() => {
 					<Table
 						:rows="invoiceItems"
 						:columns="invoiceColumns"
-						label="Items"
+						:label="__('Items')"
 						flush
 						min-width="1400px"
 						:show-add-row="true"
@@ -1116,8 +1116,10 @@ onMounted(() => {
 						:highlight-new-rows="true"
 						:tab-to-add-row="true"
 						:show-edit-row="true"
-						empty-message="No items added"
-						empty-description="Add a row and search for items, or load from a Purchase Order"
+						:empty-message="__('No items added')"
+						:empty-description="
+							__('Add a row and search for items, or load from a Purchase Order')
+						"
 						@add-row="addEmptyRow"
 						@cell-change="onCellChange"
 						@link-select="onItemLinkSelect"
@@ -1210,7 +1212,7 @@ onMounted(() => {
 										step="1"
 										size="compact"
 										class="w-24"
-										placeholder="Amt"
+										:placeholder="__('Amt')"
 									/>
 								</div>
 							</div>

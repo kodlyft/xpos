@@ -280,7 +280,7 @@ function keyResize(event: KeyboardEvent, column: ReportColumn, index: number) {
 						class="inline-flex min-w-0 items-center gap-1.5 rounded transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
 						@click="emit('sort-change', column.fieldname)"
 					>
-						<span class="truncate" :title="column.label">{{ column.label }}</span>
+						<span class="truncate" :title="__(column.label)">{{ __(column.label) }}</span>
 						<ArrowUp
 							v-if="sortAria(column) === 'ascending'"
 							class="h-3.5 w-3.5 shrink-0 text-primary"
@@ -291,7 +291,7 @@ function keyResize(event: KeyboardEvent, column: ReportColumn, index: number) {
 						/>
 						<ChevronsUpDown v-else class="h-3.5 w-3.5 shrink-0 opacity-60" />
 					</button>
-					<span v-else class="truncate" :title="column.label">{{ column.label }}</span>
+					<span v-else class="truncate" :title="__(column.label)">{{ __(column.label) }}</span>
 					<div
 						role="separator"
 						aria-orientation="vertical"

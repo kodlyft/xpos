@@ -1,4 +1,4 @@
-import { localDate } from "@/utils/datetime";
+import { localDate, userLocale } from "@/utils/datetime";
 import { call, getValue } from "@/services/api";
 import __ from "@/lib/translate";
 import { formatWithSymbol } from "@/composables/useCurrency";
@@ -340,7 +340,7 @@ export function validateReportFilters(
 		if (filter.type !== "date") continue;
 		const value = values[filter.fieldname];
 		if (!isEmptyFilterValue(value) && !ISO_DATE.test(String(value))) {
-			errors.push(__("{0} is not a valid date.", [filter.label]));
+			errors.push(__("{0} is not a valid date.", [__(filter.label)]));
 		}
 	}
 
@@ -550,7 +550,7 @@ export function columnUnit(column: ReportColumn, row?: Record<string, unknown>):
 function formatReportDateTime(value: unknown): string {
 	const date = localDate(String(value));
 	if (Number.isNaN(date.getTime())) return String(value);
-	return new Intl.DateTimeFormat(undefined, {
+	return new Intl.DateTimeFormat(userLocale(), {
 		year: "numeric",
 		month: "short",
 		day: "numeric",
@@ -603,7 +603,7 @@ export function formatReportCell(
 		case "Date": {
 			const date = localDate(String(value));
 			if (Number.isNaN(date.getTime())) return String(value);
-			return new Intl.DateTimeFormat(undefined, {
+			return new Intl.DateTimeFormat(userLocale(), {
 				year: "numeric",
 				month: "short",
 				day: "numeric",

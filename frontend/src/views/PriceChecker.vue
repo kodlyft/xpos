@@ -118,7 +118,9 @@
 					<div
 						class="flex min-w-0 flex-col items-center gap-2 text-center sm:items-start sm:text-start"
 					>
-						<Badge v-if="item.item_group" variant="info" size="lg">{{ item.item_group }}</Badge>
+						<Badge v-if="item.item_group" variant="info" size="lg">{{
+							__(item.item_group)
+						}}</Badge>
 						<h2 class="wrap-break-word text-3xl font-extrabold leading-tight sm:text-4xl">
 							{{ item.item_name }}
 						</h2>

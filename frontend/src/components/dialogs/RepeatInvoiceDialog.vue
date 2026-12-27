@@ -57,7 +57,7 @@
 									<span>&bull;</span>
 									<span>{{ inv.posting_date }}</span>
 									<span>&bull;</span>
-									<span>{{ qty(inv.total_qty) }} items</span>
+									<span>{{ __("{0} items", [qty(inv.total_qty)]) }}</span>
 								</div>
 							</div>
 							<span class="font-bold text-foreground text-sm shrink-0 ms-3">
@@ -223,7 +223,7 @@ async function selectInvoice(inv: SearchInvoice) {
 		});
 
 		if (!result || !result.items || result.items.length === 0) {
-			showError("No items found in this invoice");
+			showError(__("No items found in this invoice"));
 			return;
 		}
 
@@ -242,7 +242,7 @@ async function selectInvoice(inv: SearchInvoice) {
 		close();
 	} catch (error) {
 		console.error("Error loading invoice for repeat:", error);
-		showError("Failed to load invoice");
+		showError(__("Failed to load invoice"));
 	} finally {
 		isLoading.value = false;
 	}

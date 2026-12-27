@@ -28,8 +28,8 @@
 					pos_profile: posStore.profileName,
 				}"
 				:default-page-size="20"
-				empty-title="No orders found"
-				empty-description="Try adjusting your filters"
+				:empty-title="__('No orders found')"
+				:empty-description="__('Try adjusting your filters')"
 				:empty-icon="FileText"
 				item-key="name"
 			>
@@ -110,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import { userLocale } from "@/utils/datetime";
 import { ref } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
@@ -143,7 +144,7 @@ async function viewOrder(order: Invoice) {
 function formatDate(date: string) {
 	if (!date) return "";
 	const [year, month, day] = date.split("-").map(Number);
-	return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+	return new Date(year, month - 1, day).toLocaleDateString(userLocale(), {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { localDate } from "@/utils/datetime";
+import { localDate, userLocale } from "@/utils/datetime";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useMoney } from "@/composables/useMoney";
@@ -44,7 +44,7 @@ function createNewInvoice(): void {
 
 function formatDate(date: string): string {
 	if (!date) return "-";
-	return localDate(date).toLocaleDateString();
+	return localDate(date).toLocaleDateString(userLocale());
 }
 
 function statusVariant(
@@ -87,8 +87,8 @@ function statusVariant(
 			:base-filters="{ docstatus: 1 }"
 			default-order-by="modified desc"
 			:default-page-size="20"
-			empty-title="No purchase invoices found"
-			empty-description="Create a new invoice or adjust your filters"
+			:empty-title="__('No purchase invoices found')"
+			:empty-description="__('Create a new invoice or adjust your filters')"
 			:empty-icon="Receipt"
 			:hide-standard-filters-on-mobile="true"
 			scroll-class="px-3 sm:px-4 py-3 xpos-scrollbar"

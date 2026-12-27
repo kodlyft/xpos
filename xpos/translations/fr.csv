@@ -6,10 +6,10 @@ Account,Compte
 Account Head,Compte Principal
 Accounts Manager,Responsable comptable
 Accounts User,Comptable
-Add Filter,
+Add Filter,Ajouter un filtre
 Add New Supplier,
 Add a new supplier to the system,
-Add items to pay,
+Add items to pay,Ajoutez des articles à payer
 Add to Cart,Ajouter au Panier
 Add/Edit Coupon Conditions,Ajouter / Modifier les conditions du coupon
 Additional Discount,Remise Supplémentaire
@@ -22,12 +22,12 @@ Allocated {0} across {1} payment(s).,
 Allocation amount for payment {0} exceeds outstanding invoices,
 Amended From,Modifié Depuis
 Amount,Montant
-Amount Due,
+Amount Due,Montant dû
 Amount exceeds POS Profile cash movement max amount.,
-Amount must be greater than zero,
-Amount must be greater than zero.,
+Amount must be greater than zero,Le montant doit être supérieur à zéro
+Amount must be greater than zero.,Le montant doit être supérieur à zéro.
 Applied,Appliqué
-Apply,
+Apply,Appliquer
 Apply For,
 Apply For POS Profiles,
 Apply On,Appliquer Sur
@@ -35,64 +35,64 @@ Apply Rule On Brand,Appliquer la règle sur la marque
 Apply Rule On Item Code,Appliquer la règle sur le code d'article
 Apply Rule On Item Group,Appliquer une règle sur un groupe d'articles
 Apply Type,
-Are you sure you want to delete this draft?,
-At least one item is required,
+Are you sure you want to delete this draft?,Voulez-vous vraiment supprimer ce brouillon ?
+At least one item is required,Au moins un article est requis
 Auto Apply,
 Auto-receive,
-Available Programs,
+Available Programs,Programmes disponibles
 Back Office Cash Account is fixed by POS Profile and cannot be overridden.,
 Back Office Cash Account is required for cash deposit.,
 Back Office Cash Account must be a Cash account.,
 Back to Sign In,
-Barcode,code à barre
-Barcode Printer,
+Barcode,Code-barres
+Barcode Printer,Imprimante de codes-barres
 Barcode Structure,
 Barcode Type,Type de code-barres
-Barcode lookup failed,
-Barcode {0} already exists.,
+Barcode lookup failed,Échec de la recherche du code-barres
+Barcode {0} already exists.,Le code-barres {0} existe déjà.
 Barcodes,Codes-barres
 Brand,Marque
 Campaign,Campagne
 Cancel,Annuler
 Cancelled,Annulé
 Cancelling submitted cash movements is disabled for this POS Profile.,
-Cannot add item to cart,
+Cannot add item to cart,Impossible d'ajouter l'article au panier
 Cart,Panier
-Cart is empty,
-Cash Deposit,
+Cart is empty,Le panier est vide
+Cash Deposit,Dépôt d'espèces
 Cash Deposit is disabled for this POS Profile.,
 Cash Movement,
 Cash Movement is disabled for this POS Profile.,
-Cash deposit recorded,
+Cash deposit recorded,Dépôt d'espèces enregistré
 Cash flow tracking,
 Cash movement is already cancelled,
 Cash movement {0} not found,
 Cashier,Caissier
-Change,Changement
-Change Given,
+Change,Monnaie
+Change Given,Monnaie rendue
 Check your email for reset instructions,
-Clear All,
-Clear cart,
-Click on items to add them here,
+Clear All,Tout effacer
+Clear cart,Vider le panier
+Click on items to add them here,Cliquez sur les articles pour les ajouter ici
 Click to change customer,
-Click to select customer,
+Click to select customer,Cliquez pour sélectionner un client
 Client Request ID,
 Close,Fermer
-Close Shift,
+Close Shift,Fermer la session
 Closed,Fermé
 Closing,Clôture
 Closing Amount,Montant de clôture
-Closing...,
+Closing...,Fermeture...
 Company,Société
-Company is required,
-Company is required.,
-Company must match the selected POS Opening Shift company.,
-Company must match the selected POS Profile company.,
-Contact administrator to set up loyalty programs,
+Company is required,La société est obligatoire
+Company is required.,La société est obligatoire.
+Company must match the selected POS Opening Shift company.,La société doit être celle de l'ouverture de session de caisse sélectionnée.
+Company must match the selected POS Profile company.,La société doit être celle du profil PDV sélectionné.
+Contact administrator to set up loyalty programs,Contactez l'administrateur pour configurer les programmes de fidélité
 Context is required,
 Cost Center,Centre de coûts
 Cost Center is not set in pos profile {0},
-Coupon,
+Coupon,Coupon
 Coupon Based,
 Coupon Code,Code de coupon
 Coupon Code Based,Code de coupon basé
@@ -102,12 +102,12 @@ Coupon Type,Type de coupon
 Coupon has expired,
 Coupon is not valid for this customer,
 Coupon is not yet valid,
-Create New Supplier,
+Create New Supplier,Créer un nouveau fournisseur
 Create Supplier,
-Create items,
-Create suppliers,
-Created By,
-Creating...,
+Create items,Créer des articles
+Create suppliers,Créer des fournisseurs
+Created By,Créé par
+Creating...,Création...
 Credit Note,Note de crédit
 Credit Note {0} has no remaining balance to allocate.,
 Credit note {0} is already fully allocated,
@@ -119,27 +119,27 @@ Customer,Client
 Customer Group,Groupe de clients
 Customer Name,Nom du client
 Customer already exists,
-Customer is already enrolled in {0},
-Customer is already enrolled in {0}. Please unenroll from the current program first.,
-Customer is not enrolled in any loyalty program,
+Customer is already enrolled in {0},Le client est déjà inscrit à {0}
+Customer is already enrolled in {0}. Please unenroll from the current program first.,Le client est déjà inscrit à {0}. Veuillez d'abord le désinscrire du programme actuel.
+Customer is not enrolled in any loyalty program,Le client n'est inscrit à aucun programme de fidélité
 Customer is required,Client est requis
-Customer is required to create an address,
-Customer locked for return,
-Customer mismatch: Return must be for the same customer ({0}) as the original invoice,
-Customer name is required,
-Customer {0} not found,
-"Customer, Company, Amount, and Mode of Payment are required",
+Customer is required to create an address,Un client est requis pour créer une adresse
+Customer locked for return,Client verrouillé pour le retour
+Customer mismatch: Return must be for the same customer ({0}) as the original invoice,Client différent : le retour doit être pour le même client ({0}) que la facture d'origine
+Customer name is required,Le nom du client est obligatoire
+Customer {0} not found,Client {0} introuvable
+"Customer, Company, Amount, and Mode of Payment are required","Le client, la société, le montant et le moyen de paiement sont obligatoires"
 Date,Date
-Date & Time,
+Date & Time,Date et heure
 Default Loyalty Program,
 Default Rate,
-Default Rate is required,
-Delete draft,
+Default Rate is required,Le tarif par défaut est obligatoire
+Delete draft,Supprimer le brouillon
 Deleting cancelled cash movements is disabled for this POS Profile.,
-Delivery Charges,
+Delivery Charges,Frais de livraison
 Delivery Charges POS Profile,
 Deposit,Dépôt
-Deposit To,
+Deposit To,Déposer sur
 Description,La description
 Details,Détails
 Difference,Différence
@@ -148,14 +148,14 @@ Digits after decimal. Example: 1.000 => decimals 3.,
 Disable,Désactiver
 Disabled,Desactivé
 Discount,Remise
-Discount %,
+Discount %,Remise %
 Discount Amount,Remise
 Discount Percentage,Remise en Pourcentage
 Discount Type,Type de remise
-Discount amount,
+Discount amount,Montant de la remise
 Draft,Brouillon
-Draft invoice deleted,
-Draft invoice restored to cart,
+Draft invoice deleted,Brouillon de facture supprimé
+Draft invoice restored to cart,Brouillon de facture restauré dans le panier
 Email,Email
 Email Address,Adresse électronique
 Email ID,
@@ -164,11 +164,11 @@ Email address,
 Email or Username,
 Enable only if barcode also contains price segment.,
 "Enable when your barcode starts with a fixed prefix value (for example, 331).",
-Enroll Customer,
+Enroll Customer,Inscrire le client
 Enrolled,Inscrit
 Enrolling...,Inscription ...
-Enter coupon code...,
-Enter reason for this transaction...,
+Enter coupon code...,Saisissez le code du coupon...
+Enter reason for this transaction...,Saisissez le motif de cette opération...
 Enter supplier name,
 Enter the email address associated with your account,
 Enter your email address,
@@ -177,28 +177,28 @@ Enter your email to receive a password reset link,
 Enter your password,
 Expected,Attendu
 Expected Amount,Montant prévu
-Expense,Charges
+Expense,Dépense
 Expense Account,Compte de Charge
-Expense Account is required for expense entries.,
-Expense account is required,
+Expense Account is required for expense entries.,Le compte de charge est obligatoire pour les dépenses.
+Expense account is required,Le compte de charge est obligatoire
 Expense account is required for POS Expense.,
-Expense target account must match Expense Account.,
-Expires,
-Failed to create payment request: {0},
-Failed to delete draft invoice,
-Failed to fetch draft invoices,
-Failed to load draft invoice,
+Expense target account must match Expense Account.,Le compte cible de la dépense doit être le compte de charge.
+Expires,Expire le
+Failed to create payment request: {0},Échec de la création de la demande de paiement : {0}
+Failed to delete draft invoice,Échec de la suppression du brouillon de facture
+Failed to fetch draft invoices,Échec du chargement des brouillons de factures
+Failed to load draft invoice,Échec du chargement du brouillon de facture
 Failed to reconcile Credit Note {0}: {1},
 Failed to reconcile Journal Entry {0}: {1},
 Failed to reconcile Payment Entry {0}: {1},
-Failed to record cash movement,
-Failed to save draft: {0},
-Failed to validate coupon,
+Failed to record cash movement,Échec de l'enregistrement du mouvement de caisse
+Failed to save draft: {0},Échec de l'enregistrement du brouillon : {0}
+Failed to validate coupon,Échec de la vérification du coupon
 Final Customer Offer,
 "Fixed starting value of all scale barcodes (for example, 331). If set, barcodes not starting with this value are ignored.",
 Forgot password?,
 Generate and print barcode labels for items,
-Generating...,
+Generating...,Génération...
 Gift Card,Carte cadeau
 Give Item,
 Give Item Row ID,
@@ -209,43 +209,43 @@ In Transit,En transit
 In-Transit,
 In-Transit Stock,
 Include QR Code,
-Individual,Individuel
+Individual,Particulier
 Invalid Opening Entry,Entrée d'ouverture non valide
-Invalid POS Opening Shift data provided.,
+Invalid POS Opening Shift data provided.,Données d'ouverture de session de caisse non valides.
 Invalid Period,Période invalide
 Invalid language code,
 Invalid language code format: {0},
 Invalid movement type for journal entry.,
 Invalid movement type.,
 Invalid or already used coupon code,
-Invalid or expired coupon code,
+Invalid or expired coupon code,Code de coupon non valide ou expiré
 Invalid payload for cash movement.,
 Invalid posting date.,
 Invalid {0} filter,
 Invoice,Facture
 Invoice Amount,
 Invoice Currency,
-Invoice details,
+Invoice details,Détails de la facture
 Invoice name is required for update,
 Invoice {0} Deleted,
 Invoice {0} does not exist,
-Invoice {0} not found,
+Invoice {0} not found,Facture {0} introuvable
 Item,Article
 Item Code,Code de l'Article
 Item Code and Price List are required,
-Item Code is required,
-Item Discounts,
+Item Code is required,Le code de l'article est obligatoire
+Item Discounts,Remises sur les articles
 Item Group,Groupe d'Article
 Item Price,Prix de l'Article
 Item Price has been added or updated,
 Item Rate Should Less Then,
 Item code digits,
-Item code is required.,
+Item code is required.,Le code de l'article est obligatoire.
 Item code starting position,
-Item {0} was not in the original invoice {1},
-"Item {0}: Cannot return {1} units. Only {2} units remaining for return (Original: {3}, Already returned: {4})",
+Item {0} was not in the original invoice {1},L'article {0} ne figurait pas sur la facture d'origine {1}
+"Item {0}: Cannot return {1} units. Only {2} units remaining for return (Original: {3}, Already returned: {4})","Article {0} : impossible de retourner {1} unités. Il ne reste que {2} unités à retourner (d'origine : {3}, déjà retournées : {4})"
 "Item {0}: Cannot return {1}, maximum returnable is {2}",
-Item {0}: Discount {1}% exceeds maximum allowed {2}%,
+Item {0}: Discount {1}% exceeds maximum allowed {2}%,Article {0} : la remise de {1}% dépasse le maximum autorisé de {2}%
 Item {0}: Quantity must be greater than zero,
 Item {0}: Rate cannot be negative,
 Items,Articles
@@ -258,16 +258,16 @@ Linked Invoices,Factures liées
 Loading in-transit stock...,
 Loading pending orders...,
 Loading suppliers...,
-Loyalty,
-Loyalty Information,
+Loyalty,Fidélité
+Loyalty Information,Informations de fidélité
 Loyalty Point,
 Loyalty Point Scheme,
 Loyalty Points,Points de fidélité
-Loyalty Points Redeemed,
+Loyalty Points Redeemed,Points de fidélité utilisés
 Loyalty Program,Programme de fidélité
-Loyalty Program is required,
-Loyalty Program {0} not found,
-Manage loyalty for,
+Loyalty Program is required,Le programme de fidélité est obligatoire
+Loyalty Program {0} not found,Programme de fidélité {0} introuvable
+Manage loyalty for,Gérer la fidélité de
 Material transfers awaiting receipt at your warehouse,
 Max Amount,Montant maximum
 Max Quantity,
@@ -284,7 +284,7 @@ Mode of Payment,Moyen de paiement
 Mode of Payments,Mode de paiement
 Modes of Payment,Modes de paiement
 Movement Type,
-Movement Type must be Expense or Deposit.,
+Movement Type must be Expense or Deposit.,Le type de mouvement doit être Dépense ou Dépôt.
 Net Total,Total net
 No allocation made for credit note {0},
 No allocation made for payment {0},
@@ -293,21 +293,21 @@ No allocation was recorded for Journal Entry {0}.,
 No allocation was recorded for Payment Entry {0}.,
 No allocations were made.,
 No batches available in {0} for {1}.,
-No draft invoices found,
+No draft invoices found,Aucun brouillon de facture trouvé
 No groups found,
-No in-transit stock,
-No items found,
-No items in cart to save.,
-No items selected,
-No items to invoice. Please ensure there are items on the Purchase Order.,
-No items to receive.,
-No items to receive. Please enter received quantities.,
-No items to return.,
-No loyalty programs available,
+No in-transit stock,Aucun stock en transit
+No items found,Aucun article trouvé
+No items in cart to save.,Aucun article à enregistrer dans le panier.
+No items selected,Aucun article sélectionné
+No items to invoice. Please ensure there are items on the Purchase Order.,Aucun article à facturer. Vérifiez que la commande d'achat contient des articles.
+No items to receive.,Aucun article à réceptionner.
+No items to receive. Please enter received quantities.,Aucun article à réceptionner. Veuillez saisir les quantités reçues.
+No items to return.,Aucun article à retourner.
+No loyalty programs available,Aucun programme de fidélité disponible
 No matches found,
 No material transfers pending receipt,
-No open shift found. Please open a shift first.,
-No orders found,
+No open shift found. Please open a shift first.,Aucune session ouverte. Veuillez d'abord ouvrir une session.
+No orders found,Aucune commande trouvée
 No outstanding invoices available for allocation of credit note {0},
 No outstanding invoices available for allocation of payment {0},
 No outstanding invoices were available to reconcile Credit Note {0}.,
@@ -319,25 +319,25 @@ No pending stock,
 No suppliers found,
 No unallocated payments were available for reconciliation.,
 No valid batches available in {0} for {1}.,
-No valid items to receive.,
-No valid items to return.,
-Not Enrolled,
+No valid items to receive.,Aucun article valide à réceptionner.
+No valid items to return.,Aucun article valide à retourner.
+Not Enrolled,Non inscrit
 Number of decimal places encoded for the price.,
 Number of digits representing the price before decimal places.,
-Numpad,
-Offer,
+Numpad,Pavé numérique
+Offer,Offre
 Offer Applied,
 Offer Name,
 Offers &amp; Coupons,
-Offline,
+Offline,Hors ligne
 Only One Use Per Customer,
-Only cancelled POS Cash Movement records can be deleted.,
+Only cancelled POS Cash Movement records can be deleted.,Seuls les mouvements de caisse annulés peuvent être supprimés.
 Only cancelled cash movements can be deleted.,
 Only draft Quotations can be updated,
 Only draft Sales Orders can be updated,
-Only draft invoices can be deleted,
+Only draft invoices can be deleted,Seuls les brouillons de factures peuvent être supprimés
 Only draft invoices can be updated,
-Only draft invoices can be updated and submitted,
+Only draft invoices can be updated and submitted,Seuls les brouillons de factures peuvent être mis à jour et validés
 Only submitted cash movements can be cancelled.,
 Only submitted or cancelled cash movements can be duplicated.,
 Only the shift owner can create cash movement entries.,
@@ -345,60 +345,60 @@ Open,Ouvert
 Opening,Ouverture
 Opening Amount,Montant d'ouverture
 Opening Balance Details,Détails du solde d'ouverture
-Order History,
+Order History,Historique des commandes
 Order only,
-Order saved as draft,
+Order saved as draft,Commande enregistrée comme brouillon
 Orders,Commandes
-Original invoice {0} not found,
+Original invoice {0} not found,Facture d'origine {0} introuvable
 Out of Stock,En rupture de stock
-Outgoing Stock Entry is required.,
+Outgoing Stock Entry is required.,L'écriture de sortie de stock est obligatoire.
 POS,PDV
 POS Allowed Expense Account,
 POS Allowed Source Account,
-POS Cash Movement,
+POS Cash Movement,Mouvement de caisse PDV
 POS Closing Shift,
 POS Closing Shift Detail,
 POS Closing Shift Taxes,
 POS Closing Shift {} against {} between selected period,
 POS Coupon,
 POS Coupon Detail,
-POS Expense,
+POS Expense,Dépense de caisse
 POS Expense is disabled for this POS Profile.,
 POS Invoice,Facture PDV
 POS Offer,
 POS Offer Detail,
-POS Offer is disabled.,
+POS Offer is disabled.,L'offre PDV est désactivée.
 POS Opening Shift,
 POS Opening Shift Detail,
-POS Opening Shift is required,
-POS Opening Shift is required to compute the overview.,
-POS Opening Shift is required.,
+POS Opening Shift is required,L'ouverture de session de caisse est obligatoire
+POS Opening Shift is required to compute the overview.,L'ouverture de session de caisse est requise pour calculer le résumé.
+POS Opening Shift is required.,L'ouverture de session de caisse est obligatoire.
 POS Opening Shift must be submitted and open.,
 POS Opening Shift not found.,
-POS Opening Shift {0} is not for the same POS Profile,
-POS Opening Shift {0} is not for the same company,
+POS Opening Shift {0} is not for the same POS Profile,L'ouverture de session de caisse {0} ne correspond pas au même profil PDV
+POS Opening Shift {0} is not for the same company,L'ouverture de session de caisse {0} ne correspond pas à la même société
 POS Payment Entry Reference,
 POS Payments,
-POS Print Format Rule,
+POS Print Format Rule,Règle de format d'impression PDV
 POS Profile,Profil PDV
 POS Profile company must match active POS Opening Shift company.,
-POS Profile is not set. Please close and reopen the shift.,
-POS Profile is required,
+POS Profile is not set. Please close and reopen the shift.,Le profil PDV n'est pas défini. Veuillez fermer puis rouvrir la session.
+POS Profile is required,Le profil PDV est obligatoire
 POS Profile is required to create purchase documents.,
 POS Profile is required.,
 POS Profile must match the active POS Opening Shift profile.,
-POS Profile must match the selected POS Opening Shift profile.,
+POS Profile must match the selected POS Opening Shift profile.,Le profil PDV doit être celui de l'ouverture de session de caisse sélectionnée.
 POS Profile {} does not belongs to company {},Le profil PDV {} n'appartient pas à l'entreprise {}
-"POS Profile, Customer, and Items are required",
+"POS Profile, Customer, and Items are required","Le profil PDV, le client et les articles sont obligatoires"
 POS Profiles,
 POS Sales Person Filter,
-POS Shift {0} is not open,
+POS Shift {0} is not open,La session de caisse {0} n'est pas ouverte
 POS Transactions,Transactions POS
-POS credit redemption for Sales Invoice {0},
-POS expense recorded,
+POS credit redemption for Sales Invoice {0},Utilisation du crédit PDV pour la facture de vente {0}
+POS expense recorded,Dépense de caisse enregistrée
 POS profile data is missing or invalid.,
 Password,
-Pay {0},
+Pay {0},Payer {0}
 Payment,Paiement
 Payment Entry,Écriture de Paiement
 Payment Entry is already created or payment account is not matched,
@@ -415,17 +415,17 @@ Period End Date,Date de fin de la période
 Period Start Date,Date de début de la période
 Phone number,
 Please enter the phone number first,Veuillez d'abord saisir le numéro de téléphone
-Please select Coupon Code Based POS Offer.,
-Please select a customer before adding items to the cart,
-Please select a customer before holding the order.,
-Please select the correct POS Offer with the same company.,
-Please select the customer.,S'il vous plaît sélectionner le client.
-Please set Default Payable Account in Company {0},
-Please set default account for Mode of Payment {0} in company {1},
+Please select Coupon Code Based POS Offer.,Veuillez sélectionner une offre PDV basée sur un code de coupon.
+Please select a customer before adding items to the cart,Veuillez sélectionner un client avant d'ajouter des articles au panier
+Please select a customer before holding the order.,Veuillez sélectionner un client avant de mettre la commande en attente.
+Please select the correct POS Offer with the same company.,Veuillez sélectionner une offre PDV de la même société.
+Please select the customer.,Veuillez sélectionner le client.
+Please set Default Payable Account in Company {0},Veuillez définir le compte fournisseur par défaut de la société {0}
+Please set default account for Mode of Payment {0} in company {1},Veuillez définir le compte par défaut du moyen de paiement {0} dans la société {1}
 Point of Sale System,
-Points Earned,
-Points Redeemed,
-Points Value,
+Points Earned,Points gagnés
+Points Redeemed,Points utilisés
+Points Value,Valeur des points
 "Positions are 1-indexed and counted on the full barcode. Example: 3310100010009 => prefix 331, item code 3310100, weight 1.000, check digit 9.",
 Posting Date,Date de Comptabilisation
 Prefix,
@@ -440,13 +440,13 @@ Price digits,
 Price included in barcode,
 Price starting position,
 Primary Customer Offer,
-Print,Impression
+Print,Imprimer
 Print Format,Format d'Impression
-Print Labels,
-Print Last Invoice,
-Process Return,
-Process Return {0},
-Processing...,
+Print Labels,Imprimer les étiquettes
+Print Last Invoice,Imprimer la dernière facture
+Process Return,Traiter un retour
+Process Return {0},Traiter le retour {0}
+Processing...,Traitement...
 Product Discount Scheme,Schéma de remise de produit
 Profile,
 Profiles List,
@@ -455,15 +455,15 @@ Promo Type,
 Promotional,Promotionnel
 Promotional Schemes,
 Purchase,achat
-Purchase Order is required.,
-Purchase Order {0} does not exist.,
-Purchase Order {0} is not submitted.,
-Purchase Order {0} processing failed: {1},
-Purchase Orders,Acheter en ligne
+Purchase Order is required.,La commande d'achat est obligatoire.
+Purchase Order {0} does not exist.,La commande d'achat {0} n'existe pas.
+Purchase Order {0} is not submitted.,La commande d'achat {0} n'est pas validée.
+Purchase Order {0} processing failed: {1},Échec du traitement de la commande d'achat {0} : {1}
+Purchase Orders,Commandes d'achat
 Purchase Orders pending receipt at,
-Purchase order requires at least one item with quantity.,
-Purchase order requires at least one item.,
-Purchase orders,
+Purchase order requires at least one item with quantity.,La commande d'achat nécessite au moins un article avec une quantité.
+Purchase order requires at least one item.,La commande d'achat nécessite au moins un article.
+Purchase orders,Commandes d'achat
 Python package 'cryptography' is required for QZ Tray signing. Please install it on the server and retry.,
 QZ Certificate Missing,
 QZ Certificate Ready,
@@ -476,28 +476,28 @@ Qualifying Transaction / Item,
 Quantity and Amount Conditions,
 Quotation name is required,
 Rate,Prix
-Reason / Notes,
+Reason / Notes,Motif / Notes
 Receive,Recevoir
 Receive & Return,
 Receive Qty,
 Receive Stock,
-Receive stock,
-Received at {0},
-Receiving at,
+Receive stock,Réceptionner du stock
+Received at {0},Réceptionné à {0}
+Receiving at,Réception à
 Receiving...,
-Recent Movements,
-Record Deposit,
-Record Expense,
-Record a cash deposit,
-Record a cash withdrawal,
-Redeem Points,
+Recent Movements,Mouvements récents
+Record Deposit,Enregistrer le dépôt
+Record Expense,Enregistrer la dépense
+Record a cash deposit,Enregistrer un dépôt d'espèces
+Record a cash withdrawal,Enregistrer un retrait d'espèces
+Redeem Points,Utiliser des points
 Referral Code,Code de Parrainage
-Referral Code is required,
-Referral Code {0} does not exist,
-Referral Code {0} is disabled,
+Referral Code is required,Le code de parrainage est obligatoire
+Referral Code {0} does not exist,Le code de parrainage {0} n'existe pas
+Referral Code {0} is disabled,Le code de parrainage {0} est désactivé
 Referral Name,
 Refresh,Actualiser
-Refund Amount,
+Refund Amount,Montant à rembourser
 Reject Qty,
 Remaining,Restant
 Remaining outstanding: {0} across {1} invoice(s).,
@@ -506,21 +506,21 @@ Remarks,Remarques
 "Remarks (optional, e.g. missing or damaged items)",
 Remarks are required for cash movement in this POS Profile.,
 Remove Loyalty,
-Repeat,
+Repeat,Répéter
 Repeat Invoice (Ctrl+G),
 Replace Cheapest Item,
 Replace Same Item,
 Reset Password,
 Restore Draft Invoice,
-Restore draft,
+Restore draft,Restaurer le brouillon
 Return,Retour
-Return & Print,
-Return Against invoice is required for returns,
-Return Payment,
+Return & Print,Retourner et imprimer
+Return Against invoice is required for returns,La facture d'origine est obligatoire pour les retours
+Return Payment,Remboursement du retour
 Return Qty,Quantité de retour
 Returns,Retours
 Returns are only allowed until {0},
-Review and reconcile your shift,
+Review and reconcile your shift,Vérifiez et rapprochez votre session
 "Row #{0}: The batch {1} has only {2} qty. Please select another batch which has {3} qty available or split the row into multiple rows, to deliver/issue from multiple batches","Ligne # {0}: Le lot {1} n'a que {2} qté(s). Veuillez sélectionner un autre lot contenant {3} qtés disponible ou diviser la rangée en plusieurs lignes, pour livrer / émettre à partir de plusieurs lots"
 Row ID,
 Sales Invoice,Facture de vente
@@ -534,127 +534,127 @@ Sales Partner,Partenaire commercial
 Sales Person,Vendeur
 Sales Summary,Récapitulatif des ventes
 Sales User,Chargé de Ventes
-Save & Print,
-Save Only,
+Save & Print,Enregistrer et imprimer
+Save Only,Enregistrer seulement
 Save as draft,
-Save your current order to create a draft,
+Save your current order to create a draft,Enregistrez votre commande en cours pour créer un brouillon
 Scale Barcode Settings,
-Scan barcode...,
-Search and add items from the left panel,
-"Search by name, phone, email...",
-Search for items to add barcode labels,
+Scan barcode...,Scanner un code-barres...
+Search and add items from the left panel,Recherchez et ajoutez des articles depuis le panneau de gauche
+"Search by name, phone, email...","Rechercher par nom, téléphone, e-mail..."
+Search for items to add barcode labels,Recherchez des articles pour ajouter des étiquettes de codes-barres
 Search for or create a customer,
 Search item groups...,
-"Search items by name, code, or barcode...",
+"Search items by name, code, or barcode...","Rechercher par nom, code ou code-barres..."
 "Search items, scan barcode...",
 Search suppliers...,
-Searching...,
+Searching...,Recherche...
 Secure login powered by Frappe Framework,
 Select Customer,Sélectionnez un client
 Select a draft invoice to restore to cart,
-Select a loyalty program to enroll this customer,
-Select customer first,
-Selected,
-Selected POS Opening Shift should be open.,
+Select a loyalty program to enroll this customer,Sélectionnez un programme de fidélité pour inscrire ce client
+Select customer first,Sélectionnez d'abord un client
+Selected,Sélectionné
+Selected POS Opening Shift should be open.,L'ouverture de session de caisse sélectionnée doit être ouverte.
 Selected expense account is not allowed for this POS Profile.,
 Selected source account is not allowed for this POS Profile.,
 Send Reset Link,
 Sending...,
 Set Posting Date,Définir la date de publication
 Shift,Équipe
-Shift closed successfully!,
+Shift closed successfully!,Session fermée avec succès !
 Shipping Account,Compte de Livraison
-Shortage return from transit to source,
+Shortage return from transit to source,Retour des manquants du transit vers l'origine
 Show Price,Afficher le prix
 Sign In,
-Sign Out,
+Sign Out,Se déconnecter
 Sign in to your account to continue,
 Signing in...,
 Small (38×25mm),
-Small remaining amounts,
-"Sorry, this coupon code cannot be used by this company",
-"Sorry, this coupon code cannot be used by this customer",
-"Sorry, this coupon code is no longer valid","Désolé, ce code promo n'est plus valide"
+Small remaining amounts,Petits montants restants
+"Sorry, this coupon code cannot be used by this company","Désolé, ce code de coupon ne peut pas être utilisé par cette société"
+"Sorry, this coupon code cannot be used by this customer","Désolé, ce code de coupon ne peut pas être utilisé par ce client"
+"Sorry, this coupon code is no longer valid","Désolé, ce code de coupon n'est plus valable"
 "Sorry, this coupon code not exists",
-"Sorry, this coupon code's validity has expired","Désolé, la validité de ce code promo a expiré"
-"Sorry, this coupon code's validity has not started","Désolé, la validité de ce code promo n'a pas commencé"
+"Sorry, this coupon code's validity has expired","Désolé, ce code de coupon a expiré"
+"Sorry, this coupon code's validity has not started","Désolé, ce code de coupon n'est pas encore valable"
 "Sorry, {0} have used this coupon before",
 Source Account,
-Source account,
+Source account,Compte source
 Source account must be a Cash account.,
-Source account must belong to the selected company.,
+Source account must belong to the selected company.,Le compte source doit appartenir à la société sélectionnée.
 Source account override is disabled for this POS Profile.,
-Source and target accounts are required.,
-Source and target accounts cannot be the same for cash deposit.,
-Split Payment,
+Source and target accounts are required.,Les comptes source et cible sont obligatoires.
+Source and target accounts cannot be the same for cash deposit.,Les comptes source et cible ne peuvent pas être identiques pour un dépôt d'espèces.
+Split Payment,Paiement fractionné
 Starting position (1-indexed) of the price segment.,
 Status,Statut
 Status must be one of {0},Le statut doit être l'un des {0}
-Stock Entry {0} does not exist.,
-Stock Entry {0} has already been fully received.,
-Stock Entry {0} is not a Material Transfer with in-transit.,
-Stock Entry {0} is not a valid in-transit transfer.,
-Stock Entry {0} is not submitted.,
-Stock Receiving,
-Stock UOM is required.,
+Stock Entry {0} does not exist.,L'écriture de stock {0} n'existe pas.
+Stock Entry {0} has already been fully received.,L'écriture de stock {0} a déjà été entièrement réceptionnée.
+Stock Entry {0} is not a Material Transfer with in-transit.,L'écriture de stock {0} n'est pas un transfert de matériel en transit.
+Stock Entry {0} is not a valid in-transit transfer.,L'écriture de stock {0} n'est pas un transfert en transit valide.
+Stock Entry {0} is not submitted.,L'écriture de stock {0} n'est pas validée.
+Stock Receiving,Réception de stock
+Stock UOM is required.,L'unité de mesure du stock est obligatoire.
 Subtotal,Sous-Total
-Successfully enrolled {0} in {1},
-Successfully unenrolled {0} from {1},
+Successfully enrolled {0} in {1},{0} inscrit avec succès à {1}
+Successfully unenrolled {0} from {1},{0} désinscrit avec succès de {1}
 Summary,Résumé
 Supplier Name,Nom du fournisseur
-Supplier is required.,
-Supplier name is required.,
-Supplier {0} was not found.,
+Supplier is required.,Le fournisseur est obligatoire.
+Supplier name is required.,Le nom du fournisseur est obligatoire.
+Supplier {0} was not found.,Fournisseur {0} introuvable.
 Suppliers,Fournisseurs
 Sync,
 System Manager,Responsable Système
 Target Account,
 Target account,
-Target account is required,
-Target account must belong to the selected company.,
-Target warehouse is required.,
-Tax Breakdown,
+Target account is required,Le compte cible est obligatoire
+Target account must belong to the selected company.,Le compte cible doit appartenir à la société sélectionnée.
+Target warehouse is required.,L'entrepôt cible est obligatoire.
+Tax Breakdown,Détail des taxes
 Tax ID,Numéro d'identification fiscale
 Taxes,Taxes
-Taxes & Charges,
-Taxes Breakdown,
-Tendered,
-Theme: Dark (click to switch to System),
-Theme: Light (click to switch to Dark),
-Theme: System ({0}) (click to switch to Light),
+Taxes & Charges,Taxes et frais
+Taxes Breakdown,Détail des taxes
+Tendered,Montant reçu
+Theme: Dark (click to switch to System),Thème : sombre (cliquez pour passer à Système)
+Theme: Light (click to switch to Dark),Thème : clair (cliquez pour passer à Sombre)
+Theme: System ({0}) (click to switch to Light),Thème : système ({0}) (cliquez pour passer à Clair)
 This Referral Code {0} not exists,
 This invoice {0} cannot be deleted,
 Title,Titre
 Total,Total
-Total Invoices,
+Total Invoices,Total des factures
 Total Paid,
 Total Quantity,Quantité totale
-Total Taxes,
+Total Taxes,Total des taxes
 Total item code digits to extract. Example: item code 3310100 => digits 7.,
 Transaction,Transaction
 Try a different search or category,
-Try adjusting your filters,
-Try again,
+Try adjusting your filters,Essayez de modifier vos filtres
+Try again,Réessayer
 Type,Type
-Unable to cancel Journal Entry {0} linked to this invoice. Please cancel it manually and try again.,
+Unable to cancel Journal Entry {0} linked to this invoice. Please cancel it manually and try again.,Impossible d'annuler l'écriture de journal {0} liée à cette facture. Veuillez l'annuler manuellement et réessayer.
 Unable to create Journal Entry for customer credit.,
 Unable to determine cash account for change payment entry.,
 Unable to determine customer receivable account for change payment entry.,
 Unable to find exchange rate for {0} to {1}. Please create a Currency Exchange record manually,
 Unable to load Credit Note {0}: {1},
 Unable to load Payment Entry {0}: {1},
-Unable to resolve POS Opening Shift.,
+Unable to resolve POS Opening Shift.,Impossible de trouver l'ouverture de session de caisse.
 Unable to resolve POS cash account from POS Profile cash mode of payment.,
-Unenroll from Program,
-Unknown error,
+Unenroll from Program,Désinscrire du programme
+Unknown error,Erreur inconnue
 Used,Utilisé
 User,Utilisateur
-User must match the selected POS Opening Shift user.,
+User must match the selected POS Opening Shift user.,L'utilisateur doit être celui de l'ouverture de session de caisse sélectionnée.
 User {} has been disabled. Please select valid user/cashier,
 Valid From,Valide à partir de
 Valid Upto,Valable jusqu'au
 Validity and Usage,Validité et utilisation
-Walk-in Customer,
+Walk-in Customer,Client de passage
 Warehouse,Entrepôt
 Website Manager,Responsable du Site Web
 Weight,Poids
@@ -665,34 +665,34 @@ Weight value is parsed as: [weight digits].[weight decimals].,
 Welcome back,
 "When enabled, price is extracted using the price start/digits/decimals fields below.",
 Worth {0},
-Write Off,Reprise
+Write Off,Passage en perte
 Write off amount exceeds the allowed limit ({0}). Please add payment for the remaining amount.,
-X POS,
+X POS,X POS
 X POS App,
 X POS Payments is not enabled for this POS Profile,
-X POS Purchase Order Flow Failed,
+X POS Purchase Order Flow Failed,Échec du flux de commande d'achat X POS
 You are not allowed to access this shift.,
 You are not allowed to manage this cash movement record.,
 You are trying to return more quantity for item {0} than was sold.,
-days,
+days,jours
 "e.g. \""Summer Holiday 2019 Offer 20\""",
-incl.,
-item,
-item(s),
-items,
-items must be a list,
-label(s),
+incl.,incl.
+item,article
+item(s),article(s)
+items,articles
+items must be a list,items doit être une liste
+label(s),étiquette(s)
 modified_after must be a valid ISO datetime,
-more,
-pts,
-received,
+more,de plus
+pts,pts
+received,reçu
 transferred,
 unaccounted,
 unique e.g. SAVE20  To be used to get discount,"unique, par exemple SAVE20 À utiliser pour obtenir une remise"
 will be rejected,
 will be returned to,
 {0} Coupon used are {1}. Allowed quantity is exhausted,Le {0} coupon utilisé est {1}. La quantité autorisée est épuisée
-{0} is disabled for this POS Profile.,
+{0} is disabled for this POS Profile.,{0} est désactivé pour ce profil PDV.
 {0} is invalid.,
 {0} must belong to company {1}.,
 {0} payment(s) were skipped.,
@@ -704,7 +704,7 @@ Failed,Échoué
 First Name,Prénom
 Full Name,Nom Complet
 Invoice Number,Numéro de Facture
-Keyboard Shortcuts,
+Keyboard Shortcuts,Raccourcis clavier
 Last Name,Nom de Famille
 Middle Name,Deuxième Nom
 Mpesa Settings,Paramètres Mpesa
@@ -731,7 +731,7 @@ Apply On,Appliquer Sur,
 Apply Rule On Brand,Appliquer la règle sur la marque,
 Apply Rule On Item Code,Appliquer la règle sur le code d'article,
 Apply Rule On Item Group,Appliquer une règle sur un groupe d'articles,
-Barcode,code à barre,
+Barcode,Code-barres,
 Barcode Type,Type de code-barres,
 Brand,Marque,
 Campaign,Campagne,
@@ -739,7 +739,7 @@ Cancel,Annuler,
 Cancelled,Annulé,
 Cart,Panier,
 Cashier,Caissier,
-Change,Changement,
+Change,Monnaie,
 Close,Fermer,
 Closed,Fermé,
 Closing,Clôture,
@@ -772,13 +772,13 @@ Enrolled,Inscrit,
 Enrolling...,Inscription ...,
 Expected,Attendu,
 Expected Amount,Montant prévu,
-Expense,Charges,
+Expense,Dépense,
 Expense Account,Compte de Charge,
 Full Name,Nom Complet,
 Gift Card,Carte cadeau,
 Grand Total,Total TTC,
 In Transit,En transit,
-Individual,Individuel,
+Individual,Particulier,
 Invalid Opening Entry,Entrée d'ouverture non valide,
 Invoice,Facture,
 Item,Article,
@@ -820,15 +820,15 @@ Pending,En Attente,
 Period End Date,Date de fin de la période,
 Period Start Date,Date de début de la période,
 Please enter the phone number first,Veuillez d'abord saisir le numéro de téléphone,
-Please select the customer.,S'il vous plaît sélectionner le client.,
+Please select the customer.,Veuillez sélectionner le client.,
 Posting Date,Date de Comptabilisation,
 Price,Prix,
-Print,Impression,
+Print,Imprimer,
 Print Format,Format d'Impression,
 Product Discount Scheme,Schéma de remise de produit,
 Program,Programme,
 Promotional,Promotionnel,
-Purchase Orders,Acheter en ligne,
+Purchase Orders,Commandes d'achat,
 Qty,Qté,
 Rate,Prix,
 Receive,Recevoir,
@@ -851,9 +851,9 @@ Select Customer,Sélectionnez un client,
 Set Posting Date,Définir la date de publication,
 Shipping Account,Compte de Livraison,
 Show Price,Afficher le prix,
-"Sorry, this coupon code is no longer valid","Désolé, ce code promo n'est plus valide",
-"Sorry, this coupon code's validity has expired","Désolé, la validité de ce code promo a expiré",
-"Sorry, this coupon code's validity has not started","Désolé, la validité de ce code promo n'a pas commencé",
+"Sorry, this coupon code is no longer valid","Désolé, ce code de coupon n'est plus valable",
+"Sorry, this coupon code's validity has expired","Désolé, ce code de coupon a expiré",
+"Sorry, this coupon code's validity has not started","Désolé, ce code de coupon n'est pas encore valable",
 Status,Statut,
 Status must be one of {0},Le statut doit être l'un des {0},
 Subtotal,Sous-Total,
@@ -872,7 +872,7 @@ Validity and Usage,Validité et utilisation,
 Warehouse,Entrepôt,
 Website Manager,Responsable du Site Web,
 Weight,Poids,
-Write Off,Reprise,
+Write Off,Passage en perte,
 "e.g. ""Summer Holiday 2019 Offer 20""",ex. &quot;Offre vacances d'été 2019 20&quot;,
 unique e.g. SAVE20  To be used to get discount,"unique, par exemple SAVE20 À utiliser pour obtenir une remise",
 {0} Coupon used are {1}. Allowed quantity is exhausted,Le {0} coupon utilisé est {1}. La quantité autorisée est épuisée,

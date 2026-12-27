@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { userLocale } from "@/utils/datetime";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -671,7 +672,9 @@ function goBack() {
 	router.push("/reports");
 }
 
-const updatedAt = computed(() => (lastRefreshedAt.value ? lastRefreshedAt.value.toLocaleTimeString() : ""));
+const updatedAt = computed(() =>
+	lastRefreshedAt.value ? lastRefreshedAt.value.toLocaleTimeString(userLocale()) : "",
+);
 </script>
 
 <template>
@@ -737,7 +740,7 @@ const updatedAt = computed(() => (lastRefreshedAt.value ? lastRefreshedAt.value.
 					</Button>
 				</template>
 				<template #meta>
-					<Badge variant="outline">{{ activeReport.category }}</Badge>
+					<Badge variant="outline">{{ __(activeReport.category) }}</Badge>
 					<Badge v-if="isLoading" variant="secondary" role="status">{{ __("Loading") }}</Badge>
 					<Badge v-else-if="isStale" variant="warning" role="status">{{
 						__("Filters changed")

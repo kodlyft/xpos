@@ -1,4 +1,5 @@
 import __ from "@/lib/translate";
+import { userLocale } from "@/utils/datetime";
 import {
 	columnCurrency,
 	formatReportCell,
@@ -78,7 +79,7 @@ function filterLines(filters: ReportFilterDefinition[], values: Record<string, u
 			if (value === undefined || value === null || value === "") return "";
 			if (Array.isArray(value) && value.length === 0) return "";
 			const display = Array.isArray(value) ? value.join(", ") : String(value);
-			return `<div class="filter"><span class="fl">${esc(filter.label)}:</span> <span class="fv">${esc(display)}</span></div>`;
+			return `<div class="filter"><span class="fl">${esc(__(filter.label))}:</span> <span class="fv">${esc(display)}</span></div>`;
 		})
 		.join("");
 }
@@ -105,7 +106,7 @@ function summaryHtml(options: ReportPrintOptions): string {
 	return `<div class="summary">${items
 		.map(
 			(item) =>
-				`<div class="kv"><span>${esc(item.label ?? __("Summary"))}</span><b>${esc(formatReportSummaryValue(item, options.currency))}</b></div>`,
+				`<div class="kv"><span>${esc(item.label ? __(item.label) : __("Summary"))}</span><b>${esc(formatReportSummaryValue(item, options.currency))}</b></div>`,
 		)
 		.join("")}</div>`;
 }
@@ -122,7 +123,7 @@ function totalsHtml(options: ReportPrintOptions, layout: "kv" | "table"): string
 				total.mixed || total.value === null
 					? __("Mixed currencies")
 					: formatReportCell(column, total.value, total.currency || currency, {});
-			return { label: column.label, value };
+			return { label: __(column.label), value };
 		});
 		const heading = `<div class="sub">${esc(__("Filtered total"))}</div>`;
 		return layout === "kv"
@@ -139,7 +140,7 @@ function totalsHtml(options: ReportPrintOptions, layout: "kv" | "table"): string
 		.map((total) => {
 			const cells = columns
 				.filter((column) => total[column.fieldname] !== undefined && total[column.fieldname] !== "")
-				.map((column) => ({ label: column.label, value: cellText(column, total, currency) }));
+				.map((column) => ({ label: __(column.label), value: cellText(column, total, currency) }));
 			if (cells.length === 0) return "";
 			return layout === "kv"
 				? `<div class="rule"></div>` +
@@ -186,7 +187,7 @@ function thermalSummaryBody(options: ReportPrintOptions, rows: Record<string, un
 				.map((column) => {
 					const text = cellText(column, row, options.currency);
 					return text
-						? `<div class="kv"><span>${esc(column.label)}</span><b>${esc(text)}</b></div>`
+						? `<div class="kv"><span>${esc(__(column.label))}</span><b>${esc(text)}</b></div>`
 						: "";
 				})
 				.join("");
@@ -197,7 +198,7 @@ function thermalSummaryBody(options: ReportPrintOptions, rows: Record<string, un
 
 function a4Body(options: ReportPrintOptions, rows: Record<string, unknown>[]): string {
 	const head = options.columns
-		.map((c) => `<th class="${isReportNumericColumn(c) ? "num" : ""}">${esc(c.label)}</th>`)
+		.map((c) => `<th class="${isReportNumericColumn(c) ? "num" : ""}">${esc(__(c.label))}</th>`)
 		.join("");
 	const body = rows
 		.map(
@@ -244,9 +245,9 @@ const FORMAT_CSS: Record<ReportPrintFormat, string> = {
 export function buildReportPrintHtml(options: ReportPrintOptions): string {
 	const format = options.format ?? "a4-table";
 	const rows = options.rows.filter((row) => !isReportTotalRow(row));
-	const generated = (options.generatedAt ?? new Date()).toLocaleString();
+	const generated = (options.generatedAt ?? new Date()).toLocaleString(userLocale());
 	const dir = typeof document !== "undefined" && document.documentElement.dir === "rtl" ? "rtl" : "ltr";
-	const lang = (typeof document !== "undefined" && document.documentElement.lang) || "en";
+	const lang = userLocale() || "en";
 	const body =
 		format === "thermal-items"
 			? thermalItemsBody(options, rows)

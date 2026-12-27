@@ -41,8 +41,8 @@ function multiValue(): string[] {
 
 function placeholder(): string {
 	const { filter } = props;
-	if (filter.placeholder) return filter.placeholder;
-	return filter.label;
+	if (filter.placeholder) return __(filter.placeholder);
+	return __(filter.label);
 }
 </script>
 
@@ -53,7 +53,7 @@ function placeholder(): string {
 		:doctype="filter.doctype || 'DocType'"
 		:filters="resolveReportLinkFilters(filter, values)"
 		:placeholder="placeholder()"
-		:aria-label="filter.label"
+		:aria-label="__(filter.label)"
 		:open-on-focus="true"
 		:clearable="true"
 		class="w-full"
@@ -66,7 +66,7 @@ function placeholder(): string {
 		:doctype="filter.doctype || 'DocType'"
 		:filters="resolveReportLinkFilters(filter, values)"
 		:placeholder="placeholder()"
-		:label="filter.label"
+		:label="__(filter.label)"
 		class="w-full"
 		@update:model-value="setValue"
 	/>
@@ -93,7 +93,7 @@ function placeholder(): string {
 	<Input
 		v-else
 		:id="`rf-${filter.fieldname}`"
-		:aria-label="filter.label"
+		:aria-label="__(filter.label)"
 		:model-value="stringValue()"
 		:type="filter.type === 'text' ? 'text' : 'number'"
 		:step="filter.type === 'float' ? '0.01' : '1'"

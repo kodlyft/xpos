@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { localDate, nowDate } from "@/utils/datetime";
+import { localDate, nowDate, userLocale } from "@/utils/datetime";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import {
@@ -71,7 +71,7 @@ const canSubmit = computed(
 const needsLeaveGuard = computed(() => !!store.transfer && store.dirty);
 
 function formatDate(d: string): string {
-	return d ? localDate(d).toLocaleDateString() : "";
+	return d ? localDate(d).toLocaleDateString(userLocale()) : "";
 }
 
 function onSearch(): void {

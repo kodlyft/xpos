@@ -94,7 +94,7 @@
 							class="inline-flex items-center gap-0.5 truncate rounded text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
 							:title="__('Left/Right to cycle · Enter to open · U to toggle')"
 						>
-							{{ item.uom || item.stock_uom }}
+							{{ __(item.uom || item.stock_uom) }}
 							<ChevronDown class="size-3.5" />
 						</button>
 						<span v-else class="truncate text-xs text-muted-foreground">{{
@@ -264,7 +264,7 @@
 					"
 				>
 					<span class="me-1 text-xs opacity-60">{{ i + 1 }}.</span>
-					{{ u.uom }}
+					{{ __(u.uom) }}
 					<span v-if="u.conversion_factor !== 1" class="text-xs opacity-70"
 						>(×{{ u.conversion_factor }})</span
 					>

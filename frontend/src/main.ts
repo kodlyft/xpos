@@ -7,7 +7,7 @@ import { showError } from "@/services/api";
 import { captureError } from "@/services/errorLog";
 import { initializeNamespaces } from "./utils";
 import { dayjs } from "@/utils/datetime";
-import translate from "./lib/translate";
+import translate, { __ } from "./lib/translate";
 import "./services/idbService";
 import { noteWaitingWorker, reloadNeeded } from "./services/appUpdate";
 
@@ -106,7 +106,7 @@ async function initializeNumberFormat(): Promise<void> {
 			traceback: err instanceof Error ? err.stack : undefined,
 			meta: { info },
 		});
-		showError(`Error: ${message}`);
+		showError(__("Error: {0}", [message]));
 	};
 
 	window.addEventListener("error", (event) => {

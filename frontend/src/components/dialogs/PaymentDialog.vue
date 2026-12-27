@@ -238,7 +238,7 @@
 							>
 								<component :is="getMethodIcon(method.mode_of_payment)" class="size-5" />
 								<span class="w-full truncate text-xs font-semibold">{{
-									method.mode_of_payment
+									__(method.mode_of_payment)
 								}}</span>
 							</button>
 						</div>
@@ -395,7 +395,7 @@
 										class="size-4.5 shrink-0 text-muted-foreground"
 									/>
 									<span class="truncate font-medium text-foreground">{{
-										sp.mode_of_payment
+										__(sp.mode_of_payment)
 									}}</span>
 									<span
 										v-if="sp.masked_code"
@@ -675,7 +675,7 @@
 							mode="date"
 							:disabled="!posStore.allowChangePostingDate"
 							:clearable="false"
-							placeholder="Posting date"
+							:placeholder="__('Posting date')"
 							class="text-sm"
 						/>
 					</div>
@@ -769,7 +769,7 @@
 									class="w-4 h-4 shrink-0"
 								/>
 								<span class="text-xs font-medium text-foreground truncate flex-1">
-									{{ leg.mode_of_payment }}
+									{{ __(leg.mode_of_payment) }}
 								</span>
 								<NumberInput
 									:model-value="leg.amount"
@@ -809,7 +809,7 @@
 								@click="addChangeLeg(mode.mode_of_payment)"
 							>
 								<Plus class="w-3 h-3" />
-								{{ mode.mode_of_payment }}
+								{{ __(mode.mode_of_payment) }}
 								<span v-if="changeRemaining > 0" class="text-muted-foreground">
 									{{
 										formatWithSymbol(

@@ -180,11 +180,11 @@ const genderOptions: AutocompleteOption[] = [
 ];
 
 const customerGroupOptions = computed<AutocompleteOption[]>(() =>
-	customerGroups.value.map((g) => ({ label: g, value: g })),
+	customerGroups.value.map((g) => ({ label: __(g), value: g })),
 );
 
 const territoryOptions = computed<AutocompleteOption[]>(() =>
-	territories.value.map((t) => ({ label: t, value: t })),
+	territories.value.map((t) => ({ label: __(t), value: t })),
 );
 
 const defaultForm = () => ({
