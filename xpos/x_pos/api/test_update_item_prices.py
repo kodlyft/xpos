@@ -39,3 +39,13 @@ class TestUpdateItemPrices(unittest.TestCase):
 	def test_empty_selling_price_list_uses_selling_settings(self):
 		profile = {"name": "Sample", "update_selling_price": 1, "selling_price_list": None}
 		self.assertEqual(self.run_update(profile), {"selling": "Standard Selling"})
+
+	def test_row_without_sale_price_keeps_the_selling_price(self):
+		profile = {"name": "Sample", "update_selling_price": 1, "update_buying_price": 1}
+		items = [{"item_code": "ITEM-1", "rate": 80, "sale_price": 0, "conversion_factor": 1}]
+		db = MagicMock()
+		with patch("xpos.x_pos.api.purchase_orders.frappe.db", new=db), patch(UPSERT) as upsert:
+			db.get_value.return_value = "Nos"
+			db.get_single_value.side_effect = single_value
+			purchase_orders.update_item_prices(items, profile)
+		self.assertEqual([call.args[1] for call in upsert.call_args_list], ["Standard Buying"])

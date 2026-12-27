@@ -133,6 +133,35 @@ def resolve_input_row(items_by_code: dict[str, list[dict]], item_code: str) -> d
 	return rows.pop(0)
 
 
+def row_prices(row: dict) -> dict:
+	"""Prices of a purchase row; ``discount_amount`` is for the whole row, as on the screen."""
+	price, qty = flt(row.get("rate")), flt(row.get("qty"))
+	gross = price * qty
+	discount = flt(row.get("discount_amount")) or gross * flt(row.get("discount_percent")) / 100
+	if gross <= 0 or discount <= 0:
+		return {"rate": price}
+	discount = min(discount, gross)
+	return {
+		"rate": price - discount / qty,
+		"price_list_rate": price,
+		"discount_percentage": discount / gross * 100,
+		"discount_amount": discount / qty,
+	}
+
+
+def shown_prices(item) -> dict:
+	"""The screen prices of a saved purchase row, the opposite of ``row_prices``."""
+	percent = flt(item.discount_percentage)
+	if percent <= 0:
+		return {"rate": item.rate, "discount_percent": 0, "discount_amount": 0}
+	whole = abs(percent - flt(percent, 1)) < 0.0001
+	return {
+		"rate": item.price_list_rate,
+		"discount_percent": flt(percent, 1) if whole else 0,
+		"discount_amount": 0 if whole else flt((item.price_list_rate - item.rate) * item.qty, 2),
+	}
+
+
 def build_purchase_taxes(profile: dict, items: list[dict]) -> list[dict]:
 	"""Build Actual taxes_and_charges rows from POS Profile purchase_taxes and per-item tax percentages.
 
@@ -163,7 +192,7 @@ def build_purchase_taxes(profile: dict, items: list[dict]) -> list[dict]:
 		rate = flt(item.get("rate") or 0)
 		if qty <= 0 or rate <= 0:
 			continue
-		net = qty * rate
+		net = qty * row_prices(item)["rate"]
 		item_taxes = item.get("taxes") or {}
 		for tax_type in tax_account_map:
 			percent = flt(item_taxes.get(tax_type) or 0)
@@ -578,7 +607,7 @@ def create_purchase_order(data: str | dict) -> dict:
 				"uom": uom,
 				"stock_uom": stock_uom,
 				"conversion_factor": conversion_factor,
-				"rate": flt(row.get("rate")),
+				**row_prices(row),
 				"warehouse": row.get("warehouse") or warehouse,
 				"schedule_date": schedule_date,
 				"custom_alias": row.get("custom_alias") or item_name,
@@ -686,6 +715,7 @@ def create_purchase_invoice_direct(data: str | dict) -> dict:
 			"posting_date": posting_date,
 			"set_posting_time": int(str(posting_date) != nowdate()),
 			"bill_no": payload.get("bill_no") or None,
+			"bill_date": payload.get("bill_date") or None,
 			"remarks": payload.get("remarks") or None,
 			"currency": payload.get("currency")
 			or frappe.db.get_value("Company", company, "default_currency"),
@@ -703,6 +733,13 @@ def create_purchase_invoice_direct(data: str | dict) -> dict:
 
 	if warehouse and update_stock:
 		invoice.set_warehouse = warehouse
+
+	if payload.get("discount_amount"):
+		invoice.discount_amount = flt(payload["discount_amount"])
+		invoice.apply_discount_on = "Grand Total"
+	elif payload.get("additional_discount_percentage"):
+		invoice.additional_discount_percentage = flt(payload["additional_discount_percentage"])
+		invoice.apply_discount_on = "Grand Total"
 
 	for row in items:
 		item_code = row.get("item_code")
@@ -727,7 +764,7 @@ def create_purchase_invoice_direct(data: str | dict) -> dict:
 			"uom": uom,
 			"stock_uom": stock_uom,
 			"conversion_factor": conversion_factor,
-			"rate": flt(row.get("rate")),
+			**row_prices(row),
 			"batch_no": row.get("batch_no") or None,
 		}
 
@@ -1625,7 +1662,7 @@ def save_po_draft(data: str | dict, pos_profile: str) -> dict:
 				"uom": uom,
 				"stock_uom": stock_uom,
 				"conversion_factor": conversion_factor,
-				"rate": flt(row.get("rate") or 0),
+				**row_prices(row),
 				"warehouse": row.get("warehouse") or warehouse,
 				"schedule_date": schedule_date,
 			},
@@ -1680,7 +1717,7 @@ def load_po_draft(name: str) -> dict:
 				"item_code": item.item_code,
 				"item_name": item.item_name,
 				"qty": flt(item.qty),
-				"rate": flt(item.rate),
+				"rate": flt(item.price_list_rate if flt(item.discount_percentage) > 0 else item.rate),
 				"uom": item.uom,
 				"stock_uom": item.stock_uom,
 				"conversion_factor": flt(item.conversion_factor) or 1,
@@ -1693,7 +1730,7 @@ def load_po_draft(name: str) -> dict:
 				"item_packing": item.get("custom_item_packing") or "",
 				"item_group": item.item_group or "",
 				"item_uoms": uom_list,
-				"discount_percent": 0,
+				"discount_percent": max(flt(item.discount_percentage), 0),
 			}
 		)
 
@@ -1813,6 +1850,7 @@ def save_pi_draft(data: str | dict) -> dict:
 	pi_doc.posting_date = posting_date
 	pi_doc.set_posting_time = int(str(posting_date) != nowdate())
 	pi_doc.bill_no = payload.get("bill_no") or None
+	pi_doc.bill_date = payload.get("bill_date") or None
 	pi_doc.remarks = payload.get("remarks") or None
 	pi_doc.update_stock = update_stock
 	pi_doc.currency = payload.get("currency") or frappe.db.get_value("Company", company, "default_currency")
@@ -1820,12 +1858,11 @@ def save_pi_draft(data: str | dict) -> dict:
 	if warehouse and update_stock:
 		pi_doc.set_warehouse = warehouse
 
-	if payload.get("additional_discount_percentage"):
-		pi_doc.additional_discount_percentage = flt(payload["additional_discount_percentage"])
-		pi_doc.apply_discount_on = payload.get("apply_discount_on") or "Grand Total"
-	elif payload.get("discount_amount"):
-		pi_doc.discount_amount = flt(payload["discount_amount"])
-		pi_doc.apply_discount_on = payload.get("apply_discount_on") or "Grand Total"
+	pi_doc.discount_amount = flt(payload.get("discount_amount"))
+	pi_doc.additional_discount_percentage = (
+		0 if pi_doc.discount_amount else flt(payload.get("additional_discount_percentage"))
+	)
+	pi_doc.apply_discount_on = payload.get("apply_discount_on") or "Grand Total"
 
 	items = payload.get("items") or []
 	item_codes = [r.get("item_code") for r in items if r.get("item_code")]
@@ -1857,7 +1894,7 @@ def save_pi_draft(data: str | dict) -> dict:
 			"uom": uom,
 			"stock_uom": stock_uom,
 			"conversion_factor": conversion_factor,
-			"rate": flt(row.get("rate") or 0),
+			**row_prices(row),
 			"batch_no": row.get("batch_no") or None,
 		}
 
@@ -1933,14 +1970,12 @@ def load_pi_draft(name: str, pos_profile: str) -> dict:
 				"item_code": item.item_code,
 				"item_name": item.item_name,
 				"qty": item.qty,
-				"rate": item.rate,
+				**shown_prices(item),
 				"uom": item.uom,
 				"stock_uom": item.stock_uom,
 				"conversion_factor": item.conversion_factor or 1,
 				"warehouse": item.warehouse,
 				"batch_no": item.batch_no,
-				"discount_percent": flt(item.discount_percentage),
-				"discount_amount": flt(item.discount_amount),
 				"item_uoms": uoms,
 				"sale_price": row_sale_price(item.item_code, selling_price_list, item.conversion_factor),
 				"purchase_order": item.purchase_order,
@@ -1953,9 +1988,10 @@ def load_pi_draft(name: str, pos_profile: str) -> dict:
 		"supplier": doc.supplier,
 		"posting_date": str(doc.posting_date),
 		"bill_no": doc.bill_no,
+		"bill_date": str(doc.bill_date or ""),
 		"remarks": doc.remarks,
 		"update_stock": doc.update_stock,
-		"discount_amount": flt(doc.discount_amount),
+		"discount_amount": 0 if flt(doc.additional_discount_percentage) else flt(doc.discount_amount),
 		"additional_discount_percentage": flt(doc.additional_discount_percentage),
 		"items": items,
 	}
@@ -2150,7 +2186,7 @@ def update_item_prices(items: list, pos_profile: dict):
 		if not item_code or (not sale_price and not rate):
 			continue
 
-		if selling_price_list and pos_profile.get("update_selling_price"):
+		if sale_price and selling_price_list and pos_profile.get("update_selling_price"):
 			upsert_item_price(
 				item_code,
 				selling_price_list,
@@ -2159,7 +2195,7 @@ def update_item_prices(items: list, pos_profile: dict):
 				selling=True,
 			)
 
-		if buying_price_list and pos_profile.get("update_buying_price"):
+		if rate and buying_price_list and pos_profile.get("update_buying_price"):
 			upsert_item_price(
 				item_code,
 				buying_price_list,

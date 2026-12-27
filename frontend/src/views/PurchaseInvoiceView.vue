@@ -368,8 +368,12 @@ function onCellChange(payload: { rowIndex: number; fieldname: string; value: any
 		}
 		case "uom": {
 			const uomData = item.item_uoms?.find((u) => u.uom === value);
+			const factor = uomData?.conversion_factor || 1;
+			const change = factor / (item.conversion_factor || 1);
 			item.uom = value;
-			item.conversion_factor = uomData?.conversion_factor || 1;
+			item.conversion_factor = factor;
+			item.rate = Number((item.rate * change).toFixed(6));
+			item.sale_price = Number((item.sale_price * change).toFixed(6));
 			break;
 		}
 		case "discount_percent": {
@@ -578,6 +582,7 @@ async function createInvoice(): Promise<void> {
 			warehouse: posStore.warehouse,
 			posting_date: invoiceHeader.posting_date || undefined,
 			bill_no: invoiceHeader.supplier_invoice_no || undefined,
+			bill_date: (invoiceHeader.supplier_invoice_date || "").slice(0, 10) || undefined,
 			remarks: invoiceHeader.remarks || undefined,
 			items: invoiceItems.value
 				.filter((i) => i.item_code && i.qty > 0)
@@ -586,6 +591,8 @@ async function createInvoice(): Promise<void> {
 					item_name: item.item_name,
 					qty: item.qty,
 					rate: item.rate,
+					discount_percent: item.discount_percent || undefined,
+					discount_amount: item.discount_amount || undefined,
 					uom: item.uom,
 					stock_uom: item.stock_uom,
 					conversion_factor: item.conversion_factor,
@@ -597,6 +604,8 @@ async function createInvoice(): Promise<void> {
 					sale_price: item.sale_price,
 				})),
 			receive: true,
+			discount_amount: additionalDiscountAmount.value || undefined,
+			additional_discount_percentage: additionalDiscountPercent.value || undefined,
 		};
 
 		if (purchaseTaxes.value.length === 0 && purchaseTaxTemplate.value) {
@@ -620,7 +629,11 @@ async function createInvoice(): Promise<void> {
 						name: currentDraftName.value,
 					});
 				} catch {
-					// ignore
+					showError(
+						__("Draft {0} could not be deleted. Delete it, so it is not used twice.", [
+							currentDraftName.value,
+						]),
+					);
 				}
 			}
 			showSuccess(__("Purchase Invoice {0} created", [result.purchase_invoice]));
@@ -652,6 +665,7 @@ async function saveDraft(): Promise<void> {
 			warehouse: posStore.warehouse,
 			posting_date: invoiceHeader.posting_date,
 			bill_no: invoiceHeader.supplier_invoice_no || undefined,
+			bill_date: (invoiceHeader.supplier_invoice_date || "").slice(0, 10) || undefined,
 			remarks: invoiceHeader.remarks || undefined,
 			receive: true,
 			discount_amount: additionalDiscountAmount.value || undefined,
@@ -663,6 +677,8 @@ async function saveDraft(): Promise<void> {
 					item_name: item.item_name,
 					qty: item.qty,
 					rate: item.rate,
+					discount_percent: item.discount_percent || undefined,
+					discount_amount: item.discount_amount || undefined,
 					uom: item.uom,
 					stock_uom: item.stock_uom,
 					conversion_factor: item.conversion_factor,
@@ -705,6 +721,7 @@ async function loadDraft(name: string): Promise<void> {
 			supplier: string;
 			posting_date: string;
 			bill_no: string;
+			bill_date?: string;
 			remarks: string;
 			discount_amount: number;
 			additional_discount_percentage: number;
@@ -716,6 +733,7 @@ async function loadDraft(name: string): Promise<void> {
 		purchaseStore.selectedSupplierName = result.supplier || "";
 		invoiceHeader.posting_date = result.posting_date || today();
 		invoiceHeader.supplier_invoice_no = result.bill_no || "";
+		invoiceHeader.supplier_invoice_date = result.bill_date || "";
 		invoiceHeader.remarks = result.remarks || "";
 		additionalDiscountAmount.value = result.discount_amount || 0;
 		additionalDiscountPercent.value = result.additional_discount_percentage || 0;
@@ -756,41 +774,6 @@ async function deleteDraft(name: string): Promise<void> {
 		showSuccess(__("Draft deleted"));
 	} catch (error) {
 		showError(error instanceof Error ? error.message : __("Failed to delete draft"));
-	}
-}
-
-async function submitDraft(): Promise<void> {
-	if (!currentDraftName.value) return;
-	isProcessing.value = true;
-	try {
-		const itemsWithSalePrice = invoiceItems.value.filter((i) => i.sale_price > 0 && i.item_code);
-		if (itemsWithSalePrice.length > 0) {
-			await call("xpos.x_pos.api.purchase_orders.update_item_selling_price", {
-				data: JSON.stringify({
-					items: itemsWithSalePrice.map((i) => ({
-						item_code: i.item_code,
-						sale_price: i.sale_price,
-						uom: i.uom,
-					})),
-				}),
-				pos_profile: posStore.profileName,
-				company: posStore.companyName,
-			});
-		}
-
-		await saveDraft();
-
-		const result = await call<{ purchase_invoice: string }>(
-			"xpos.x_pos.api.purchase_orders.submit_pi_draft",
-			{ name: currentDraftName.value },
-		);
-
-		showSuccess(__("Purchase Invoice {0} submitted", [result.purchase_invoice]));
-		clearForm();
-	} catch (error) {
-		showError(error instanceof Error ? error.message : __("Failed to submit invoice"));
-	} finally {
-		isProcessing.value = false;
 	}
 }
 
@@ -925,7 +908,7 @@ onMounted(() => {
 					<Save class="w-3.5 h-3.5 me-1" />
 					{{ isDraftSaving ? __("Saving...") : __("Save Draft") }}
 				</Button>
-				<Button v-if="currentDraftName" @click="submitDraft" :disabled="isProcessing" size="sm">
+				<Button v-if="currentDraftName" @click="createInvoice" :disabled="isProcessing" size="sm">
 					<Send class="w-3.5 h-3.5 me-1" />
 					{{ isProcessing ? __("Submitting...") : __("Submit") }}
 				</Button>
