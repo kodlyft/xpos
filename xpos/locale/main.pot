@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: X POS VERSION\n"
 "Report-Msgid-Bugs-To: ar.frappe.dev@gmail.com\n"
-"POT-Creation-Date: 2026-12-27 14:06+0428\n"
-"PO-Revision-Date: 2026-12-27 14:06+0428\n"
+"POT-Creation-Date: 2026-12-27 16:27+0000\n"
+"PO-Revision-Date: 2026-12-27 16:27+0000\n"
 "Last-Translator: ar.frappe.dev@gmail.com\n"
 "Language-Team: ar.frappe.dev@gmail.com\n"
 "MIME-Version: 1.0\n"
@@ -31,7 +31,7 @@ msgstr ""
 msgid "1 item"
 msgstr ""
 
-#: frontend/src/components/ui/autocomplete/Autocomplete.vue:541
+#: frontend/src/components/ui/autocomplete/Autocomplete.vue:550
 msgid "1 match"
 msgstr ""
 
@@ -173,7 +173,7 @@ msgid "A voided gift card cannot be adjusted."
 msgstr ""
 
 #: frontend/src/components/Navbar.vue:146
-#: frontend/src/components/items/CommandSearch.vue:505
+#: frontend/src/components/items/CommandSearch.vue:507
 msgid "About X POS"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgstr ""
 msgid "Access and Scope"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:711
+#: frontend/src/views/ReportViewerView.vue:713
 msgid "Access restricted"
 msgstr ""
 
@@ -259,7 +259,7 @@ msgid "Add First Row"
 msgstr ""
 
 #: frontend/src/components/ui/table/Table.vue:784
-#: frontend/src/components/ui/table/Table.vue:1110
+#: frontend/src/components/ui/table/Table.vue:1111
 msgid "Add Row"
 msgstr ""
 
@@ -279,11 +279,11 @@ msgstr ""
 msgid "Add a new supplier"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:521
+#: frontend/src/views/PurchaseOrderView.vue:523
 msgid "Add a row and search for items using the Item column"
 msgstr ""
 
-#: frontend/src/views/PurchaseInvoiceView.vue:1120
+#: frontend/src/views/PurchaseInvoiceView.vue:1121
 msgid "Add a row and search for items, or load from a Purchase Order"
 msgstr ""
 
@@ -308,11 +308,11 @@ msgstr ""
 msgid "Add order notes..."
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:217
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:219
 msgid "Add to Cart"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:757
+#: frontend/src/views/ReportViewerView.vue:759
 msgid "Add to favorites"
 msgstr ""
 
@@ -352,7 +352,7 @@ msgid "Additional discount of {0}% exceeds maximum allowed {1}%"
 msgstr ""
 
 #: frontend/src/components/dialogs/PurchaseInvoiceDetailDialog.vue:258
-#: frontend/src/views/PurchaseInvoiceView.vue:1193
+#: frontend/src/views/PurchaseInvoiceView.vue:1195
 msgid "Addl. Discount"
 msgstr ""
 
@@ -779,7 +779,7 @@ msgstr ""
 msgid "Amounts in {0}"
 msgstr ""
 
-#: frontend/src/views/PurchaseInvoiceView.vue:1213
+#: frontend/src/views/PurchaseInvoiceView.vue:1215
 msgid "Amt"
 msgstr ""
 
@@ -791,7 +791,7 @@ msgstr ""
 msgid "An open shift is required to take a deposit."
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:687
+#: frontend/src/stores/offlineStore.ts:696
 msgid "Another tab is already sending this sale."
 msgstr ""
 
@@ -878,7 +878,7 @@ msgstr ""
 msgid "Apply the customer's Discount (%) as an invoice discount when the customer is selected, unless a pricing rule or offer already sets the invoice discount."
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:213
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:215
 msgid "Apply to line"
 msgstr ""
 
@@ -890,7 +890,7 @@ msgstr ""
 msgid "Arrow keys nudge 0.1 mm (Shift: 1 mm)."
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1098
+#: frontend/src/components/ui/table/Table.vue:1099
 msgid "Arrow keys to navigate"
 msgstr ""
 
@@ -906,7 +906,7 @@ msgstr ""
 msgid "At least one item is required"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1914
+#: xpos/x_pos/api/purchase_orders.py:1946
 msgid "At least one item is required."
 msgstr ""
 
@@ -1009,9 +1009,9 @@ msgstr ""
 msgid "Back to Desk"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:695
-#: frontend/src/views/ReportViewerView.vue:718
-#: frontend/src/views/ReportViewerView.vue:734
+#: frontend/src/views/ReportViewerView.vue:697
+#: frontend/src/views/ReportViewerView.vue:720
+#: frontend/src/views/ReportViewerView.vue:736
 msgid "Back to Reports"
 msgstr ""
 
@@ -1043,9 +1043,13 @@ msgid "Balance {0}"
 msgstr ""
 
 #: frontend/src/components/Sidebar.vue:258
-#: frontend/src/components/items/CommandSearch.vue:365
+#: frontend/src/components/items/CommandSearch.vue:367
 #: frontend/src/views/BankDropView.vue:5
 msgid "Bank Drops"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:26
+msgid "Bank deposits"
 msgstr ""
 
 #: frontend/src/components/labels/ElementProperties.vue:242
@@ -1063,7 +1067,7 @@ msgid "Barcode"
 msgstr ""
 
 #: frontend/src/components/Sidebar.vue:245
-#: frontend/src/components/items/CommandSearch.vue:374
+#: frontend/src/components/items/CommandSearch.vue:376
 #: frontend/src/views/BarcodePrintView.vue:167
 msgid "Barcode Printer"
 msgstr ""
@@ -1087,7 +1091,7 @@ msgstr ""
 msgid "Barcode not recognised"
 msgstr ""
 
-#: frontend/src/views/PriceChecker.vue:177
+#: frontend/src/views/PriceChecker.vue:179
 msgid "Barcode scanner ready · the last result stays until the next scan"
 msgstr ""
 
@@ -1096,12 +1100,12 @@ msgstr ""
 msgid "Barcode {0} already exists."
 msgstr ""
 
-#: frontend/src/stores/itemStore.ts:255 xpos/api/items.py:535
+#: frontend/src/stores/itemStore.ts:260 xpos/api/items.py:535
 #, python-brace-format
 msgid "Barcode {0} is set to UOM {1}, which has no conversion factor on item {2}."
 msgstr ""
 
-#: frontend/src/stores/itemStore.ts:250
+#: frontend/src/stores/itemStore.ts:255
 #, python-brace-format
 msgid "Barcode {0} matches more than one item: {1}."
 msgstr ""
@@ -1212,7 +1216,7 @@ msgstr ""
 msgid "Brand"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:321
+#: frontend/src/components/items/CommandSearch.vue:323
 msgid "Browse analytics reports"
 msgstr ""
 
@@ -1246,7 +1250,7 @@ msgstr ""
 msgid "Calculate"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:164
+#: frontend/src/components/items/CommandSearch.vue:166
 msgid "Calculator - evaluate math expressions"
 msgstr ""
 
@@ -1293,14 +1297,14 @@ msgstr ""
 
 #: frontend/src/components/customer/CustomerSelect.vue:289
 #: frontend/src/components/dialogs/CashMovementDialog.vue:118
-#: frontend/src/components/dialogs/ClosingDialog.vue:235
+#: frontend/src/components/dialogs/ClosingDialog.vue:244
 #: frontend/src/components/dialogs/ConfirmDialog.vue:34
 #: frontend/src/components/dialogs/CreateItemDialog.vue:128
 #: frontend/src/components/dialogs/CreateSupplierDialog.vue:102
 #: frontend/src/components/dialogs/CustomerEditDialog.vue:124
 #: frontend/src/components/dialogs/DraftInvoiceDialog.vue:247
 #: frontend/src/components/dialogs/ExpenseFormDialog.vue:56
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:204
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:206
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:190
 #: frontend/src/components/dialogs/PaymentDialog.vue:624
 #: frontend/src/components/dialogs/PaymentDialog.vue:910
@@ -1311,7 +1315,7 @@ msgstr ""
 #: frontend/src/components/dialogs/SettleOutstandingDialog.vue:62
 #: frontend/src/components/layout/CustomizePanel.vue:300
 #: frontend/src/components/purchase/StockReceiving.vue:606
-#: frontend/src/components/ui/table/Table.vue:1325
+#: frontend/src/components/ui/table/Table.vue:1327
 #: frontend/src/views/BankDropView.vue:145
 #: frontend/src/views/LabelDesignerView.vue:432
 #: frontend/src/views/LabelDesignerView.vue:447
@@ -1344,8 +1348,8 @@ msgstr ""
 msgid "Cancelled"
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:456
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:471
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:458
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:473
 #: frontend/src/views/PosView.vue:755
 msgid "Cannot add item to cart"
 msgstr ""
@@ -1355,25 +1359,25 @@ msgstr ""
 msgid "Cannot consolidate: the following items were sold beyond available stock.<br><ul>{0}</ul>"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1768
+#: xpos/x_pos/api/purchase_orders.py:1800
 msgid "Cannot delete a submitted Purchase Order."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:2008
+#: xpos/x_pos/api/purchase_orders.py:2040
 #, python-brace-format
 msgid "Cannot delete submitted invoice {0}."
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:661
+#: frontend/src/stores/offlineStore.ts:670
 msgid "Cannot sync a draft invoice. Load it to cart first."
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:652
-#: frontend/src/stores/purchaseStore.ts:672
+#: frontend/src/stores/offlineStore.ts:661
+#: frontend/src/stores/purchaseStore.ts:769
 msgid "Cannot sync while offline"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1609
+#: xpos/x_pos/api/purchase_orders.py:1641
 msgid "Cannot update a submitted Purchase Order as draft."
 msgstr ""
 
@@ -1430,7 +1434,7 @@ msgstr ""
 #: frontend/src/components/dialogs/BankDropDetailDialog.vue:138
 #: frontend/src/components/dialogs/CashMovementDialog.vue:29
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:152
-#: frontend/src/components/items/CommandSearch.vue:487
+#: frontend/src/components/items/CommandSearch.vue:489
 #: frontend/src/views/BankDropView.vue:105
 #: frontend/src/views/BankDropView.vue:314
 msgid "Cash Deposit"
@@ -1442,7 +1446,7 @@ msgid "Cash Deposit is disabled for POS Profile {0}."
 msgstr ""
 
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:149
-#: frontend/src/components/items/CommandSearch.vue:478
+#: frontend/src/components/items/CommandSearch.vue:480
 msgid "Cash Expense"
 msgstr ""
 
@@ -1477,6 +1481,7 @@ msgstr ""
 #: frontend/src/components/Sidebar.vue:230
 #: xpos/x_pos/doctype/pos_closing_shift/pos_closing_shift.json:104
 #: xpos/x_pos/doctype/pos_opening_shift/pos_opening_shift.json:102
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:14
 #: xpos/x_pos/report/sales_by_cashier/sales_by_cashier.py:42
 msgid "Cashier"
 msgstr ""
@@ -1578,7 +1583,7 @@ msgstr ""
 msgid "Chart"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:923
+#: frontend/src/views/ReportViewerView.vue:925
 msgid "Check again"
 msgstr ""
 
@@ -1624,7 +1629,7 @@ msgstr ""
 msgid "Choose batch"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:412
+#: frontend/src/components/items/CommandSearch.vue:414
 msgid "Choose or create customer"
 msgstr ""
 
@@ -1647,7 +1652,7 @@ msgstr ""
 msgid "Choose serials for {0} lines"
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:324
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:326
 msgid "Choose the batch for this line."
 msgstr ""
 
@@ -1656,7 +1661,7 @@ msgstr ""
 msgid "Choose the gift card that paid {0}."
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:321
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:323
 msgid "Choose the serial number for this line."
 msgstr ""
 
@@ -1665,7 +1670,7 @@ msgstr ""
 msgid "Choose variant of {0}"
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:322
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:324
 #, python-brace-format
 msgid "Choose {0} serial numbers for this line."
 msgstr ""
@@ -1687,11 +1692,11 @@ msgstr ""
 #: frontend/src/components/core/BaseListView.vue:46
 #: frontend/src/components/reports/MultiLinkInput.vue:105
 #: frontend/src/components/ui/date-time-input/DateTimeInput.vue:143
-#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:74
-#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:352
+#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:75
+#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:353
 #: frontend/src/views/PriceChecker.vue:57
 #: frontend/src/views/PurchaseInvoiceView.vue:900
-#: frontend/src/views/PurchaseOrderView.vue:604
+#: frontend/src/views/PurchaseOrderView.vue:606
 msgid "Clear"
 msgstr ""
 
@@ -1727,7 +1732,7 @@ msgstr ""
 msgid "Clear cart"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:394
+#: frontend/src/components/items/CommandSearch.vue:396
 msgid "Clear cart and start new sale"
 msgstr ""
 
@@ -1785,9 +1790,9 @@ msgstr ""
 #: frontend/src/components/Navbar.vue:160
 #: frontend/src/components/Navbar.vue:167
 #: frontend/src/components/dialogs/ClosingDialog.vue:12
-#: frontend/src/components/dialogs/ClosingDialog.vue:246
+#: frontend/src/components/dialogs/ClosingDialog.vue:255
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:147
-#: frontend/src/components/items/CommandSearch.vue:469
+#: frontend/src/components/items/CommandSearch.vue:471
 msgid "Close Shift"
 msgstr ""
 
@@ -1795,12 +1800,16 @@ msgstr ""
 msgid "Close cart"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:470
+#: frontend/src/components/items/CommandSearch.vue:472
 msgid "Close the current POS shift"
 msgstr ""
 
 #: frontend/src/stores/cartSessionStore.ts:433
 msgid "Close the payment window first."
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:263
+msgid "Close the shift anyway?"
 msgstr ""
 
 #: frontend/src/components/cart/CartTabs.vue:224
@@ -1819,10 +1828,11 @@ msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'POS Opening Shift'
 #: xpos/x_pos/doctype/pos_opening_shift/pos_opening_shift.json:48
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:16
 msgid "Closed"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:139
+#: frontend/src/components/dialogs/ClosingDialog.vue:141
 msgid "Closing"
 msgstr ""
 
@@ -1832,7 +1842,7 @@ msgstr ""
 msgid "Closing Amount"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:244
+#: frontend/src/components/dialogs/ClosingDialog.vue:253
 msgid "Closing..."
 msgstr ""
 
@@ -1841,7 +1851,7 @@ msgstr ""
 msgid "Cloud"
 msgstr ""
 
-#: frontend/src/views/PriceChecker.vue:132
+#: frontend/src/views/PriceChecker.vue:134
 #: xpos/x_pos/report/gift_card_liability/gift_card_liability.py:40
 msgid "Code"
 msgstr ""
@@ -1873,7 +1883,7 @@ msgstr ""
 msgid "Column Gap (mm)"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1127
+#: frontend/src/components/ui/table/Table.vue:1128
 msgid "Column Settings"
 msgstr ""
 
@@ -1978,9 +1988,9 @@ msgstr ""
 msgid "Company is required"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:520 xpos/x_pos/api/purchase_orders.py:688
-#: xpos/x_pos/api/purchase_orders.py:1599
-#: xpos/x_pos/api/purchase_orders.py:1830
+#: xpos/x_pos/api/purchase_orders.py:545 xpos/x_pos/api/purchase_orders.py:720
+#: xpos/x_pos/api/purchase_orders.py:1631
+#: xpos/x_pos/api/purchase_orders.py:1862
 msgid "Company is required."
 msgstr ""
 
@@ -2084,7 +2094,7 @@ msgstr ""
 msgid "Could not add the gift card."
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:198
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:200
 msgid "Could not load details for this item. Check your connection and try again."
 msgstr ""
 
@@ -2114,8 +2124,13 @@ msgstr ""
 msgid "Could not start camera."
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:355
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:357
 msgid "Could not update the line"
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:193
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:37
+msgid "Counted"
 msgstr ""
 
 #: frontend/src/components/customer/CustomerSelect.vue:225
@@ -2256,7 +2271,7 @@ msgstr ""
 msgid "Create items"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:330
+#: frontend/src/components/items/CommandSearch.vue:332
 msgid "Create purchase orders"
 msgstr ""
 
@@ -2280,7 +2295,7 @@ msgstr ""
 #: frontend/src/components/dialogs/CreateItemDialog.vue:131
 #: frontend/src/components/dialogs/CreateSupplierDialog.vue:105
 #: frontend/src/views/PurchaseInvoiceView.vue:922
-#: frontend/src/views/PurchaseOrderView.vue:623
+#: frontend/src/views/PurchaseOrderView.vue:625
 msgid "Creating..."
 msgstr ""
 
@@ -2308,7 +2323,7 @@ msgstr ""
 msgid "Credit to use from {0}"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1100
+#: frontend/src/components/ui/table/Table.vue:1101
 msgid "Ctrl+D to duplicate"
 msgstr ""
 
@@ -2643,6 +2658,10 @@ msgstr ""
 msgid "Dead Stock Report"
 msgstr ""
 
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:24
+msgid "Debts collected"
+msgstr ""
+
 #: frontend/src/components/labels/TemplateSettings.vue:238
 msgid "Decimals"
 msgstr ""
@@ -2726,12 +2745,12 @@ msgstr ""
 msgid "Default template"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1101
+#: frontend/src/components/ui/table/Table.vue:1102
 msgid "Del to delete selected"
 msgstr ""
 
 #: frontend/src/components/labels/ElementProperties.vue:21
-#: frontend/src/components/ui/table/Table.vue:1076
+#: frontend/src/components/ui/table/Table.vue:1077
 #: frontend/src/views/LabelDesignerView.vue:293
 #: frontend/src/views/LabelDesignerView.vue:386
 msgid "Delete"
@@ -2741,7 +2760,7 @@ msgstr ""
 msgid "Delete (Del)"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:484
+#: frontend/src/components/offline/OfflinePendingPanel.vue:486
 msgid "Delete all pending offline invoices? This cannot be undone."
 msgstr ""
 
@@ -2749,7 +2768,7 @@ msgstr ""
 msgid "Delete draft"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1215
+#: frontend/src/components/ui/table/Table.vue:1216
 msgid "Delete row"
 msgstr ""
 
@@ -2772,7 +2791,7 @@ msgid "Delete view {0}"
 msgstr ""
 
 #: frontend/src/components/offline/OfflinePendingPanel.vue:73
-#: frontend/src/stores/offlineStore.ts:326
+#: frontend/src/stores/offlineStore.ts:336
 msgid "Deleting offline invoices is disabled for this POS Profile."
 msgstr ""
 
@@ -2911,7 +2930,7 @@ msgstr ""
 msgid "Deselect all"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:383
+#: frontend/src/components/items/CommandSearch.vue:385
 msgid "Design barcode label templates"
 msgstr ""
 
@@ -2951,8 +2970,9 @@ msgstr ""
 
 #. Label of the difference (Currency) field in DocType 'POS Closing Shift
 #. Detail'
-#: frontend/src/components/dialogs/ClosingDialog.vue:145
+#: frontend/src/components/dialogs/ClosingDialog.vue:147
 #: xpos/x_pos/doctype/pos_closing_shift_detail/pos_closing_shift_detail.json:68
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:39
 #: xpos/x_pos/report/gift_card_liability/gift_card_liability.py:153
 msgid "Difference"
 msgstr ""
@@ -3023,7 +3043,7 @@ msgstr ""
 #: frontend/src/components/dialogs/ReceiptPreviewDialog.vue:127
 #: frontend/src/components/dialogs/ReceiptPreviewDialog.vue:169
 #: frontend/src/components/layout/CustomizePanel.vue:381
-#: frontend/src/views/PurchaseOrderView.vue:586
+#: frontend/src/views/PurchaseOrderView.vue:588
 #: xpos/x_pos/custom/customer.json:38
 msgid "Discount"
 msgstr ""
@@ -3115,9 +3135,9 @@ msgstr ""
 msgid "Doctype {0} is not permitted via this endpoint"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:232
+#: frontend/src/components/dialogs/ClosingDialog.vue:241
 #: frontend/src/components/dialogs/GiftCardIssuedDialog.vue:42
-#: frontend/src/components/ui/table/Table.vue:1162
+#: frontend/src/components/ui/table/Table.vue:1163
 msgid "Done"
 msgstr ""
 
@@ -3125,7 +3145,7 @@ msgstr ""
 #: frontend/src/components/dialogs/DraftInvoiceDialog.vue:112
 #: frontend/src/components/offline/OfflinePendingPanel.vue:111
 #: frontend/src/views/PurchaseOrderListView.vue:168
-#: frontend/src/views/PurchaseOrderView.vue:382
+#: frontend/src/views/PurchaseOrderView.vue:383
 #: xpos/x_pos/doctype/pos_opening_shift/pos_opening_shift.json:48
 msgid "Draft"
 msgstr ""
@@ -3146,11 +3166,11 @@ msgstr ""
 msgid "Draft loaded"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:413
+#: frontend/src/components/offline/OfflinePendingPanel.vue:415
 msgid "Draft loaded into cart"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:1001
+#: frontend/src/stores/purchaseStore.ts:1124
 msgid "Draft saved successfully"
 msgstr ""
 
@@ -3159,8 +3179,8 @@ msgstr ""
 msgid "Draft {0} could not be deleted. Delete it, so it is not used twice."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1941
-#: xpos/x_pos/api/purchase_orders.py:2059
+#: xpos/x_pos/api/purchase_orders.py:1973
+#: xpos/x_pos/api/purchase_orders.py:2091
 #, python-brace-format
 msgid "Draft {0} not found."
 msgstr ""
@@ -3179,7 +3199,7 @@ msgstr ""
 msgid "Drag any selected element to move them together."
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1099
+#: frontend/src/components/ui/table/Table.vue:1100
 msgid "Drag row number to reorder"
 msgstr ""
 
@@ -3200,7 +3220,7 @@ msgid "Due"
 msgstr ""
 
 #: frontend/src/components/labels/ElementProperties.vue:11
-#: frontend/src/components/ui/table/Table.vue:1040
+#: frontend/src/components/ui/table/Table.vue:1041
 #: frontend/src/views/LabelDesignerView.vue:285
 #: frontend/src/views/LabelDesignerView.vue:378
 msgid "Duplicate"
@@ -3246,7 +3266,7 @@ msgstr ""
 msgid "Edit Customer"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1183
+#: frontend/src/components/ui/table/Table.vue:1184
 msgid "Edit Row"
 msgstr ""
 
@@ -3258,7 +3278,7 @@ msgstr ""
 msgid "Edit in Designer"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1030
+#: frontend/src/components/ui/table/Table.vue:1031
 msgid "Edit row"
 msgstr ""
 
@@ -3415,7 +3435,7 @@ msgstr ""
 msgid "Enter coupon code..."
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1098
+#: frontend/src/components/ui/table/Table.vue:1099
 msgid "Enter for next row"
 msgstr ""
 
@@ -3446,7 +3466,7 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:121
+#: frontend/src/components/offline/OfflinePendingPanel.vue:122
 #: frontend/src/main.ts:109
 #, python-brace-format
 msgid "Error: {0}"
@@ -3492,7 +3512,8 @@ msgstr ""
 msgid "Expand group"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:134
+#: frontend/src/components/dialogs/ClosingDialog.vue:136
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:35
 msgid "Expected"
 msgstr ""
 
@@ -3538,8 +3559,9 @@ msgid "Expense target account must match Expense Account."
 msgstr ""
 
 #: frontend/src/components/Sidebar.vue:252
-#: frontend/src/components/items/CommandSearch.vue:356
+#: frontend/src/components/items/CommandSearch.vue:358
 #: frontend/src/views/ExpenseView.vue:5
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:25
 msgid "Expenses"
 msgstr ""
 
@@ -3553,7 +3575,7 @@ msgid "Expires: {0}"
 msgstr ""
 
 #: frontend/src/components/offline/OfflinePendingPanel.vue:56
-#: frontend/src/views/ReportViewerView.vue:783
+#: frontend/src/views/ReportViewerView.vue:785
 msgid "Export"
 msgstr ""
 
@@ -3563,7 +3585,7 @@ msgstr ""
 msgid "Export also needs the Export right on the report's reference DocType."
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:791
+#: frontend/src/views/ReportViewerView.vue:793
 #, python-brace-format
 msgid "Exports the filtered view: rows matching “{0}”, with filtered totals."
 msgstr ""
@@ -3659,7 +3681,7 @@ msgstr ""
 msgid "FBR answered HTTP {0}."
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:442
+#: frontend/src/components/offline/OfflinePendingPanel.vue:444
 msgid "FBR check"
 msgstr ""
 
@@ -3680,7 +3702,7 @@ msgstr ""
 msgid "FBR did not confirm invoice {0}. Check it under Pending invoices before selling it again."
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:683
+#: frontend/src/stores/offlineStore.ts:692
 msgid "FBR did not confirm this sale. Check it in the pending list."
 msgstr ""
 
@@ -3779,46 +3801,9 @@ msgstr ""
 msgid "Failed to clear cached data"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:408
+#: frontend/src/components/dialogs/ClosingDialog.vue:482
 #, python-brace-format
 msgid "Failed to close shift: {0}"
-msgstr ""
-
-#: frontend/src/components/dialogs/ClosingDialog.vue:191
-msgid "Counted"
-msgstr ""
-
-#: frontend/src/components/dialogs/ClosingDialog.vue:12
-msgid "Shift closed"
-msgstr ""
-
-#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
-msgid "Shift Summary"
-msgstr ""
-
-#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
-msgid "Shift"
-msgstr ""
-
-#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
-msgid "Terminal"
-msgstr ""
-
-#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
-msgid "Debts collected"
-msgstr ""
-
-#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
-msgid "Bank deposits"
-msgstr ""
-
-#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
-msgid "Purchases paid in cash"
-msgstr ""
-
-#: frontend/src/components/dialogs/ClosingDialog.vue:401
-#, python-brace-format
-msgid "Enter the amount you counted for {0}."
 msgstr ""
 
 #: xpos/x_pos/report/purchase_order_report/purchase_order_report.js:77
@@ -3834,7 +3819,7 @@ msgstr ""
 msgid "Failed to create invoice"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:307
+#: frontend/src/stores/purchaseStore.ts:387
 msgid "Failed to create item"
 msgstr ""
 
@@ -3843,15 +3828,15 @@ msgstr ""
 msgid "Failed to create payment request: {0}"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:519
+#: frontend/src/stores/purchaseStore.ts:609
 msgid "Failed to create purchase order"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:243
+#: frontend/src/stores/purchaseStore.ts:319
 msgid "Failed to create supplier"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:1057
+#: frontend/src/stores/purchaseStore.ts:1180
 #: frontend/src/views/PurchaseInvoiceView.vue:776
 msgid "Failed to delete draft"
 msgstr ""
@@ -3872,7 +3857,7 @@ msgstr ""
 msgid "Failed to fetch invoice details"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:1134
+#: frontend/src/stores/purchaseStore.ts:1257
 msgid "Failed to fetch items"
 msgstr ""
 
@@ -3889,12 +3874,12 @@ msgstr ""
 msgid "Failed to load POS data. Please refresh."
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:1045
+#: frontend/src/stores/purchaseStore.ts:1168
 #: frontend/src/views/PurchaseInvoiceView.vue:763
 msgid "Failed to load draft"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:416
+#: frontend/src/components/offline/OfflinePendingPanel.vue:418
 msgid "Failed to load draft into cart"
 msgstr ""
 
@@ -3915,7 +3900,7 @@ msgstr ""
 msgid "Failed to load purchase orders"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:369
+#: frontend/src/components/dialogs/ClosingDialog.vue:401
 msgid "Failed to load shift data"
 msgstr ""
 
@@ -3933,11 +3918,11 @@ msgstr ""
 msgid "Failed to print invoice"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:811
+#: frontend/src/stores/purchaseStore.ts:934
 msgid "Failed to receive stock"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:885
+#: frontend/src/stores/purchaseStore.ts:1008
 msgid "Failed to receive transit stock"
 msgstr ""
 
@@ -3957,11 +3942,11 @@ msgstr ""
 msgid "Failed to repeat invoice"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:919
+#: frontend/src/stores/purchaseStore.ts:1042
 msgid "Failed to return shortage"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:1004
+#: frontend/src/stores/purchaseStore.ts:1127
 #: frontend/src/views/PurchaseInvoiceView.vue:698
 msgid "Failed to save draft"
 msgstr ""
@@ -4074,7 +4059,7 @@ msgstr ""
 msgid "Filters"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:744
+#: frontend/src/views/ReportViewerView.vue:746
 msgid "Filters changed"
 msgstr ""
 
@@ -4159,11 +4144,11 @@ msgstr ""
 msgid "Freeze columns up to {0}"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:430
+#: frontend/src/views/PurchaseOrderView.vue:432
 msgid "From"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:426
+#: frontend/src/views/PurchaseOrderView.vue:428
 #: xpos/x_pos/report/branch_item_summary/branch_item_summary.js:34
 #: xpos/x_pos/report/gift_card_liability/gift_card_liability.js:16
 #: xpos/x_pos/report/low_qty_sales_report/low_qty_sales_report.js:16
@@ -4221,8 +4206,8 @@ msgstr ""
 msgid "Generic Item"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:461
-#: frontend/src/views/PurchaseOrderView.vue:480
+#: frontend/src/views/PurchaseOrderView.vue:463
+#: frontend/src/views/PurchaseOrderView.vue:482
 msgid "Get Items"
 msgstr ""
 
@@ -4475,7 +4460,7 @@ msgstr ""
 msgid "Go to POS"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:303
+#: frontend/src/components/items/CommandSearch.vue:305
 msgid "Go to POS screen"
 msgstr ""
 
@@ -4497,8 +4482,8 @@ msgstr ""
 #: frontend/src/components/dialogs/PurchaseInvoiceDetailDialog.vue:269
 #: frontend/src/components/dialogs/PurchaseOrderDetailDialog.vue:113
 #: frontend/src/components/dialogs/ReceiptPreviewDialog.vue:183
-#: frontend/src/views/PurchaseInvoiceView.vue:1234
-#: frontend/src/views/PurchaseOrderView.vue:596
+#: frontend/src/views/PurchaseInvoiceView.vue:1236
+#: frontend/src/views/PurchaseOrderView.vue:598
 #: xpos/x_pos/doctype/pos_closing_shift/closing_shift_details.html:15
 #: xpos/x_pos/doctype/pos_closing_shift/pos_closing_shift.json:161
 #: xpos/x_pos/doctype/pos_offer/pos_offer.json:98
@@ -4532,7 +4517,7 @@ msgid "Gross"
 msgstr ""
 
 #: frontend/src/components/dialogs/PurchaseInvoiceDetailDialog.vue:230
-#: frontend/src/views/PurchaseInvoiceView.vue:1175
+#: frontend/src/views/PurchaseInvoiceView.vue:1177
 msgid "Gross Total"
 msgstr ""
 
@@ -4580,11 +4565,11 @@ msgstr ""
 msgid "Headers and footers: off"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:437
+#: frontend/src/components/offline/OfflinePendingPanel.vue:439
 msgid "Held"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:460
+#: frontend/src/components/items/CommandSearch.vue:462
 msgid "Held Invoices"
 msgstr ""
 
@@ -4619,7 +4604,7 @@ msgstr ""
 msgid "Hold / Park Invoice"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:451
+#: frontend/src/components/items/CommandSearch.vue:453
 msgid "Hold Invoice"
 msgstr ""
 
@@ -4669,7 +4654,7 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: frontend/src/views/PriceChecker.vue:164
+#: frontend/src/views/PriceChecker.vue:166
 #: xpos/x_pos/report/low_stock_items/low_stock_items.py:62
 msgid "In Stock"
 msgstr ""
@@ -4736,7 +4721,7 @@ msgstr ""
 msgid "Invalid Opening Entry"
 msgstr ""
 
-#: xpos/x_pos/doctype/pos_closing_shift/closing_processing/overview.py:46
+#: xpos/x_pos/doctype/pos_closing_shift/closing_processing/overview.py:47
 msgid "Invalid POS Opening Shift data provided."
 msgstr ""
 
@@ -4756,7 +4741,7 @@ msgstr ""
 msgid "Invalid invoice type."
 msgstr ""
 
-#: frontend/src/stores/authStore.ts:100
+#: frontend/src/stores/authStore.ts:144
 msgid "Invalid login credentials"
 msgstr ""
 
@@ -4795,12 +4780,12 @@ msgstr ""
 msgid "Invoice details"
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:605
+#: frontend/src/stores/offlineStore.ts:615
 #, python-brace-format
 msgid "Invoice for {0}: FBR did not confirm it, check needed"
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:602
+#: frontend/src/stores/offlineStore.ts:612
 #, python-brace-format
 msgid "Invoice for {0}: prices changed, held for review"
 msgstr ""
@@ -4810,7 +4795,7 @@ msgstr ""
 msgid "Invoice saved offline ({0}). It will sync when you're back online."
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:676
+#: frontend/src/stores/offlineStore.ts:685
 msgid "Invoice synced successfully"
 msgstr ""
 
@@ -4836,9 +4821,9 @@ msgstr ""
 msgid "Invoice {0} is not a draft and cannot be updated"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1842
-#: xpos/x_pos/api/purchase_orders.py:1945
-#: xpos/x_pos/api/purchase_orders.py:2063
+#: xpos/x_pos/api/purchase_orders.py:1874
+#: xpos/x_pos/api/purchase_orders.py:1977
+#: xpos/x_pos/api/purchase_orders.py:2095
 #, python-brace-format
 msgid "Invoice {0} is not a draft."
 msgstr ""
@@ -4871,7 +4856,7 @@ msgstr ""
 msgid "Invoices"
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:614
+#: frontend/src/stores/offlineStore.ts:623
 #, python-brace-format
 msgid "Invoices that failed to sync: {0}. Will retry."
 msgstr ""
@@ -4973,7 +4958,7 @@ msgstr ""
 msgid "Item Code is required"
 msgstr ""
 
-#: frontend/src/views/PurchaseInvoiceView.vue:1179
+#: frontend/src/views/PurchaseInvoiceView.vue:1181
 msgid "Item Discount"
 msgstr ""
 
@@ -5073,7 +5058,7 @@ msgstr ""
 msgid "Item code starting position"
 msgstr ""
 
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:192
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:194
 msgid "Item details unavailable"
 msgstr ""
 
@@ -5095,12 +5080,12 @@ msgstr ""
 msgid "Item {0} already has a promotion; a manual discount cannot be added to it."
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:300
+#: frontend/src/stores/purchaseStore.ts:380
 #, python-brace-format
 msgid "Item {0} created"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:2242
+#: xpos/x_pos/api/purchase_orders.py:2274
 #, python-brace-format
 msgid "Item {0} has no conversion factor for {1}; {2} is used instead."
 msgstr ""
@@ -5147,9 +5132,9 @@ msgstr ""
 #: frontend/src/components/dialogs/PurchaseOrderDetailDialog.vue:54
 #: frontend/src/components/dialogs/ReceiptPreviewDialog.vue:84
 #: frontend/src/views/PurchaseInvoiceView.vue:1105
-#: frontend/src/views/PurchaseInvoiceView.vue:1167
-#: frontend/src/views/PurchaseOrderView.vue:507
-#: frontend/src/views/PurchaseOrderView.vue:578
+#: frontend/src/views/PurchaseInvoiceView.vue:1169
+#: frontend/src/views/PurchaseOrderView.vue:509
+#: frontend/src/views/PurchaseOrderView.vue:580
 #: xpos/x_pos/doctype/pos_offer_detail/pos_offer_detail.json:51
 msgid "Items"
 msgstr ""
@@ -5199,7 +5184,7 @@ msgstr ""
 
 #: frontend/src/components/Navbar.vue:142
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:14
-#: frontend/src/components/items/CommandSearch.vue:496
+#: frontend/src/components/items/CommandSearch.vue:498
 msgid "Keyboard Shortcuts"
 msgstr ""
 
@@ -5216,7 +5201,7 @@ msgid "Label"
 msgstr ""
 
 #: frontend/src/components/Sidebar.vue:246
-#: frontend/src/components/items/CommandSearch.vue:382
+#: frontend/src/components/items/CommandSearch.vue:384
 #: frontend/src/views/LabelDesignerView.vue:4
 msgid "Label Designer"
 msgstr ""
@@ -5466,7 +5451,7 @@ msgstr ""
 
 #: frontend/src/components/labels/ElementProperties.vue:84
 #: frontend/src/components/labels/ElementProperties.vue:223
-#: frontend/src/views/ReportViewerView.vue:742
+#: frontend/src/views/ReportViewerView.vue:744
 msgid "Loading"
 msgstr ""
 
@@ -5486,6 +5471,11 @@ msgstr ""
 #: frontend/src/components/ui/state/LoadingState.vue:35
 #: frontend/src/components/ui/state/LoadingState.vue:38
 msgid "Loading..."
+msgstr ""
+
+#. Description of the 'X POS Local ID' (Data) field in DocType 'Purchase Order'
+#: xpos/x_pos/custom/purchase_order.json:17
+msgid "Local ID from the X POS till. A purchase order sent again with the same ID is not created twice."
 msgstr ""
 
 #. Description of the 'X POS Local ID' (Data) field in DocType 'POS Invoice'
@@ -5559,7 +5549,7 @@ msgstr ""
 msgid "Login required"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:173
+#: frontend/src/components/offline/OfflinePendingPanel.vue:175
 #, python-brace-format
 msgid "Look up sale {0} in FBR's records. If it is there, enter its fiscal number. If it is not, record that and it is sent to FBR again."
 msgstr ""
@@ -5654,7 +5644,7 @@ msgstr ""
 msgid "Male"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:357
+#: frontend/src/components/items/CommandSearch.vue:359
 msgid "Manage expenses"
 msgstr ""
 
@@ -5741,7 +5731,7 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:122
+#: frontend/src/components/dialogs/ClosingDialog.vue:124
 #: frontend/src/components/dialogs/PaymentDialog.vue:204
 msgid "Method"
 msgstr ""
@@ -5897,12 +5887,12 @@ msgstr ""
 msgid "More products could not be loaded"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1248
+#: frontend/src/components/ui/table/Table.vue:1249
 msgid "Move"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1065
-#: frontend/src/components/ui/table/Table.vue:1204
+#: frontend/src/components/ui/table/Table.vue:1066
+#: frontend/src/components/ui/table/Table.vue:1205
 msgid "Move down"
 msgstr ""
 
@@ -5910,8 +5900,8 @@ msgstr ""
 msgid "Move to the More menu"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1052
-#: frontend/src/components/ui/table/Table.vue:1193
+#: frontend/src/components/ui/table/Table.vue:1053
+#: frontend/src/components/ui/table/Table.vue:1194
 msgid "Move up"
 msgstr ""
 
@@ -5965,7 +5955,7 @@ msgstr ""
 msgid "Navigate Items"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:158
+#: frontend/src/components/items/CommandSearch.vue:160
 msgid "Navigate to a page (pos, orders, reports, expenses...)"
 msgstr ""
 
@@ -6005,7 +5995,7 @@ msgstr ""
 #: frontend/src/components/dialogs/PurchaseInvoiceDetailDialog.vue:240
 #: frontend/src/components/dialogs/ReceiptPreviewDialog.vue:155
 #: frontend/src/services/receiptTemplate.ts:120
-#: frontend/src/views/PurchaseInvoiceView.vue:1185
+#: frontend/src/views/PurchaseInvoiceView.vue:1187
 #: xpos/x_pos/doctype/pos_closing_shift/closing_shift_details.html:28
 #: xpos/x_pos/doctype/pos_closing_shift/pos_closing_shift.json:168
 #: xpos/x_pos/print_format/xpos_thermal_receipt/xpos_thermal_receipt.json:203
@@ -6044,8 +6034,8 @@ msgstr ""
 msgid "New Invoice"
 msgstr ""
 
-#: frontend/src/views/PurchaseInvoiceView.vue:1158
-#: frontend/src/views/PurchaseOrderView.vue:558
+#: frontend/src/views/PurchaseInvoiceView.vue:1160
+#: frontend/src/views/PurchaseOrderView.vue:560
 msgid "New Item"
 msgstr ""
 
@@ -6053,7 +6043,7 @@ msgstr ""
 msgid "New Purchase Order"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:393
+#: frontend/src/components/items/CommandSearch.vue:395
 msgid "New Sale"
 msgstr ""
 
@@ -6079,14 +6069,14 @@ msgstr ""
 msgid "Next page"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:126
+#: frontend/src/components/offline/OfflinePendingPanel.vue:128
 #, python-brace-format
 msgid "Next try {0}"
 msgstr ""
 
 #: frontend/src/components/core/ListFilterBar.vue:49
 #: frontend/src/services/reports.ts:602
-#: frontend/src/views/PurchaseOrderView.vue:492
+#: frontend/src/views/PurchaseOrderView.vue:494
 msgid "No"
 msgstr ""
 
@@ -6113,7 +6103,7 @@ msgid "No POS roles found. Create a POS Role first."
 msgstr ""
 
 #: frontend/src/views/PurchaseInvoiceView.vue:85
-#: frontend/src/views/PurchaseInvoiceView.vue:1228
+#: frontend/src/views/PurchaseInvoiceView.vue:1230
 msgid "No Payment"
 msgstr ""
 
@@ -6220,7 +6210,7 @@ msgid "No item matches {0}."
 msgstr ""
 
 #: frontend/src/views/PurchaseInvoiceView.vue:1119
-#: frontend/src/views/PurchaseOrderView.vue:520
+#: frontend/src/views/PurchaseOrderView.vue:522
 msgid "No items added"
 msgstr ""
 
@@ -6228,7 +6218,7 @@ msgstr ""
 msgid "No items found"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:1122
+#: frontend/src/stores/purchaseStore.ts:1245
 msgid "No items found for this category and supplier"
 msgstr ""
 
@@ -6253,11 +6243,11 @@ msgstr ""
 msgid "No items selected"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1020
+#: xpos/x_pos/api/purchase_orders.py:1052
 msgid "No items to invoice. Please ensure there are items on the Purchase Order."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1188 xpos/x_pos/api/stock_transfer.py:248
+#: xpos/x_pos/api/purchase_orders.py:1220 xpos/x_pos/api/stock_transfer.py:248
 msgid "No items to receive."
 msgstr ""
 
@@ -6273,7 +6263,7 @@ msgstr ""
 msgid "No loyalty programs available"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:955
+#: frontend/src/views/ReportViewerView.vue:957
 msgid "No matching rows"
 msgstr ""
 
@@ -6370,11 +6360,11 @@ msgid "No results found"
 msgstr ""
 
 #: frontend/src/components/reports/ReportTable.vue:249
-#: frontend/src/views/ReportViewerView.vue:955
+#: frontend/src/views/ReportViewerView.vue:957
 msgid "No rows found"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:960
+#: frontend/src/views/ReportViewerView.vue:962
 msgid "No rows match the search."
 msgstr ""
 
@@ -6403,7 +6393,7 @@ msgstr ""
 msgid "No unsettled invoices"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1246 xpos/x_pos/api/stock_transfer.py:309
+#: xpos/x_pos/api/purchase_orders.py:1278 xpos/x_pos/api/stock_transfer.py:309
 msgid "No valid items to receive."
 msgstr ""
 
@@ -6480,7 +6470,7 @@ msgid "Notifications"
 msgstr ""
 
 #: frontend/src/components/ui/date-time-input/DateTimeInput.vue:146
-#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:218
+#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:219
 msgid "Now"
 msgstr ""
 
@@ -6578,7 +6568,7 @@ msgstr ""
 msgid "Offline checkout stays unavailable until at least one mode is listed. A listed mode is recorded, not verified: nothing authorizes a card or bank payment while offline. Credit sales and gift cards are never allowed offline."
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:612
+#: frontend/src/stores/offlineStore.ts:622
 #, python-brace-format
 msgid "Offline invoices synced: {0}"
 msgstr ""
@@ -6651,8 +6641,7 @@ msgstr ""
 msgid "Only One Use Per Customer"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:384 xpos/api/shifts.py:466
-#: xpos/api/shifts.py:808 xpos/api/shifts.py:826
+#: xpos/api/shifts.py:493 xpos/api/shifts.py:835 xpos/api/shifts.py:853
 msgid "Only a Supervisor can close a shift."
 msgstr ""
 
@@ -6796,7 +6785,12 @@ msgstr ""
 msgid "Open {0}"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:128
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:15
+msgid "Opened"
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:130
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:34
 #: xpos/x_pos/report/gift_card_liability/gift_card_liability.py:42
 msgid "Opening"
 msgstr ""
@@ -6827,7 +6821,7 @@ msgstr ""
 msgid "Opening Shift"
 msgstr ""
 
-#: xpos/api/shifts.py:819
+#: xpos/api/shifts.py:846
 msgid "Opening Shift is required"
 msgstr ""
 
@@ -6906,7 +6900,7 @@ msgstr ""
 
 #: frontend/src/components/Navbar.vue:252
 #: frontend/src/components/Sidebar.vue:221
-#: frontend/src/components/items/CommandSearch.vue:311
+#: frontend/src/components/items/CommandSearch.vue:313
 #: frontend/src/layouts/DefaultLayout.vue:58
 msgid "Orders"
 msgstr ""
@@ -6936,7 +6930,7 @@ msgid "Other tenders"
 msgstr ""
 
 #: frontend/src/composables/useItemTileState.ts:55
-#: frontend/src/views/PriceChecker.vue:168
+#: frontend/src/views/PriceChecker.vue:170
 msgid "Out of stock"
 msgstr ""
 
@@ -6966,8 +6960,8 @@ msgstr ""
 msgid "Outstanding After Save"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:414
-#: frontend/src/views/PurchaseOrderView.vue:418
+#: frontend/src/views/PurchaseOrderView.vue:416
+#: frontend/src/views/PurchaseOrderView.vue:420
 #: xpos/x_pos/print_format/xpos_po_a4/xpos_po_a4.json:70
 msgid "P/O Category"
 msgstr ""
@@ -7166,7 +7160,7 @@ msgstr ""
 msgid "POS Opening Shift is required"
 msgstr ""
 
-#: xpos/x_pos/doctype/pos_closing_shift/closing_processing/overview.py:22
+#: xpos/x_pos/doctype/pos_closing_shift/closing_processing/overview.py:23
 msgid "POS Opening Shift is required to compute the overview."
 msgstr ""
 
@@ -7174,17 +7168,17 @@ msgstr ""
 msgid "POS Opening Shift is required."
 msgstr ""
 
-#: xpos/x_pos/api/invoice.py:280
+#: xpos/x_pos/api/invoice.py:293
 #, python-brace-format
 msgid "POS Opening Shift {0} is not for the same POS Profile"
 msgstr ""
 
-#: xpos/x_pos/api/invoice.py:283
+#: xpos/x_pos/api/invoice.py:296
 #, python-brace-format
 msgid "POS Opening Shift {0} is not for the same company"
 msgstr ""
 
-#: xpos/api/shifts.py:824
+#: xpos/api/shifts.py:851
 #, python-brace-format
 msgid "POS Opening Shift {0} not found"
 msgstr ""
@@ -7312,7 +7306,7 @@ msgstr ""
 msgid "POS Shift Reconciliation"
 msgstr ""
 
-#: xpos/x_pos/api/invoice.py:277
+#: xpos/x_pos/api/invoice.py:290
 #, python-brace-format
 msgid "POS Shift {0} is not open"
 msgstr ""
@@ -7373,7 +7367,7 @@ msgstr ""
 msgid "Paper size: the size you created"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:452
+#: frontend/src/components/items/CommandSearch.vue:454
 msgid "Park current invoice as draft"
 msgstr ""
 
@@ -7397,7 +7391,7 @@ msgid "Payload"
 msgstr ""
 
 #: frontend/src/components/dialogs/PaymentDialog.vue:24
-#: frontend/src/views/PurchaseInvoiceView.vue:1223
+#: frontend/src/views/PurchaseInvoiceView.vue:1225
 msgid "Payment"
 msgstr ""
 
@@ -7414,7 +7408,7 @@ msgstr ""
 
 #. Label of the payment_reconciliation (Table) field in DocType 'POS Closing
 #. Shift'
-#: frontend/src/components/dialogs/ClosingDialog.vue:112
+#: frontend/src/components/dialogs/ClosingDialog.vue:114
 #: xpos/x_pos/doctype/pos_closing_shift/pos_closing_shift.json:147
 msgid "Payment Reconciliation"
 msgstr ""
@@ -7613,17 +7607,17 @@ msgstr ""
 msgid "Please select a supplier"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:1100
+#: frontend/src/stores/purchaseStore.ts:1223
 msgid "Please select a supplier and PO Category first"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:451
+#: frontend/src/stores/purchaseStore.ts:531
 msgid "Please select a supplier and add items"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:962
+#: frontend/src/stores/purchaseStore.ts:1085
 #: frontend/src/views/PurchaseInvoiceView.vue:651
-#: xpos/x_pos/api/purchase_orders.py:1591
+#: xpos/x_pos/api/purchase_orders.py:1623
 msgid "Please select a supplier before saving a draft."
 msgstr ""
 
@@ -7657,7 +7651,7 @@ msgstr ""
 msgid "Please set default account for Mode of Payment {0} in company {1}"
 msgstr ""
 
-#: frontend/src/services/api.ts:93
+#: frontend/src/services/api.ts:95
 msgid "Please try again."
 msgstr ""
 
@@ -7665,7 +7659,7 @@ msgstr ""
 msgid "Point at a barcode to scan"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:302
+#: frontend/src/components/items/CommandSearch.vue:304
 msgid "Point of Sale"
 msgstr ""
 
@@ -7796,7 +7790,7 @@ msgstr ""
 msgid "Preparing…"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:714
+#: frontend/src/components/items/CommandSearch.vue:716
 msgid "Press Enter to copy result"
 msgstr ""
 
@@ -7885,11 +7879,11 @@ msgstr ""
 msgid "Price normal sale lines from the customer's selling price list (Customer, then Customer Group), falling back to this profile's price list. A line with no price in that list is shown as \"Price unavailable\" and cannot be checked out. Returns keep their original rates."
 msgstr ""
 
-#: frontend/src/views/PriceChecker.vue:154
+#: frontend/src/views/PriceChecker.vue:156
 msgid "Price on request"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:441
+#: frontend/src/components/offline/OfflinePendingPanel.vue:443
 msgid "Price review"
 msgstr ""
 
@@ -7908,7 +7902,7 @@ msgstr ""
 msgid "Price unavailable for item {0} in price list {1}."
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:142
+#: frontend/src/components/offline/OfflinePendingPanel.vue:144
 #, python-brace-format
 msgid "Prices as of {0}"
 msgstr ""
@@ -7927,7 +7921,7 @@ msgstr ""
 msgid "Prices changed - nothing was charged or saved"
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:679
+#: frontend/src/stores/offlineStore.ts:688
 msgid "Prices changed since this sale was rung up. Review it in the pending list."
 msgstr ""
 
@@ -7983,11 +7977,11 @@ msgid "Print Last Invoice"
 msgstr ""
 
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:94
-#: frontend/src/components/items/CommandSearch.vue:442
+#: frontend/src/components/items/CommandSearch.vue:444
 msgid "Print Last Receipt"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:230
+#: frontend/src/components/dialogs/ClosingDialog.vue:239
 msgid "Print Summary"
 msgstr ""
 
@@ -8006,7 +8000,7 @@ msgstr ""
 msgid "Print backup receipt"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:375
+#: frontend/src/components/items/CommandSearch.vue:377
 msgid "Print barcode labels"
 msgstr ""
 
@@ -8029,7 +8023,7 @@ msgstr ""
 msgid "Print from the browser with the right settings"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:443
+#: frontend/src/components/items/CommandSearch.vue:445
 msgid "Print last invoice"
 msgstr ""
 
@@ -8099,7 +8093,7 @@ msgid "Printer: the label printer"
 msgstr ""
 
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:79
-#: frontend/src/components/items/CommandSearch.vue:402
+#: frontend/src/components/items/CommandSearch.vue:404
 msgid "Process Payment"
 msgstr ""
 
@@ -8112,7 +8106,7 @@ msgstr ""
 msgid "Process Return {0}"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:432
+#: frontend/src/components/items/CommandSearch.vue:434
 msgid "Process a return"
 msgstr ""
 
@@ -8200,7 +8194,7 @@ msgid "Publisher"
 msgstr ""
 
 #: frontend/src/components/Sidebar.vue:239
-#: frontend/src/components/items/CommandSearch.vue:338
+#: frontend/src/components/items/CommandSearch.vue:340
 #: frontend/src/views/PurchaseInvoiceView.vue:889
 msgid "Purchase Invoice"
 msgstr ""
@@ -8220,19 +8214,19 @@ msgstr ""
 
 #: frontend/src/components/Sidebar.vue:238
 #: frontend/src/components/dialogs/PurchaseInvoiceDetailDialog.vue:59
-#: frontend/src/components/items/CommandSearch.vue:329
-#: frontend/src/views/PurchaseOrderView.vue:379
+#: frontend/src/components/items/CommandSearch.vue:331
+#: frontend/src/views/PurchaseOrderView.vue:380
 #: xpos/x_pos/print_format/xpos_po_a4/xpos_po_a4.json:50
 #: xpos/x_pos/print_format/xpos_po_thermal/xpos_po_thermal.json:24
 msgid "Purchase Order"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1705
+#: xpos/x_pos/api/purchase_orders.py:1737
 #, python-brace-format
 msgid "Purchase Order '{0}' is not a draft."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1701
+#: xpos/x_pos/api/purchase_orders.py:1733
 #, python-brace-format
 msgid "Purchase Order '{0}' not found."
 msgstr ""
@@ -8253,26 +8247,26 @@ msgstr ""
 msgid "Purchase Order Report"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1177
+#: xpos/x_pos/api/purchase_orders.py:1209
 msgid "Purchase Order is required."
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:503
+#: frontend/src/stores/purchaseStore.ts:593
 #, python-brace-format
 msgid "Purchase Order {0} created"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1117
+#: xpos/x_pos/api/purchase_orders.py:1149
 #, python-brace-format
 msgid "Purchase Order {0} does not exist."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1181
+#: xpos/x_pos/api/purchase_orders.py:1213
 #, python-brace-format
 msgid "Purchase Order {0} is not submitted."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:669
+#: xpos/x_pos/api/purchase_orders.py:701
 #, python-brace-format
 msgid "Purchase Order {0} processing failed: {1}"
 msgstr ""
@@ -8295,44 +8289,45 @@ msgstr ""
 msgid "Purchase Taxes"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:791
+#: xpos/x_pos/api/purchase_orders.py:823
 msgid "Purchase invoice requires at least one item with quantity."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:697
+#: xpos/x_pos/api/purchase_orders.py:729
 msgid "Purchase invoice requires at least one item."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:676
+#: xpos/x_pos/api/purchase_orders.py:708
 msgid "Purchase invoices"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:627
+#: xpos/x_pos/api/purchase_orders.py:653
 msgid "Purchase order requires at least one item with quantity."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:528
+#: xpos/x_pos/api/purchase_orders.py:553
 msgid "Purchase order requires at least one item."
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:493
+#: frontend/src/stores/purchaseStore.ts:574
+#: frontend/src/stores/purchaseStore.ts:588
 msgid "Purchase order saved offline. Will sync when online."
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:691
+#: frontend/src/stores/purchaseStore.ts:788
 msgid "Purchase order synced successfully"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:504
+#: xpos/x_pos/api/purchase_orders.py:523
 msgid "Purchase orders"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:658
+#: frontend/src/stores/purchaseStore.ts:755
 #, python-brace-format
 msgid "Purchase orders synced: {0}"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:661
+#: frontend/src/stores/purchaseStore.ts:758
 #, python-brace-format
 msgid "Purchase orders that failed to sync: {0}"
 msgstr ""
@@ -8340,6 +8335,10 @@ msgstr ""
 #. Label of the purchaser (Link) field in DocType 'Gift Card'
 #: xpos/x_pos/doctype/gift_card/gift_card.json:121
 msgid "Purchaser"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:27
+msgid "Purchases paid in cash"
 msgstr ""
 
 #. Label of the purchasing (Section Break) field in DocType 'POS Profile'
@@ -8385,7 +8384,7 @@ msgid "Qualifying Transaction / Item"
 msgstr ""
 
 #: frontend/src/components/cart/CartItem.vue:132
-#: frontend/src/components/dialogs/ItemDetailDialog.vue:174
+#: frontend/src/components/dialogs/ItemDetailDialog.vue:175
 #: xpos/x_pos/report/branch_item_summary/branch_item_summary.py:59
 #: xpos/x_pos/report/dead_stock_report/dead_stock_report.py:108
 msgid "Quantity"
@@ -8411,7 +8410,7 @@ msgstr ""
 msgid "Query Filters"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:170
+#: frontend/src/components/items/CommandSearch.vue:172
 msgid "Quick actions: new sale, close shift, etc."
 msgstr ""
 
@@ -8523,9 +8522,9 @@ msgstr ""
 msgid "Receipt print format by customer group. The first matching row wins (subgroups match their parent group); otherwise the Default Print Format is used."
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:348
+#: frontend/src/components/items/CommandSearch.vue:350
 #: frontend/src/components/purchase/StockReceiving.vue:524
-#: xpos/x_pos/api/purchase_orders.py:508 xpos/x_pos/api/purchase_orders.py:680
+#: xpos/x_pos/api/purchase_orders.py:533 xpos/x_pos/api/purchase_orders.py:712
 msgid "Receive stock"
 msgstr ""
 
@@ -8587,12 +8586,12 @@ msgstr ""
 msgid "Record FBR Check"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:479
+#: frontend/src/components/items/CommandSearch.vue:481
 msgid "Record a POS expense"
 msgstr ""
 
 #: frontend/src/components/dialogs/CashMovementDialog.vue:36
-#: frontend/src/components/items/CommandSearch.vue:488
+#: frontend/src/components/items/CommandSearch.vue:490
 #: frontend/src/views/BankDropView.vue:107
 msgid "Record a cash deposit"
 msgstr ""
@@ -8602,7 +8601,7 @@ msgstr ""
 msgid "Record a cash withdrawal"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:366
+#: frontend/src/components/items/CommandSearch.vue:368
 msgid "Record bank drops"
 msgstr ""
 
@@ -8724,12 +8723,12 @@ msgstr ""
 #: frontend/src/components/dialogs/OpeningDialog.vue:29
 #: frontend/src/components/purchase/StockReceiving.vue:239
 #: frontend/src/views/CashierView.vue:14
-#: frontend/src/views/ReportViewerView.vue:771
+#: frontend/src/views/ReportViewerView.vue:773
 #: frontend/src/views/RolePermissionsView.vue:9
 msgid "Refresh"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:568
+#: frontend/src/views/PurchaseOrderView.vue:570
 msgid "Refresh Stock"
 msgstr ""
 
@@ -8763,7 +8762,7 @@ msgstr ""
 msgid "Refunding"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:440
+#: frontend/src/components/offline/OfflinePendingPanel.vue:442
 msgid "Refused: review"
 msgstr ""
 
@@ -8776,7 +8775,7 @@ msgstr ""
 msgid "Reload"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:767
+#: frontend/src/views/ReportViewerView.vue:769
 msgid "Reload the results shown, using the same filters"
 msgstr ""
 
@@ -8820,7 +8819,7 @@ msgstr ""
 msgid "Remove filter"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:757
+#: frontend/src/views/ReportViewerView.vue:759
 msgid "Remove from favorites"
 msgstr ""
 
@@ -8872,7 +8871,7 @@ msgid "Repeat"
 msgstr ""
 
 #: frontend/src/components/dialogs/RepeatInvoiceDialog.vue:14
-#: frontend/src/components/items/CommandSearch.vue:422
+#: frontend/src/components/items/CommandSearch.vue:424
 msgid "Repeat Invoice"
 msgstr ""
 
@@ -8880,7 +8879,7 @@ msgstr ""
 msgid "Repeat Last Invoice"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:423
+#: frontend/src/components/items/CommandSearch.vue:425
 msgid "Repeat a previous invoice"
 msgstr ""
 
@@ -8930,7 +8929,7 @@ msgstr ""
 msgid "Report filters must be an object."
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:688
+#: frontend/src/views/ReportViewerView.vue:690
 msgid "Report not found"
 msgstr ""
 
@@ -8945,7 +8944,7 @@ msgstr ""
 #. Label of a Card Break in the X POS Workspace
 #: frontend/src/components/Navbar.vue:263
 #: frontend/src/components/Sidebar.vue:234
-#: frontend/src/components/items/CommandSearch.vue:320
+#: frontend/src/components/items/CommandSearch.vue:322
 #: frontend/src/layouts/DefaultLayout.vue:69
 #: frontend/src/views/ReportViewerView.vue:274
 #: frontend/src/views/ReportsIndexView.vue:98
@@ -8993,7 +8992,7 @@ msgstr ""
 #: frontend/src/components/purchase/StockReceiving.vue:551
 #: frontend/src/components/purchase/StockReceiving.vue:613
 #: frontend/src/components/reports/ReportColumnsMenu.vue:71
-#: frontend/src/components/ui/table/Table.vue:1158
+#: frontend/src/components/ui/table/Table.vue:1159
 msgid "Reset"
 msgstr ""
 
@@ -9082,7 +9081,7 @@ msgstr ""
 
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:93
 #: frontend/src/components/dialogs/ReturnDialog.vue:14
-#: frontend/src/components/items/CommandSearch.vue:431
+#: frontend/src/components/items/CommandSearch.vue:433
 msgid "Return Invoice"
 msgstr ""
 
@@ -9136,6 +9135,7 @@ msgid "Returning"
 msgstr ""
 
 #: frontend/src/components/dialogs/ClosingDialog.vue:73
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:20
 #: xpos/x_pos/report/pos_shift_reconciliation/pos_shift_reconciliation.py:124
 #: xpos/x_pos/report/sales_by_cashier/sales_by_cashier.py:44
 msgid "Returns"
@@ -9191,7 +9191,7 @@ msgstr ""
 msgid "Rounding"
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1229
+#: frontend/src/components/ui/table/Table.vue:1230
 msgid "Row"
 msgstr ""
 
@@ -9369,11 +9369,11 @@ msgstr ""
 msgid "Run"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:923
+#: frontend/src/views/ReportViewerView.vue:925
 msgid "Run again"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:139
+#: frontend/src/components/offline/OfflinePendingPanel.vue:141
 #, python-brace-format
 msgid "Rung up by {0}. It sends when they sign in."
 msgstr ""
@@ -9427,6 +9427,7 @@ msgstr ""
 
 #. Option for the 'Category' (Select) field in DocType 'XPOS Report Setting'
 #: xpos/x_pos/doctype/xpos_report_setting/xpos_report_setting.json:52
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:19
 msgid "Sales"
 msgstr ""
 
@@ -9556,7 +9557,7 @@ msgid "Sans-serif"
 msgstr ""
 
 #: frontend/src/components/layout/CustomizePanel.vue:297
-#: frontend/src/components/ui/table/Table.vue:1329
+#: frontend/src/components/ui/table/Table.vue:1331
 #: frontend/src/views/LabelDesignerView.vue:57
 #: frontend/src/views/LabelDesignerView.vue:434
 msgid "Save"
@@ -9580,7 +9581,7 @@ msgid "Save Changes"
 msgstr ""
 
 #: frontend/src/views/PurchaseInvoiceView.vue:909
-#: frontend/src/views/PurchaseOrderView.vue:615
+#: frontend/src/views/PurchaseOrderView.vue:617
 msgid "Save Draft"
 msgstr ""
 
@@ -9652,7 +9653,7 @@ msgstr ""
 #: frontend/src/components/dialogs/PaymentDialog.vue:941
 #: frontend/src/views/LabelDesignerView.vue:57
 #: frontend/src/views/PurchaseInvoiceView.vue:909
-#: frontend/src/views/PurchaseOrderView.vue:615
+#: frontend/src/views/PurchaseOrderView.vue:617
 msgid "Saving..."
 msgstr ""
 
@@ -9694,8 +9695,8 @@ msgid "Scan barcode (F1)"
 msgstr ""
 
 #: frontend/src/components/items/BarcodeScanner.vue:12
-#: frontend/src/views/PurchaseInvoiceView.vue:1142
-#: frontend/src/views/PurchaseOrderView.vue:542
+#: frontend/src/views/PurchaseInvoiceView.vue:1144
+#: frontend/src/views/PurchaseOrderView.vue:544
 msgid "Scan barcode..."
 msgstr ""
 
@@ -9796,7 +9797,7 @@ msgstr ""
 msgid "Search items"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:153
+#: frontend/src/components/items/CommandSearch.vue:155
 msgid "Search items by name or code"
 msgstr ""
 
@@ -9845,7 +9846,7 @@ msgstr ""
 msgid "Search unpaid invoices"
 msgstr ""
 
-#: frontend/src/components/ui/autocomplete/Autocomplete.vue:446
+#: frontend/src/components/ui/autocomplete/Autocomplete.vue:455
 msgid "Searching..."
 msgstr ""
 
@@ -9859,7 +9860,7 @@ msgstr ""
 
 #: frontend/src/components/customer/CustomerSelect.vue:16
 #: frontend/src/components/dialogs/KeyboardShortcutsDialog.vue:84
-#: frontend/src/components/items/CommandSearch.vue:411
+#: frontend/src/components/items/CommandSearch.vue:413
 msgid "Select Customer"
 msgstr ""
 
@@ -10032,7 +10033,7 @@ msgstr ""
 msgid "Server Cache Duration (Minutes)"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:148
+#: frontend/src/components/offline/OfflinePendingPanel.vue:150
 #, python-brace-format
 msgid "Server price total: {0}"
 msgstr ""
@@ -10092,6 +10093,10 @@ msgstr ""
 msgid "Setup"
 msgstr ""
 
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:12
+msgid "Shift"
+msgstr ""
+
 #: frontend/src/components/labels/TemplateSettings.vue:68
 msgid "Shift Down (mm)"
 msgstr ""
@@ -10104,7 +10109,15 @@ msgstr ""
 msgid "Shift Right (mm)"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:399
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:10
+msgid "Shift Summary"
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:12
+msgid "Shift closed"
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:473
 msgid "Shift closed successfully!"
 msgstr ""
 
@@ -10175,7 +10188,7 @@ msgstr ""
 msgid "Show the Coupon button in the cart so the cashier can enter a coupon code."
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:175
+#: frontend/src/components/items/CommandSearch.vue:177
 msgid "Show this help"
 msgstr ""
 
@@ -10209,6 +10222,10 @@ msgstr ""
 
 #: frontend/src/components/Navbar.vue:151
 msgid "Sign Out"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:43
+msgid "Signature"
 msgstr ""
 
 #: frontend/src/components/labels/ElementProperties.vue:134
@@ -10347,7 +10364,7 @@ msgstr ""
 msgid "Stable id of the receiving request. A retry with the same id returns this document instead of creating another."
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:438
+#: frontend/src/components/offline/OfflinePendingPanel.vue:440
 msgid "Stalled"
 msgstr ""
 
@@ -10452,7 +10469,7 @@ msgid "Stock Qty"
 msgstr ""
 
 #: frontend/src/components/Sidebar.vue:240
-#: frontend/src/components/items/CommandSearch.vue:347
+#: frontend/src/components/items/CommandSearch.vue:349
 #: frontend/src/components/purchase/StockReceiving.vue:186
 msgid "Stock Receiving"
 msgstr ""
@@ -10526,11 +10543,11 @@ msgstr ""
 
 #: frontend/src/components/purchase/StockReceiving.vue:293
 #: frontend/src/views/PurchaseInvoiceView.vue:913
-#: frontend/src/views/PurchaseOrderView.vue:623
+#: frontend/src/views/PurchaseOrderView.vue:625
 msgid "Submit"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:403
+#: frontend/src/components/items/CommandSearch.vue:405
 msgid "Submit current cart"
 msgstr ""
 
@@ -10581,7 +10598,7 @@ msgstr ""
 #: frontend/src/components/dialogs/PurchaseInvoiceDetailDialog.vue:33
 #: frontend/src/components/dialogs/PurchaseOrderDetailDialog.vue:29
 #: frontend/src/views/PurchaseInvoiceView.vue:946
-#: frontend/src/views/PurchaseOrderView.vue:394
+#: frontend/src/views/PurchaseOrderView.vue:395
 #: xpos/x_pos/print_format/xpos_po_a4/xpos_po_a4.json:58
 #: xpos/x_pos/report/current_stock_by_brand/current_stock_by_brand.py:58
 #: xpos/x_pos/report/current_stock_report/current_stock_report.js:34
@@ -10596,7 +10613,7 @@ msgstr ""
 msgid "Supplier"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1595
+#: xpos/x_pos/api/purchase_orders.py:1627
 #, python-brace-format
 msgid "Supplier '{0}' not found."
 msgstr ""
@@ -10613,15 +10630,15 @@ msgstr ""
 msgid "Supplier Signature"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1357
+#: xpos/x_pos/api/purchase_orders.py:1389
 msgid "Supplier and PO Category are required."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:1826
+#: xpos/x_pos/api/purchase_orders.py:1858
 msgid "Supplier is required to save a draft."
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:512 xpos/x_pos/api/purchase_orders.py:684
+#: xpos/x_pos/api/purchase_orders.py:537 xpos/x_pos/api/purchase_orders.py:716
 msgid "Supplier is required."
 msgstr ""
 
@@ -10629,12 +10646,12 @@ msgstr ""
 msgid "Supplier name is required."
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:227
+#: frontend/src/stores/purchaseStore.ts:303
 #, python-brace-format
 msgid "Supplier {0} created"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:516
+#: xpos/x_pos/api/purchase_orders.py:541
 #, python-brace-format
 msgid "Supplier {0} was not found."
 msgstr ""
@@ -10647,7 +10664,7 @@ msgstr ""
 msgid "Supported: QR, EAN, UPC, Code 128, Code 39 and more"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:514
+#: frontend/src/components/items/CommandSearch.vue:516
 msgid "Switch between light/dark/system"
 msgstr ""
 
@@ -10659,11 +10676,11 @@ msgstr ""
 msgid "Sync All"
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:693
+#: frontend/src/stores/offlineStore.ts:702
 msgid "Sync failed:"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:704
+#: frontend/src/stores/purchaseStore.ts:807
 #, python-brace-format
 msgid "Sync failed: {0}"
 msgstr ""
@@ -10745,7 +10762,7 @@ msgstr ""
 msgid "TSPL density must be between 0 and 15."
 msgstr ""
 
-#: frontend/src/components/ui/table/Table.vue:1102
+#: frontend/src/components/ui/table/Table.vue:1103
 msgid "Tab on last cell adds row"
 msgstr ""
 
@@ -10757,7 +10774,7 @@ msgstr ""
 msgid "Take Payment"
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:169
+#: frontend/src/components/dialogs/ClosingDialog.vue:171
 msgid "Taken from gift cards, not counted in the till"
 msgstr ""
 
@@ -10800,6 +10817,7 @@ msgstr ""
 #: frontend/src/components/dialogs/CreateSupplierDialog.vue:88
 #: frontend/src/components/dialogs/CustomerEditDialog.vue:42
 #: frontend/src/components/dialogs/CustomerEditDialog.vue:44
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:9
 msgid "Tax ID"
 msgstr ""
 
@@ -10819,7 +10837,7 @@ msgid "Tax Inclusive"
 msgstr ""
 
 #: frontend/src/components/dialogs/PurchaseInvoiceDetailDialog.vue:249
-#: frontend/src/views/PurchaseInvoiceView.vue:1189
+#: frontend/src/views/PurchaseInvoiceView.vue:1191
 msgid "Tax Total"
 msgstr ""
 
@@ -10910,6 +10928,10 @@ msgstr ""
 #: frontend/src/components/dialogs/PaymentDialog.vue:1797
 #, python-brace-format
 msgid "Tendered {0} covers {1}. {2} is still due."
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:13
+msgid "Terminal"
 msgstr ""
 
 #: xpos/x_pos/print_format/xpos_thermal_receipt/xpos_thermal_receipt.json:64
@@ -11017,7 +11039,7 @@ msgstr ""
 msgid "The offset grows column by column: fix Column Gap or Label Width."
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:905
+#: frontend/src/views/ReportViewerView.vue:907
 msgid "The prepared report failed to build."
 msgstr ""
 
@@ -11030,7 +11052,7 @@ msgstr ""
 msgid "The report is still being prepared."
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:690
+#: frontend/src/views/ReportViewerView.vue:692
 msgid "The report route does not match any configured report."
 msgstr ""
 
@@ -11052,6 +11074,10 @@ msgstr ""
 msgid "The saved carts are open in another window. Carts here are not saved."
 msgstr ""
 
+#: frontend/src/stores/purchaseStore.ts:794
+msgid "The server cannot be reached. The purchase order stays queued."
+msgstr ""
+
 #: frontend/src/stores/offlineStore.ts:105
 msgid "The server did not confirm this sale. It stays queued."
 msgstr ""
@@ -11065,8 +11091,13 @@ msgstr ""
 msgid "The server priced this sale at {0}. Check the marked lines, then take payment again."
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:690
+#: frontend/src/stores/offlineStore.ts:699
 msgid "The server refused this sale."
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:265
+#, python-brace-format
+msgid "The server refused {0} sale(s) of this shift. They are not in the shift totals and stay in the pending list."
 msgstr ""
 
 #: frontend/src/services/reports.ts:352
@@ -11196,7 +11227,7 @@ msgstr ""
 msgid "This report has {0} rows, more than the {1} that can be exported. Narrow the filters and try again."
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:906
+#: frontend/src/views/ReportViewerView.vue:908
 msgid "This report is being prepared."
 msgstr ""
 
@@ -11205,7 +11236,7 @@ msgstr ""
 msgid "This report returned more than {0} rows. Narrow the filters and run it again."
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:959
+#: frontend/src/views/ReportViewerView.vue:961
 msgid "This report returned no data for these filters."
 msgstr ""
 
@@ -11226,10 +11257,6 @@ msgstr ""
 #: frontend/src/components/cart/Cart.vue:171
 #, python-brace-format
 msgid "This sale exceeds the credit limit by {0}"
-msgstr ""
-
-#: frontend/src/services/dbBridge.ts:185
-msgid "This sale is awaiting confirmation. Retry the original sale from Pending Invoices before changing it."
 msgstr ""
 
 #: frontend/src/stores/cartStore.ts:1586
@@ -11262,11 +11289,11 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:439
+#: frontend/src/views/PurchaseOrderView.vue:441
 msgid "To"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:435
+#: frontend/src/views/PurchaseOrderView.vue:437
 #: xpos/x_pos/report/branch_item_summary/branch_item_summary.js:41
 #: xpos/x_pos/report/gift_card_liability/gift_card_liability.js:21
 #: xpos/x_pos/report/low_qty_sales_report/low_qty_sales_report.js:23
@@ -11281,8 +11308,8 @@ msgstr ""
 msgid "To Date"
 msgstr ""
 
-#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:73
-#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:206
+#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:74
+#: frontend/src/components/ui/datetime-picker/DateTimePicker.vue:207
 msgid "Today"
 msgstr ""
 
@@ -11298,7 +11325,7 @@ msgstr ""
 msgid "Toggle Item View (Grid/List)"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:513
+#: frontend/src/components/items/CommandSearch.vue:515
 msgid "Toggle Theme"
 msgstr ""
 
@@ -11322,6 +11349,7 @@ msgstr ""
 #: frontend/src/components/cart/CartSummary.vue:226
 #: frontend/src/services/receiptTemplate.ts:250
 #: frontend/src/views/PurchaseInvoiceView.vue:533
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json:21
 #: xpos/x_pos/print_format/xpos_thermal_receipt/xpos_thermal_receipt.json:110
 msgid "Total"
 msgstr ""
@@ -11351,8 +11379,8 @@ msgid "Total Items:"
 msgstr ""
 
 #: frontend/src/components/dialogs/PurchaseInvoiceDetailDialog.vue:226
-#: frontend/src/views/PurchaseInvoiceView.vue:1171
-#: frontend/src/views/PurchaseOrderView.vue:582
+#: frontend/src/views/PurchaseInvoiceView.vue:1173
+#: frontend/src/views/PurchaseOrderView.vue:584
 #: xpos/x_pos/print_format/xpos_po_a4/xpos_po_a4.json:163
 msgid "Total Qty"
 msgstr ""
@@ -11409,7 +11437,7 @@ msgstr ""
 msgid "Transit Stock"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:890
+#: frontend/src/views/ReportViewerView.vue:892
 msgid "Try Again"
 msgstr ""
 
@@ -11459,7 +11487,7 @@ msgstr ""
 msgid "UOM"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:2224
+#: xpos/x_pos/api/purchase_orders.py:2256
 #, python-brace-format
 msgid "UOM {0} has no conversion factor for item {1}."
 msgstr ""
@@ -11494,12 +11522,12 @@ msgstr ""
 msgid "USIN"
 msgstr ""
 
-#: xpos/x_pos/api/invoice.py:89
+#: xpos/x_pos/api/invoice.py:90
 #, python-brace-format
 msgid "Unable to cancel Journal Entry {0} linked to this invoice. Please cancel it manually and try again."
 msgstr ""
 
-#: xpos/x_pos/doctype/pos_closing_shift/closing_processing/overview.py:50
+#: xpos/x_pos/doctype/pos_closing_shift/closing_processing/overview.py:51
 msgid "Unable to resolve POS Opening Shift."
 msgstr ""
 
@@ -11627,7 +11655,7 @@ msgstr ""
 msgid "Update selling price using profiles' selling price list"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:750
+#: frontend/src/views/ReportViewerView.vue:752
 #, python-brace-format
 msgid "Updated {0}"
 msgstr ""
@@ -11800,7 +11828,7 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:506
+#: frontend/src/components/items/CommandSearch.vue:508
 msgid "Version and system information"
 msgstr ""
 
@@ -11822,7 +11850,7 @@ msgstr ""
 msgid "View Error"
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:387
+#: frontend/src/views/PurchaseOrderView.vue:388
 msgid "View Orders"
 msgstr ""
 
@@ -11830,11 +11858,11 @@ msgstr ""
 msgid "View Unmerged Invoices"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:497
+#: frontend/src/components/items/CommandSearch.vue:499
 msgid "View all keyboard shortcuts"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:461
+#: frontend/src/components/items/CommandSearch.vue:463
 msgid "View held/draft invoices"
 msgstr ""
 
@@ -11842,11 +11870,11 @@ msgstr ""
 msgid "View name"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:339
+#: frontend/src/components/items/CommandSearch.vue:341
 msgid "View purchase invoices"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:312
+#: frontend/src/components/items/CommandSearch.vue:314
 msgid "View sales orders"
 msgstr ""
 
@@ -11902,7 +11930,7 @@ msgstr ""
 msgid "Wait for the report to finish loading."
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:439
+#: frontend/src/components/offline/OfflinePendingPanel.vue:441
 msgid "Waiting to retry"
 msgstr ""
 
@@ -11944,7 +11972,7 @@ msgstr ""
 msgid "Warehouse Stock Movement"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:693
+#: xpos/x_pos/api/purchase_orders.py:725
 msgid "Warehouse is required when receiving stock with a Purchase Invoice."
 msgstr ""
 
@@ -12109,13 +12137,15 @@ msgid "X POS App"
 msgstr ""
 
 #. Label of the xpos_local_id (Data) field in DocType 'POS Invoice'
+#. Label of the xpos_local_id (Data) field in DocType 'Purchase Order'
 #. Label of the xpos_local_id (Data) field in DocType 'Sales Invoice'
 #: xpos/x_pos/custom/pos_invoice.json:1062
+#: xpos/x_pos/custom/purchase_order.json:38
 #: xpos/x_pos/custom/sales_invoice.json:1126
 msgid "X POS Local ID"
 msgstr ""
 
-#: xpos/x_pos/api/purchase_orders.py:668
+#: xpos/x_pos/api/purchase_orders.py:700
 msgid "X POS Purchase Order Flow Failed"
 msgstr ""
 
@@ -12176,7 +12206,7 @@ msgstr ""
 
 #: frontend/src/components/core/ListFilterBar.vue:48
 #: frontend/src/services/reports.ts:602
-#: frontend/src/views/PurchaseOrderView.vue:493
+#: frontend/src/views/PurchaseOrderView.vue:495
 msgid "Yes"
 msgstr ""
 
@@ -12247,7 +12277,7 @@ msgstr ""
 msgid "You are not permitted to manage POS role permissions."
 msgstr ""
 
-#: xpos/api/shifts.py:301
+#: xpos/api/shifts.py:328
 #, python-brace-format
 msgid "You are not permitted to open a shift on POS Profile {0}."
 msgstr ""
@@ -12311,7 +12341,7 @@ msgstr ""
 msgid "You are not permitted to use gift cards on this POS Profile."
 msgstr ""
 
-#: xpos/api/shifts.py:634
+#: xpos/api/shifts.py:661
 msgid "You are not permitted to view this shift."
 msgstr ""
 
@@ -12319,7 +12349,7 @@ msgstr ""
 msgid "You are offline."
 msgstr ""
 
-#: frontend/src/stores/offlineStore.ts:318
+#: frontend/src/stores/offlineStore.ts:328
 msgid "You are offline. Check your internet connection."
 msgstr ""
 
@@ -12348,7 +12378,7 @@ msgstr ""
 msgid "You do not have access to this report."
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:713
+#: frontend/src/views/ReportViewerView.vue:715
 msgid "You do not have permission to open this report from the app."
 msgstr ""
 
@@ -12365,8 +12395,8 @@ msgstr ""
 msgid "Your unsaved receiving work was restored."
 msgstr ""
 
-#: frontend/src/views/PurchaseOrderView.vue:488
-#: frontend/src/views/PurchaseOrderView.vue:495
+#: frontend/src/views/PurchaseOrderView.vue:490
+#: frontend/src/views/PurchaseOrderView.vue:497
 #: xpos/x_pos/print_format/xpos_po_a4/xpos_po_a4.json:92
 msgid "Zero Qty"
 msgstr ""
@@ -12420,7 +12450,7 @@ msgid "barcodes"
 msgstr ""
 
 #: frontend/src/components/cart/CartItem.vue:248
-#: frontend/src/components/items/CommandSearch.vue:202
+#: frontend/src/components/items/CommandSearch.vue:204
 msgid "close"
 msgstr ""
 
@@ -12510,7 +12540,7 @@ msgstr ""
 msgid "item"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:152
+#: frontend/src/components/items/CommandSearch.vue:153
 msgid "item name"
 msgstr ""
 
@@ -12555,7 +12585,7 @@ msgstr ""
 msgid "more"
 msgstr ""
 
-#: frontend/src/components/items/CommandSearch.vue:191
+#: frontend/src/components/items/CommandSearch.vue:193
 msgid "navigate"
 msgstr ""
 
@@ -12575,11 +12605,11 @@ msgstr ""
 msgid "of"
 msgstr ""
 
-#: frontend/src/views/PurchaseInvoiceView.vue:1205
+#: frontend/src/views/PurchaseInvoiceView.vue:1207
 msgid "or"
 msgstr ""
 
-#: frontend/src/views/PriceChecker.vue:150
+#: frontend/src/views/PriceChecker.vue:152
 #, python-brace-format
 msgid "per {0}"
 msgstr ""
@@ -12608,7 +12638,7 @@ msgstr ""
 msgid "received"
 msgstr ""
 
-#: frontend/src/components/offline/OfflinePendingPanel.vue:159
+#: frontend/src/components/offline/OfflinePendingPanel.vue:161
 msgid "removed"
 msgstr ""
 
@@ -12625,7 +12655,7 @@ msgid "runtime"
 msgstr ""
 
 #: frontend/src/components/cart/CartItem.vue:247
-#: frontend/src/components/items/CommandSearch.vue:197
+#: frontend/src/components/items/CommandSearch.vue:199
 msgid "select"
 msgstr ""
 
@@ -12859,7 +12889,7 @@ msgstr ""
 msgid "{0} items"
 msgstr ""
 
-#: frontend/src/stores/purchaseStore.ts:1131
+#: frontend/src/stores/purchaseStore.ts:1254
 #, python-brace-format
 msgid "{0} items added"
 msgstr ""
@@ -12875,12 +12905,12 @@ msgstr ""
 msgid "{0} lines have no batch"
 msgstr ""
 
-#: frontend/src/components/ui/autocomplete/Autocomplete.vue:541
+#: frontend/src/components/ui/autocomplete/Autocomplete.vue:550
 #, python-brace-format
 msgid "{0} matches"
 msgstr ""
 
-#: frontend/src/components/ui/autocomplete/Autocomplete.vue:534
+#: frontend/src/components/ui/autocomplete/Autocomplete.vue:543
 #, python-brace-format
 msgid "{0} more - type to refine"
 msgstr ""
@@ -12920,9 +12950,14 @@ msgstr ""
 msgid "{0} row(s)"
 msgstr ""
 
-#: frontend/src/views/ReportViewerView.vue:875
+#: frontend/src/views/ReportViewerView.vue:877
 #, python-brace-format
 msgid "{0} rows"
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:429
+#, python-brace-format
+msgid "{0} sale(s) of this shift are still waiting to be sent. Send them from the pending list, then close the shift."
 msgstr ""
 
 #: frontend/src/stores/receivingStore.ts:244
@@ -12940,7 +12975,7 @@ msgstr ""
 msgid "{0} submitted. Stock has been received."
 msgstr ""
 
-#: frontend/src/components/dialogs/ClosingDialog.vue:402
+#: frontend/src/components/dialogs/ClosingDialog.vue:476
 #, python-brace-format
 msgid "{0} unfinished cart(s) were kept. They are offered again when the next shift opens."
 msgstr ""
@@ -13079,5 +13114,6 @@ msgstr ""
 
 #: frontend/src/components/dialogs/ItemDetailDialog.vue:28
 #, python-brace-format
-msgid "← → cycle • 1–{0} select"
+msgid "← → cycle • 1-{0} select"
 msgstr ""
+
