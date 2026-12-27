@@ -569,6 +569,11 @@ export async function getCachedPOSData(): Promise<unknown | null> {
 	return idb.getCachedPOSData();
 }
 
+export async function clearCachedPOSData(): Promise<void> {
+	const idb = await import("./idbService");
+	await idb.deleteMeta("pos_complete_data");
+}
+
 export async function cacheOffers(posProfile: string, offers: unknown[]): Promise<void> {
 	const idb = await import("./idbService");
 	await idb.cacheOffers(posProfile, offers);

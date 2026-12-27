@@ -4,6 +4,7 @@ import { call, showSuccess, showError } from "@/services/api";
 import { usePosStore } from "@/stores/posStore";
 import {
 	cacheSuppliers,
+	upsertSuppliers,
 	searchCachedSuppliers,
 	addCachedSupplier,
 	addPendingPurchase,
@@ -11,6 +12,8 @@ import {
 	updatePendingPurchase,
 	deletePendingPurchase,
 	countPendingPurchases,
+	searchCachedItems,
+	getCachedItemByCode,
 } from "@/services/dbBridge";
 import type { CachedSupplier, PendingPurchase } from "@/services/idbService";
 import type {
@@ -28,8 +31,12 @@ import type {
 	ReceiveTransitResult,
 	ReturnShortageItem,
 	ReturnShortageResult,
+	POSItem,
+	ItemUOMDetail,
 } from "@/types/pos.types";
-import { isOnline } from "@/utils";
+import { isNetworkError, isOnline } from "@/utils";
+import { newInvoiceId } from "@/services/invoiceSubmission";
+import type { AutocompleteOption } from "@/components/ui/autocomplete";
 import __ from "@/lib/translate";
 
 export interface PurchaseCartItem {
@@ -131,7 +138,9 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			if (!name) {
 				selectedSupplier.value = null;
 			} else if (selectedSupplier.value?.name !== name) {
-				selectedSupplier.value = { name, supplier_name: name } as Supplier;
+				selectedSupplier.value =
+					suppliers.value.find((s) => s.name === name) ??
+					({ name, supplier_name: name } as Supplier);
 			}
 		},
 	});
@@ -180,7 +189,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 						mobile_no: s.mobile_no,
 						email_id: s.email_id,
 					}));
-					await cacheSuppliers(toCache);
+					await upsertSuppliers(toCache);
 				} catch (err) {
 					console.warn("[XPOS Purchase] Failed to cache suppliers:", err);
 				}
@@ -204,6 +213,73 @@ export const usePurchaseStore = defineStore("purchase", () => {
 		} finally {
 			isLoadingSuppliers.value = false;
 		}
+	}
+
+	async function cacheAllSuppliers(): Promise<void> {
+		if (!isOnline()) return;
+		const result = await call<Supplier[]>("xpos.x_pos.api.purchase_orders.search_suppliers", {
+			search_text: "",
+			limit: 0,
+		});
+		if (!result) return;
+		await cacheSuppliers(
+			result.map((s) => ({
+				name: s.name,
+				supplier_name: s.supplier_name,
+				supplier_group: s.supplier_group,
+				supplier_type: s.supplier_type,
+				default_currency: s.default_currency,
+			})),
+		);
+	}
+
+	async function offlineSupplierOptions(text: string): Promise<AutocompleteOption[]> {
+		const cached = await searchCachedSuppliers(text);
+		for (const s of cached) {
+			if (!suppliers.value.some((known) => known.name === s.name)) {
+				suppliers.value.push({
+					name: s.name,
+					supplier_name: s.supplier_name,
+					supplier_group: s.supplier_group,
+					supplier_type: s.supplier_type,
+					default_currency: s.default_currency,
+				} as Supplier);
+			}
+		}
+		return cached.map((s) => ({
+			value: s.name,
+			label: s.name,
+			description: s.supplier_name !== s.name ? s.supplier_name : undefined,
+		}));
+	}
+
+	function toSearchItem(item: POSItem): SearchItem {
+		const uoms = Array.isArray(item.uoms) ? (item.uoms as ItemUOMDetail[]) : [];
+		return {
+			item_code: item.item_code,
+			item_name: item.item_name,
+			local_item_name: item.local_item_name as string | undefined,
+			stock_uom: item.stock_uom || "",
+			item_uoms: [
+				{ uom: item.stock_uom || "", conversion_factor: 1 },
+				...uoms.filter((u) => u.uom !== item.stock_uom),
+			],
+			barcode: item.barcode,
+			item_group: item.item_group as string | undefined,
+		};
+	}
+
+	async function savedItems(text: string, limit = 20): Promise<SearchItem[]> {
+		const cached = await searchCachedItems(text.trim(), "");
+		return cached.slice(0, limit).map(toSearchItem);
+	}
+
+	async function offlineItemOptions(text: string): Promise<AutocompleteOption[]> {
+		return (await savedItems(text)).map((i) => ({
+			value: i.item_code,
+			label: i.item_code,
+			description: i.item_name,
+		}));
 	}
 
 	async function createSupplier(data: {
@@ -273,6 +349,10 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			purchaseItems.value = result || [];
 		} catch (error: unknown) {
 			if (error instanceof Error && (error.name === "AbortError" || error.message === "AbortError")) {
+				return;
+			}
+			if (isNetworkError(error)) {
+				purchaseItems.value = await savedItems(searchText, 50).catch(() => []);
 				return;
 			}
 			console.error("Error searching items:", error);
@@ -458,6 +538,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			const posStore = usePosStore();
 
 			const orderData: PurchaseOrderData = {
+				local_id: newInvoiceId().replace(/^inv_/, "po_"),
 				pos_profile: posStore.profileName,
 				supplier: selectedSupplier.value?.name ?? "",
 				company: posStore.companyName,
@@ -495,10 +576,19 @@ export const usePurchaseStore = defineStore("purchase", () => {
 				return null;
 			}
 
-			const result = await call<PurchaseOrderResult>(
-				"xpos.x_pos.api.purchase_orders.create_purchase_order",
-				{ data: JSON.stringify(orderData) },
-			);
+			let result: PurchaseOrderResult;
+			try {
+				result = await call<PurchaseOrderResult>(
+					"xpos.x_pos.api.purchase_orders.create_purchase_order",
+					{ data: JSON.stringify(orderData) },
+				);
+			} catch (error) {
+				if (!isNetworkError(error)) throw error;
+				await saveOfflinePurchase(orderData);
+				showSuccess(__("Purchase order saved offline. Will sync when online."));
+				clearAfterOrder();
+				return null;
+			}
 
 			showSuccess(__("Purchase Order {0} created", [result.purchase_order ?? ""]));
 
@@ -609,6 +699,8 @@ export const usePurchaseStore = defineStore("purchase", () => {
 		}
 	}
 
+	const MAX_AUTO_RETRIES = 3;
+
 	async function syncPendingPurchases(): Promise<void> {
 		if (isSyncing.value || !isOnline()) return;
 
@@ -626,6 +718,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 
 			for (const purchase of pending) {
 				if (!isOnline()) break;
+				if (purchase.status === "failed" && (purchase.retry_count || 0) >= MAX_AUTO_RETRIES) continue;
 
 				try {
 					purchase.status = "syncing";
@@ -638,6 +731,10 @@ export const usePurchaseStore = defineStore("purchase", () => {
 					if (purchase.id) await deletePendingPurchase(purchase.id);
 					synced++;
 				} catch (error) {
+					if (isNetworkError(error)) {
+						if (purchase.id) await updatePendingPurchase(purchase.id, { status: "pending" });
+						break;
+					}
 					failed++;
 					purchase.status = "failed";
 					purchase.retry_count = (purchase.retry_count || 0) + 1;
@@ -691,6 +788,12 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			showSuccess(__("Purchase order synced successfully"));
 			return true;
 		} catch (error) {
+			if (isNetworkError(error)) {
+				await updatePendingPurchase(id, { status: "pending" });
+				await loadPendingPurchases();
+				showError(__("The server cannot be reached. The purchase order stays queued."));
+				return false;
+			}
 			purchase.status = "failed";
 			purchase.retry_count = (purchase.retry_count || 0) + 1;
 			purchase.error = error instanceof Error ? error.message : String(error);
@@ -726,9 +829,25 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			);
 			return result || null;
 		} catch (error) {
+			if (isNetworkError(error)) return await savedItemByBarcode(barcode);
 			console.error("Error searching barcode:", error);
 			return null;
 		}
+	}
+
+	async function savedItemByBarcode(barcode: string): Promise<SearchItem | null> {
+		const lower = barcode.trim().toLowerCase();
+		const cached = await searchCachedItems(barcode.trim(), "");
+		const match = cached.find(
+			(i) =>
+				i.item_code.toLowerCase() === lower ||
+				String(i.barcode || "").toLowerCase() === lower ||
+				(Array.isArray(i.barcodes) &&
+					(i.barcodes as { barcode?: string }[]).some(
+						(b) => String(b.barcode || "").toLowerCase() === lower,
+					)),
+		);
+		return match ? toSearchItem(match) : null;
 	}
 
 	async function fetchItemByCode(itemCode: string): Promise<SearchItem | null> {
@@ -743,6 +862,10 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			}
 			return null;
 		} catch (error) {
+			if (isNetworkError(error)) {
+				const saved = await getCachedItemByCode(itemCode);
+				return saved ? toSearchItem(saved) : null;
+			}
 			console.error("Error fetching item by code:", error);
 			return null;
 		}
@@ -1223,6 +1346,9 @@ export const usePurchaseStore = defineStore("purchase", () => {
 		refreshPendingCount,
 		loadPendingPurchases,
 		syncPendingPurchases,
+		cacheAllSuppliers,
+		offlineSupplierOptions,
+		offlineItemOptions,
 		retryPendingPurchase,
 		deletePending,
 		init,

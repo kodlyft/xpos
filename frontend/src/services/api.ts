@@ -45,6 +45,8 @@ const STATUS_MESSAGES: Record<number, string> = {
 	504: "The server took too long to respond. Please try again.",
 };
 
+const UNREACHABLE_STATUSES = new Set([502, 504]);
+
 function toTraceback(exc: unknown): string {
 	if (Array.isArray(exc)) return exc.join("\n");
 	if (typeof exc !== "string") return "";
@@ -172,6 +174,10 @@ async function postMethod(
 			credentials: "same-origin",
 		});
 	} catch (fetchError) {
+		throw new Error("__offline__");
+	}
+
+	if (UNREACHABLE_STATUSES.has(response.status)) {
 		throw new Error("__offline__");
 	}
 

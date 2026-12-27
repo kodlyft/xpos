@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref, computed, watch } from "vue";
 import { call } from "@/services/api";
-import { cachePOSData, getCachedPOSData, cacheReceiptContext } from "@/services/dbBridge";
+import { cachePOSData, clearCachedPOSData, getCachedPOSData, cacheReceiptContext } from "@/services/dbBridge";
 import { hasPermission, loadPermissions } from "@/services/userRights";
 import { setSessionScope } from "@/services/sessionScope";
 import { useAuthStore } from "@/stores/authStore";
@@ -257,12 +257,18 @@ export const usePosStore = defineStore("pos", () => {
 		});
 	}
 
+	async function getSavedShift(): Promise<ShiftCheckResult | null> {
+		const saved = (await getCachedPOSData()) as ShiftCheckResult | null;
+		if (!saved?.pos_opening_shift) return null;
+		return saved.pos_opening_shift.user === useAuthStore().userName ? saved : null;
+	}
+
 	async function checkExistingShift(): Promise<void> {
 		isLoading.value = true;
 		showOpeningDialog.value = false;
 		try {
 			if (!isOnline()) {
-				const cachedData = (await getCachedPOSData()) as ShiftCheckResult | null;
+				const cachedData = await getSavedShift();
 
 				if (cachedData) {
 					applyShiftState(cachedData);
@@ -326,7 +332,7 @@ export const usePosStore = defineStore("pos", () => {
 			console.error("Error checking shift:", error);
 
 			try {
-				const cachedData = (await getCachedPOSData()) as ShiftCheckResult | null;
+				const cachedData = await getSavedShift();
 				if (cachedData && cachedData.pos_profile?.use_offline_mode) {
 					applyShiftState(cachedData);
 					return;
@@ -437,6 +443,10 @@ export const usePosStore = defineStore("pos", () => {
 			const result = await call("xpos.api.shifts.close_shift", {
 				opening_shift: posOpeningShift.value.name,
 				closing_details: JSON.stringify(closingDetails),
+			});
+
+			await clearCachedPOSData().catch((error) => {
+				console.warn("[XPOS] Failed to clear the saved shift:", error);
 			});
 
 			posOpeningShift.value = null;

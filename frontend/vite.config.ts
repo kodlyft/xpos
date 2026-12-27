@@ -64,22 +64,27 @@ export default defineConfig({
 			workbox: {
 				globPatterns: ["**/*.{js,css,svg,png,ico,woff,woff2,ttf,eot}"],
 				globIgnores: ["**/index.html"],
+				navigateFallback: null,
 				modifyURLPrefix: { "": "/assets/xpos/xpos/" },
 				maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MB
 				runtimeCaching: [
 					{
-						urlPattern: /^https?:\/\/[^/]+\/xpos\/?$/,
+						urlPattern: ({ request, url }) =>
+							request.mode === "navigate" && /^\/xpos(\/|$)/.test(url.pathname),
 						handler: "NetworkFirst",
 						options: {
 							cacheName: "xpos-html-cache",
-							expiration: {
-								maxEntries: 5,
-								maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days
-							},
 							networkTimeoutSeconds: 3,
-							cacheableResponse: {
-								statuses: [0, 200],
-							},
+							plugins: [
+								{
+									cacheKeyWillBeUsed: async () => "/xpos/",
+									cacheWillUpdate: async ({ response }) =>
+										response.status === 200 &&
+										response.headers.get("X-XPOS-Session") === "user"
+											? response
+											: null,
+								},
+							],
 						},
 					},
 					{

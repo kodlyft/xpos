@@ -6,6 +6,7 @@ import frappe
 from xpos.api.auth import can_manage_role_permissions, get_current_user_permissions
 from xpos.api.settings import get_number_format_settings
 from xpos.api.utilities import get_item_search_settings
+from xpos.x_pos.api.item_processing.barcode import get_scale_barcode_settings, get_scale_label_layout
 
 
 def extend_bootinfo(bootinfo):
@@ -47,3 +48,4 @@ def extend_bootinfo(bootinfo):
 			or "System Manager" in frappe.get_roles(frappe.session.user)
 		)
 		bootinfo.xpos_can_manage_permissions = can_manage_role_permissions()
+		bootinfo.xpos_scale_barcode = get_scale_label_layout(get_scale_barcode_settings())

@@ -17,6 +17,14 @@ vi.mock("@/stores/cartSessionStore", () => ({
 	useCartSessionStore: () => ({ shiftCloseBlocker: () => "", unfinishedCount: () => 0 }),
 }));
 vi.mock("@/services/userRights", () => ({ hasPermission: () => true }));
+vi.mock("@/stores/offlineStore", () => ({
+	useOfflineStore: () => ({
+		isSyncing: false,
+		pendingInvoices: [],
+		syncPendingInvoices: async () => {},
+		loadPendingInvoices: async () => {},
+	}),
+}));
 
 const closeShift = vi.hoisted(() => vi.fn());
 const summary = { value: {} as Record<string, unknown> };

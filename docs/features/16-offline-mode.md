@@ -30,6 +30,7 @@ The first download is staged, resumable and checked before it replaces anything;
 - **Items and prices**: every item the profile can sell, in pages of 200, with the price from the profile's price list. Items that leave the catalogue (disabled, moved out of the profile's item groups, deleted) are removed on the next sync.
 - **Stock**: refreshed whole every 2 minutes while online. Stock taken by sales that have not been sent yet stays deducted.
 - **Customers**: every customer the profile may sell to, refreshed hourly.
+- **Suppliers**: every supplier, in the 5-minute sync, when the profile allows purchase orders.
 - **Item groups, configuration, offers, pricing rules, tax templates**: as before.
 
 The status chip shows when the prices were last confirmed. Offline sales need a complete catalogue that was downloaded for the signed-in user, POS Profile, warehouse and price list.
@@ -55,6 +56,11 @@ The app stores offline data in your browser with dedicated storage for:
 
 ## Offline Capabilities
 
+### Opening the Till
+- After the till was opened once while online, reloading `/xpos/pos` without internet opens it from the device
+- It opens for the user who was signed in, with that user's own open shift. A shift saved by another user is never opened
+- Signing out deletes the saved copy of the page, and so does a session that the server ended
+
 ### Item Browsing
 - Items are served from the local IndexedDB cache
 - Search by name, code, group, and barcode works offline
@@ -67,7 +73,8 @@ The app stores offline data in your browser with dedicated storage for:
 - A barcode wins over another item's code, as on the server
 - A barcode whose UOM has no conversion on the item, or one two cached items claim, is refused with the reason; it is never guessed
 - Barcode edits, moves and removals reach the till through the delta feed
-- **Scale, serial-number and batch-number scans work online only.** Offline they are not found; add the item by search instead
+- Scale labels are read on the device with the layout from **Scale Barcode Settings**: the weighed item is added with its weight, and at the label's price when the label carries one
+- **Serial-number and batch-number scans work online only.** Offline they are not found; add the item by search instead
 - Tills with a catalogue downloaded before this change download it again once (the feed version is part of the scope hash)
 
 ### Customer Search
@@ -90,9 +97,10 @@ The app stores offline data in your browser with dedicated storage for:
 - **Saved means saved:** the sale and its receipt are written and read back before the screen says it was saved. If the device is out of storage or the browser's storage is unavailable, the cart is kept and the screen says the sale was NOT saved
 
 ### Purchase Orders
-- Purchase orders can be created offline
+- Purchase orders can be created offline, also when the server cannot be reached
+- The supplier field and the item column search the saved suppliers and items while the server cannot be reached
 - Saved to the `pendingPurchases` queue
-- Synced when connectivity returns
+- Synced when connectivity returns and in the periodic sync. Each order carries its own id, so an order whose answer was lost is never created twice
 
 ---
 
@@ -102,10 +110,12 @@ The app stores offline data in your browser with dedicated storage for:
 - Every **5 minutes**, the system performs a background sync cycle:
   - Refreshes the item cache with any new/updated items
   - Refreshes the customer cache
-  - Attempts to sync pending invoices
+  - Refreshes the supplier cache when the profile allows purchase orders
+  - Attempts to sync pending invoices and purchase orders
 
 ### Online/Offline Detection
 - The app monitors network connectivity via browser events
+- A server that answers **502** or **504** (for example while it restarts behind nginx) counts as offline: the sale is saved to the queue instead of being refused
 - **Online event**: Triggers immediate sync of all pending data
 - **Offline event**: Activates offline mode, shows toast notification
 - Visual indicators show current connectivity status
@@ -126,7 +136,7 @@ Pending invoices progress through states:
 - **syncing** - Currently being submitted
 - **failed** - Waiting to retry (shows the next try). Marked Stalled after 8 failed attempts but still retried
 - **dead_letter** (shown as Refused: review) - The server refused it. Kept for a person to decide
-- **needs_review** - Held for price review (nothi\ng was posted)
+- **needs_review** - Held for price review (nothing was posted)
 - **fiscal_uncertain** - FBR check: FBR may hold the sale. The server keeps the attempt in its fiscal ledger, and a draft too unless the sale spends customer credit
 
 ---
@@ -183,9 +193,9 @@ When connectivity returns:
 | Offers/promotions | Uses cached offers (new offers won't appear until sync) |
 | External payment verification | Requires connectivity |
 | Order history | Only online orders visible in history |
-| Shift closing | Requires connectivity to close the shift |
+| Shift closing | Requires connectivity. Sales still waiting on the device are sent first, see [Shift Management](02-shift-management.md) |
 | Shift opening | Requires connectivity. A shift that is already open keeps working offline |
-| Signing in | Requires connectivity. Reloading the page while offline shows the sign-in screen until the connection returns; queued sales stay on the device |
+| Signing in | Requires connectivity. Reloading the page while offline opens the till for the user who was signed in; queued sales stay on the device |
 | Expenses and bank drops | Require connectivity |
 | Gift cards and customer credit | Require connectivity |
 | Storage | IndexedDB. X POS asks for persistent storage, but clearing site data can still remove queued sales, so sync (or use **Export** in the Offline Invoices panel) before clearing anything |

@@ -26,6 +26,7 @@ import type {
 } from "@/types/pos.types";
 import { isOnline } from "@/utils";
 import { onIdle } from "@/utils/idle";
+import { parseScaleBarcode, type ScaleBarcodeSettings } from "@/utils/scaleBarcode";
 
 interface ItemGroupsResult {
 	groups: ItemGroup[];
@@ -243,6 +244,10 @@ export const useItemStore = defineStore("items", () => {
 
 	/** The offline answer for a scan: same item, UOM, factor and rate the server would give. */
 	async function scanFromCache(barcode: string): Promise<POSItem | null> {
+		return (await lineFromCache(barcode)) ?? (await scaleLabelFromCache(barcode));
+	}
+
+	async function lineFromCache(barcode: string): Promise<POSItem | null> {
 		const hit = await findCachedScan(barcode);
 		if (!hit) return null;
 		if (hit.kind === "ambiguous") {
@@ -266,6 +271,24 @@ export const useItemStore = defineStore("items", () => {
 			conversion_factor: hit.conversion_factor,
 			rate: hit.rate,
 		} as POSItem;
+	}
+
+	async function scaleLabelFromCache(barcode: string): Promise<POSItem | null> {
+		const label = parseScaleBarcode(
+			barcode,
+			window.xpos?.boot?.xpos_scale_barcode as ScaleBarcodeSettings | undefined,
+		);
+		if (!label) return null;
+		const line = await lineFromCache(label.item_code);
+		if (!line) return null;
+		const qty = Number(label.qty) || 0;
+		return {
+			...line,
+			barcode,
+			qty,
+			is_scale_barcode: true,
+			rate: label.price !== undefined && qty ? label.price / qty : line.rate,
+		};
 	}
 
 	async function searchByBarcode(barcode: string, _posProfile?: string): Promise<POSItem | null> {

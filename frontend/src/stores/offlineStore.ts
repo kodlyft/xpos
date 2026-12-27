@@ -311,6 +311,16 @@ export const useOfflineStore = defineStore("offline", () => {
 		if (offlineModeEnabled.value && pendingCount.value > 0) {
 			syncPendingInvoices();
 		}
+		syncPendingPurchaseOrders();
+	}
+
+	async function syncPendingPurchaseOrders(): Promise<void> {
+		try {
+			const { usePurchaseStore } = await import("@/stores/purchaseStore");
+			await usePurchaseStore().syncPendingPurchases();
+		} catch (error) {
+			console.warn("[XPOS Sync] Failed to sync purchase orders:", error);
+		}
 	}
 
 	function handleOffline() {
@@ -763,9 +773,22 @@ export const useOfflineStore = defineStore("offline", () => {
 					});
 			}
 
+			if (
+				posStore.useOfflineMode &&
+				(posStore.posProfile as { allow_purchase_order?: number } | null)?.allow_purchase_order
+			) {
+				const { usePurchaseStore } = await import("@/stores/purchaseStore");
+				usePurchaseStore()
+					.cacheAllSuppliers()
+					.catch((err) => {
+						console.warn("[XPOS Sync] Failed to sync suppliers:", err);
+					});
+			}
+
 			if (pendingCount.value > 0) {
 				syncPendingInvoices();
 			}
+			syncPendingPurchaseOrders();
 		} catch (error) {
 			console.warn("[XPOS Sync] Background sync error:", error);
 		}

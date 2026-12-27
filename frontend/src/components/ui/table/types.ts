@@ -1,3 +1,5 @@
+import type { AutocompleteOption } from "@/components/ui/autocomplete";
+
 export interface TableRow {
 	[key: string]: any;
 }
@@ -13,6 +15,7 @@ export interface LinkColumnConfig {
 	doctype: string;
 	labelField?: string;
 	filters?: Record<string, unknown> | ((row: TableRow, index: number) => Record<string, unknown>);
+	offlineSearch?: (text: string) => Promise<AutocompleteOption[]>;
 	onSelect?: (
 		selectedValue: string,
 		option: { value: string; description?: string },

@@ -63,6 +63,8 @@ Before closing, you can review a complete summary of the shift:
 2. Enter the **actual closing amounts** for each payment method
 3. Review any discrepancies between expected and actual amounts
 4. Click **Close Shift** to finalize. If an amount is still empty, the dialog tells you which payment method to count first
+   - Sales of the shift that wait on the device are sent first. If one is still waiting, the shift stays open and the dialog says how many; send it from the pending list (**Retry**), then click **Close Shift** again
+   - If the server refused a sale of the shift, the dialog asks before closing. The refused sale is not in the shift totals and stays in the pending list
 5. The dialog stays open with the title **Shift closed**. Click **Print Summary** to print a receipt-sized shift summary, or **Done** to start the next shift
 
 The printed summary uses the **XPOS Shift Summary** print format. It shows sales, returns, debts collected, expenses, bank deposits, purchases paid in cash and, for each payment method, the opening, expected and counted amounts and the difference. When the POS Profile hides expected amounts from the cashier, the summary leaves out every figure except the counted amounts.

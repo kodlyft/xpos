@@ -151,11 +151,18 @@ export function generateLocalId(): string {
 }
 
 export async function getCustomer(customerId: string) {
-	const customer = await call("frappe.client.get", {
-		doctype: "Customer",
-		name: customerId,
-	});
-	return customer;
+	try {
+		return await call("frappe.client.get", {
+			doctype: "Customer",
+			name: customerId,
+		});
+	} catch (error) {
+		if (!isNetworkError(error)) throw error;
+		const { getCustomer: getSavedCustomer } = await import("@/services/dbBridge");
+		const saved = await getSavedCustomer(customerId);
+		if (!saved) throw error;
+		return saved;
+	}
 }
 
 export function get_base_url(): string {

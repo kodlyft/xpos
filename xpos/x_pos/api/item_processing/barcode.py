@@ -9,6 +9,30 @@ def get_scale_barcode_settings():
 	return frappe.get_cached_doc("Scale Barcode Settings")
 
 
+SCALE_LABEL_FIELDS = (
+	"prefix_included_or_not",
+	"no_of_prefix_characters",
+	"item_code_starting_digit",
+	"item_code_total_digits",
+	"weight_starting_digit",
+	"weight_total_digits",
+	"weight_decimals",
+	"price_included_in_barcode_or_not",
+	"price_starting_digit",
+	"price_total_digit",
+	"price_decimals",
+)
+
+
+def get_scale_label_layout(settings) -> dict[str, Any]:
+	"""The scale label layout the till reads labels with when the server cannot be reached."""
+	if not settings:
+		return {}
+	layout: dict[str, Any] = {field: cint(settings.get(field)) for field in SCALE_LABEL_FIELDS}
+	layout["prefix"] = cstr(settings.get("prefix") or "").strip()
+	return layout
+
+
 def extract_numeric_segment(barcode: str, start: int, length: int, decimals: int = 0):
 	"""Extract a numeric value from ``barcode`` using 1-indexed ``start`` and ``length``."""
 
