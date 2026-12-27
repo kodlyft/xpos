@@ -115,6 +115,7 @@
 </template>
 
 <script setup lang="ts">
+import { localDate } from "@/utils/datetime";
 import { PageHeader } from "@/components/ui/page";
 import { ref, onMounted, onUnmounted, watch, nextTick, type ComponentPublicInstance } from "vue";
 import { usePosStore } from "@/stores/posStore";
@@ -254,7 +255,7 @@ onUnmounted(() => {
 
 function formatDate(date: string) {
 	if (!date) return "";
-	return new Date(date).toLocaleDateString(undefined, {
+	return localDate(date).toLocaleDateString(undefined, {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

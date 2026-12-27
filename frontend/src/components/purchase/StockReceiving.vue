@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { localDate, nowDate } from "@/utils/datetime";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import {
@@ -70,7 +71,7 @@ const canSubmit = computed(
 const needsLeaveGuard = computed(() => !!store.transfer && store.dirty);
 
 function formatDate(d: string): string {
-	return d ? new Date(d).toLocaleDateString() : "";
+	return d ? localDate(d).toLocaleDateString() : "";
 }
 
 function onSearch(): void {
@@ -447,7 +448,7 @@ onBeforeUnmount(() => {
 								v-model="store.header.posting_date"
 								mode="date"
 								:clearable="false"
-								:max-date="new Date().toISOString().slice(0, 10)"
+								:max-date="nowDate()"
 								@change="store.touch()"
 							/>
 						</div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { localDate } from "@/utils/datetime";
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { usePurchaseStore } from "@/stores/purchaseStore";
@@ -81,7 +82,7 @@ function editSubmittedOrder(order: PurchaseOrder): void {
 
 function formatDate(date: string): string {
 	if (!date) return "-";
-	return new Date(date).toLocaleDateString();
+	return localDate(date).toLocaleDateString();
 }
 
 function statusVariant(
