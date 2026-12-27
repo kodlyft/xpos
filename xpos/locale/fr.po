@@ -4750,6 +4750,10 @@ msgstr "Type de document non valide pour la recherche de retours"
 msgid "Invalid invoice type."
 msgstr "Type de facture non valide."
 
+#: frontend/src/stores/authStore.ts:100
+msgid "Invalid login credentials"
+msgstr "Identifiants de connexion invalides"
+
 #: frontend/src/components/cart/CartSummary.vue:986
 msgid "Invalid or expired coupon code"
 msgstr "Code de coupon non valide ou expiré"

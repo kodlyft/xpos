@@ -4756,6 +4756,10 @@ msgstr ""
 msgid "Invalid invoice type."
 msgstr ""
 
+#: frontend/src/stores/authStore.ts:100
+msgid "Invalid login credentials"
+msgstr ""
+
 #: frontend/src/components/cart/CartSummary.vue:986
 msgid "Invalid or expired coupon code"
 msgstr ""

@@ -80,7 +80,7 @@ function extractErrorMessage(data: Record<string, unknown>, status: number, trac
 	}
 
 	if (typeof data.message === "string" && data.message.trim() && !data.message.includes("Traceback")) {
-		return stripHtml(data.message);
+		return __(stripHtml(data.message));
 	}
 
 	const fromTraceback = messageFromTraceback(traceback);

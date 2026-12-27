@@ -3184,6 +3184,10 @@ msgstr "واپسی کی تلاش کے لیے غلط doctype"
 msgid "Invalid invoice type."
 msgstr ""
 
+#: frontend/src/stores/authStore.ts:100
+msgid "Invalid login credentials"
+msgstr "لاگ ان کی تفصیلات درست نہیں ہیں"
+
 #: xpos/x_pos/api/utilities.py:790
 msgid "Invalid language code"
 msgstr "غلط زبان کا کوڈ"

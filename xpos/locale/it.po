@@ -3184,6 +3184,10 @@ msgstr ""
 msgid "Invalid invoice type."
 msgstr ""
 
+#: frontend/src/stores/authStore.ts:100
+msgid "Invalid login credentials"
+msgstr ""
+
 #: xpos/x_pos/api/utilities.py:790
 msgid "Invalid language code"
 msgstr ""
