@@ -2,6 +2,8 @@ import { defineStore } from "pinia";
 import { hasGiftCardActivity } from "@/services/giftCards";
 import { ref, computed } from "vue";
 import { call, showSuccess, showError, showInfo } from "@/services/api";
+import { isNetworkError } from "@/utils";
+import { isElectron } from "@/services/electronBridge";
 import { usePosStore } from "@/stores/posStore";
 import {
 	addPendingInvoice,
@@ -253,6 +255,17 @@ export const useOfflineStore = defineStore("offline", () => {
 		if (offlineModeEnabled.value && pendingCount.value > 0) {
 			syncPendingInvoices();
 		}
+		syncPendingPurchaseOrders();
+	}
+
+	async function syncPendingPurchaseOrders(): Promise<void> {
+		if (isElectron()) return;
+		try {
+			const { usePurchaseStore } = await import("@/stores/purchaseStore");
+			await usePurchaseStore().syncPendingPurchases();
+		} catch (error) {
+			console.warn("[XPOS Sync] Failed to sync purchase orders:", error);
+		}
 	}
 
 	function handleOffline() {
@@ -438,6 +451,11 @@ export const useOfflineStore = defineStore("offline", () => {
 					}
 					synced++;
 				} catch (error: unknown) {
+					if (isNetworkError(error)) {
+						invoice.status = "pending";
+						if (invoice.id) await updatePendingInvoice(invoice.id, { status: "pending" });
+						break;
+					}
 					invoice.error = error instanceof Error ? error.message : String(error);
 
 					if (isStockRejection(error)) {
@@ -535,6 +553,13 @@ export const useOfflineStore = defineStore("offline", () => {
 			showSuccess(__("Invoice synced successfully"));
 			return true;
 		} catch (error: unknown) {
+			if (isNetworkError(error)) {
+				invoice.status = "pending";
+				await updatePendingInvoice(invoice.id!, { status: "pending" });
+				await loadPendingInvoices();
+				showError(__("The server cannot be reached. The sale stays queued."));
+				return false;
+			}
 			invoice.error = error instanceof Error ? error.message : String(error);
 
 			if (isStockRejection(error)) {
@@ -619,9 +644,23 @@ export const useOfflineStore = defineStore("offline", () => {
 				console.warn("[XPOS Sync] Failed to sync customers:", err);
 			});
 
+			if (
+				!isElectron() &&
+				posStore.useOfflineMode &&
+				(posStore.posProfile as { allow_purchase_order?: number } | null)?.allow_purchase_order
+			) {
+				const { usePurchaseStore } = await import("@/stores/purchaseStore");
+				usePurchaseStore()
+					.cacheAllSuppliers()
+					.catch((err) => {
+						console.warn("[XPOS Sync] Failed to sync suppliers:", err);
+					});
+			}
+
 			if (pendingCount.value > 0) {
 				syncPendingInvoices();
 			}
+			syncPendingPurchaseOrders();
 		} catch (error) {
 			console.warn("[XPOS Sync] Background sync error:", error);
 		}

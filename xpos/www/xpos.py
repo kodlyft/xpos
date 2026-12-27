@@ -14,6 +14,8 @@ def get_context(context):
 	# only until something else (the desk in another tab) creates the session's real token; after
 	# that every POST from this page fails with CSRFTokenError.
 	context.csrf_token = get_csrf_token() if frappe.session.user != "Guest" else ""
+	if frappe.session.user != "Guest":
+		frappe.local.response_headers["X-XPOS-Session"] = "user"
 	context.app_name = "X POS"
 	context.lang = frappe.local.lang
 	context.layout_direction = "rtl" if frappe.local.lang in RTL_LANGUAGES else "ltr"

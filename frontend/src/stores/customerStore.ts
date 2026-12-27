@@ -2,7 +2,12 @@ import { defineStore } from "pinia";
 import { ref, computed, type ComputedRef } from "vue";
 import { call } from "@/services/api";
 import { usePosStore } from "@/stores/posStore";
-import { cacheCustomers, getCachedCustomers, searchCachedCustomers } from "@/services/dbBridge";
+import {
+	cacheCustomers,
+	getCachedCustomers,
+	searchCachedCustomers,
+	upsertCustomers,
+} from "@/services/dbBridge";
 import type {
 	Customer,
 	CustomerAddress,
@@ -56,7 +61,7 @@ export const useCustomerStore = defineStore("customers", () => {
 				customers.value = result || [];
 				if (customers.value.length > 0 && usePosStore().useOfflineMode) {
 					try {
-						await cacheCustomers(customers.value);
+						await upsertCustomers(result as unknown as Record<string, unknown>[]);
 					} catch (error) {
 						console.warn("[XPOS Offline] Failed to cache customers:", error);
 					}
@@ -94,6 +99,17 @@ export const useCustomerStore = defineStore("customers", () => {
 
 			if (result && result.length > 0) {
 				await cacheCustomers(result);
+			}
+
+			const defaultCustomer = usePosStore().defaultCustomer;
+			if (defaultCustomer && !result?.some((c) => c.name === defaultCustomer)) {
+				const matches = await call<Customer[]>("xpos.api.customers.get_customers", {
+					search_term: defaultCustomer,
+					pos_profile: posProfile || "",
+					limit: 20,
+				});
+				const match = matches?.filter((c) => c.name === defaultCustomer) ?? [];
+				if (match.length) await upsertCustomers(match as unknown as Record<string, unknown>[]);
 			}
 		} catch (error) {
 			console.warn("[XPOS Offline] Failed to pre-cache customers:", error);

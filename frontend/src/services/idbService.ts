@@ -237,7 +237,12 @@ export async function searchCachedItems(
 				const value = record[field];
 				return typeof value === "string" && value.toLowerCase().includes(lower);
 			});
-			return matchesField || (!!item.barcode && item.barcode.toLowerCase().includes(lower));
+			const barcodes = Array.isArray(item.barcodes) ? (item.barcodes as { barcode?: string }[]) : [];
+			return (
+				matchesField ||
+				(!!item.barcode && item.barcode.toLowerCase().includes(lower)) ||
+				barcodes.some((b) => !!b.barcode && b.barcode.toLowerCase().includes(lower))
+			);
 		});
 	}
 

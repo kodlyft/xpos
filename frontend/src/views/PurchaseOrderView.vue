@@ -237,6 +237,7 @@ const poColumns = computed<TableColumn[]>(() => [
 		link: {
 			doctype: "Item",
 			labelField: "item_name",
+			offlineSearch: purchaseStore.offlineItemOptions,
 		},
 		placeholder: "Select item...",
 	},
@@ -402,6 +403,7 @@ onMounted(() => {
 							<Autocomplete
 								v-model="purchaseStore.selectedSupplierName"
 								doctype="Supplier"
+								:offline-search="purchaseStore.offlineSupplierOptions"
 								class="h-8 text-sm"
 							/>
 						</div>

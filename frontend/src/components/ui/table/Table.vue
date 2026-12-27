@@ -930,6 +930,7 @@ function handleTableKeyDown(event: KeyboardEvent): void {
 									@select="(opt: AutocompleteOption) => onLinkSelect(rowIndex, col, opt)"
 									:doctype="col.link.doctype"
 									:label-field="col.link.labelField || 'name'"
+									:offline-search="col.link.offlineSearch"
 									:filters="getLinkFilters(col, row, rowIndex)"
 									:placeholder="
 										col.placeholder
@@ -1261,6 +1262,7 @@ function handleTableKeyDown(event: KeyboardEvent): void {
 									@select="(opt: AutocompleteOption) => onEditorLinkSelect(col, opt)"
 									:doctype="col.link.doctype"
 									:label-field="col.link.labelField || 'name'"
+									:offline-search="col.link.offlineSearch"
 									:filters="getLinkFilters(col, editorRowData, editorRowIndex)"
 									:placeholder="`Search ${col.link.doctype}...`"
 								/>

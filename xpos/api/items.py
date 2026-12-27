@@ -54,6 +54,7 @@ def get_pos_items(
 	page_length: int = 40,
 	include_templates: bool = False,
 	include_uoms: bool = False,
+	include_barcodes: bool = False,
 ):
 	pos = frappe.get_cached_doc("POS Profile", pos_profile)
 	warehouse = pos.warehouse
@@ -195,6 +196,21 @@ def get_pos_items(
 			)
 		for item in items:
 			item.uoms = uom_map.get(item.item_code, [])
+
+	if cint(include_barcodes) and items:
+		barcode_rows = frappe.get_all(
+			"Item Barcode",
+			filters={"parent": ["in", [item.item_code for item in items]], "parenttype": "Item"},
+			fields=["parent as item_code", "barcode", "uom"],
+			order_by="parent asc, idx asc",
+		)
+		barcode_map: dict[str, list] = {}
+		for row in barcode_rows:
+			barcode_map.setdefault(row.item_code, []).append({"barcode": row.barcode, "uom": row.uom})
+		for item in items:
+			item.barcodes = barcode_map.get(item.item_code, [])
+			if item.barcodes:
+				item.barcode = item.barcodes[0]["barcode"]
 
 	return items
 

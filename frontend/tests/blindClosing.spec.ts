@@ -9,6 +9,14 @@ import { flushPromises, mount } from "@vue/test-utils";
 
 vi.mock("@/services/api", () => ({ call: vi.fn(), showError: vi.fn(), showSuccess: vi.fn() }));
 vi.mock("@/services/userRights", () => ({ hasPermission: () => true }));
+vi.mock("@/stores/offlineStore", () => ({
+	useOfflineStore: () => ({
+		isSyncing: false,
+		pendingInvoices: [],
+		syncPendingInvoices: async () => {},
+		loadPendingInvoices: async () => {},
+	}),
+}));
 
 const closeShift = vi.hoisted(() => vi.fn());
 const summary = { value: {} as Record<string, unknown> };

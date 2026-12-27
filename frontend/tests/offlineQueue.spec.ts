@@ -110,6 +110,24 @@ beforeEach(() => {
 });
 
 describe("offline queue sync", () => {
+	it("never gives up a sale while the server cannot be reached", async () => {
+		db.rows = [queued(), { ...queued(), id: 2, local_id: "inv_second" }];
+		call.mockRejectedValue(new Error("__offline__"));
+		const store = useOfflineStore();
+		for (let attempt = 0; attempt < 4; attempt++) await store.syncPendingInvoices();
+
+		expect(call).toHaveBeenCalledTimes(4);
+		expect(db.rows.map((r) => [r.status, r.retry_count])).toEqual([
+			["pending", 0],
+			["pending", 0],
+		]);
+
+		call.mockReset();
+		call.mockResolvedValue({ name: "ACC-SINV-9", status: "Paid" });
+		await store.syncPendingInvoices();
+		expect(db.rows).toHaveLength(0);
+	});
+
 	it("removes the entry only for a finished invoice", async () => {
 		call.mockResolvedValue({ name: "ACC-SINV-1", status: "Paid" });
 		await useOfflineStore().syncPendingInvoices();
@@ -166,7 +184,8 @@ describe("offline queue sync", () => {
 			.mockResolvedValueOnce({ name: "ACC-SINV-3", status: "Paid" });
 		const store = useOfflineStore();
 		await store.syncPendingInvoices();
-		expect(db.rows[0].status).toBe("failed");
+		expect(db.rows[0].status).toBe("pending");
+		expect(db.rows[0].retry_count).toBe(0);
 
 		await store.syncPendingInvoices();
 		expect(fetchMock).toHaveBeenCalledTimes(1);

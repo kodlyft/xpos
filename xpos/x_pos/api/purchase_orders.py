@@ -6,7 +6,7 @@ import json
 import frappe
 from erpnext.accounts.party import get_party_account
 from frappe import _
-from frappe.utils import cint, flt, getdate, nowdate
+from frappe.utils import cint, cstr, flt, getdate, nowdate
 
 from xpos.api.profile_rules import get_line_rate
 from xpos.api.profiles import resolve_pos_profile
@@ -497,11 +497,36 @@ def _create_payment_entry(
 	return created_payments
 
 
+def existing_purchase_order_response(purchase_order: str) -> dict:
+	"""What create_purchase_order answered for an order the till already sent."""
+
+	def linked(doctype: str) -> str | None:
+		rows = frappe.get_all(
+			f"{doctype} Item",
+			filters={"purchase_order": purchase_order, "docstatus": ["<", 2], "parenttype": doctype},
+			pluck="parent",
+			limit=1,
+		)
+		return rows[0] if rows else None
+
+	return {
+		"purchase_order": purchase_order,
+		"purchase_receipt": linked("Purchase Receipt"),
+		"purchase_invoice": linked("Purchase Invoice"),
+	}
+
+
 @frappe.whitelist()
 def create_purchase_order(data: str | dict) -> dict:
 	payload = json.loads(data) if isinstance(data, str) else data
 	profile = resolve_pos_profile(payload.get("pos_profile")).as_dict()
 	ensure_allowed(profile, "allow_purchase_order", _("Purchase orders"))
+
+	local_id = cstr(payload.get("local_id")).strip() or None
+	if local_id:
+		existing = frappe.db.get_value("Purchase Order", {"xpos_local_id": local_id}, "name")
+		if existing:
+			return existing_purchase_order_response(existing)
 
 	receive_now = cint(payload.get("receive"))
 	if receive_now:
@@ -553,6 +578,7 @@ def create_purchase_order(data: str | dict) -> dict:
 			"schedule_date": schedule_date,
 			"currency": supplier_currency,
 			"buying_price_list": buying_price_list,
+			"xpos_local_id": local_id,
 		}
 	)
 
@@ -631,7 +657,13 @@ def create_purchase_order(data: str | dict) -> dict:
 
 	po_doc.flags.ignore_permissions = True
 	frappe.flags.ignore_account_permission = True
-	po_doc.save()
+	try:
+		po_doc.save()
+	except frappe.DuplicateEntryError:
+		existing = local_id and frappe.db.get_value("Purchase Order", {"xpos_local_id": local_id}, "name")
+		if not existing:
+			raise
+		return existing_purchase_order_response(existing)
 
 	try:
 		if cint(payload.get("submit", 1)):

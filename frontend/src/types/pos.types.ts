@@ -1015,6 +1015,7 @@ export interface PurchaseInvoice {
 }
 
 export interface PurchaseOrderData {
+	local_id?: string;
 	pos_profile?: string;
 	supplier: string;
 	company?: string;

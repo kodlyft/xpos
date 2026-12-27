@@ -29,7 +29,7 @@ When a shift is opened with offline mode enabled, the following data is pre-load
 
 ### Items
 - All items accessible by the POS Profile are batch-loaded (200 at a time)
-- Cached data includes: item code, name, price, group, barcodes, images, tax templates
+- Cached data includes: item code, name, price, group, every barcode with its unit, units of measure, images, tax templates
 - Items are indexed for fast search by name, code, group, and barcode
 
 ### Stock Levels
@@ -37,9 +37,13 @@ When a shift is opened with offline mode enabled, the following data is pre-load
 - Cached per warehouse and item code
 
 ### Customers
-- Up to 1,000 customers are pre-cached
+- Up to 1,000 customers are pre-cached, and the profile's default customer is always among them
 - Indexed by name, phone, and email
 - Supports offline customer search
+- A customer search adds what it finds to the saved list; it never removes the other customers
+
+### Suppliers
+- When the profile allows purchase orders, every supplier is saved in the periodic sync
 
 ### Item Groups
 - Complete item group hierarchy is cached
@@ -72,6 +76,11 @@ The app stores offline data in your browser with dedicated storage for:
 
 ## Offline Capabilities
 
+### Opening the Till
+- After the till was opened once while online, reloading `/xpos/pos` without internet opens it from the device
+- It opens for the user who was signed in, with that user's own open shift. A shift saved by another user is never opened
+- Signing out deletes the saved copy of the page, and so does a session that the server ended
+
 ### Item Browsing
 - Items are served from the local IndexedDB cache
 - Search by name, code, group, and barcode works offline
@@ -80,8 +89,8 @@ The app stores offline data in your browser with dedicated storage for:
 
 ### Barcode Scanning
 - Barcode lookups fall back to the cached item database
-- Supports item code matching and barcode field matching
-- Scale barcodes are parsed locally
+- Any barcode of an item is found, in the unit that barcode is for
+- Scale labels are read on the device with the layout from **Scale Barcode Settings**, so a weighed item is added with its weight
 
 ### Customer Search
 - Customer search uses the cached customer list
@@ -101,9 +110,10 @@ The app stores offline data in your browser with dedicated storage for:
 - **Exception:** sales that sell or spend a [gift card](29-gift-cards.md) are never saved offline. They need a live connection, and the server refuses any that arrive late through the sync queue
 
 ### Purchase Orders
-- Purchase orders can be created offline
+- Purchase orders can be created offline, also when the server cannot be reached
+- The supplier field and the item column search the saved suppliers and items while the server cannot be reached
 - Saved to the `pendingPurchases` queue
-- Synced when connectivity returns
+- Synced when connectivity returns and in the periodic sync. Each order carries its own id, so an order whose answer was lost is never created twice
 
 ---
 
@@ -113,10 +123,12 @@ The app stores offline data in your browser with dedicated storage for:
 - Every **5 minutes**, the system performs a background sync cycle:
   - Refreshes the item cache with any new/updated items
   - Refreshes the customer cache
-  - Attempts to sync pending invoices
+  - Refreshes the supplier cache when the profile allows purchase orders
+  - Attempts to sync pending invoices and purchase orders
 
 ### Online/Offline Detection
 - The app monitors network connectivity via browser events
+- A server that answers **502** or **504** (for example while it restarts behind nginx) counts as offline: the sale is saved to the queue instead of being refused
 - **Online event**: Triggers immediate sync of all pending data
 - **Offline event**: Activates offline mode, shows toast notification
 - Visual indicators show current connectivity status
@@ -129,14 +141,14 @@ The app stores offline data in your browser with dedicated storage for:
 5. If the server's current prices differ from the prices charged offline, nothing is posted and the entry becomes **Price review**. In the Offline Pending panel the cashier posts it at the new prices, or keeps the charged prices (needs *Allow Change Price*); both resubmit with the same sale id
 6. A sale that needs the local FBR service keeps its server draft and sale id. The queue asks the local service for the number and finalizes the draft; a number already issued is reused, never requested twice. If FBR or the local service may have recorded the sale without answering, the entry becomes **FBR check**: it is never retried on its own. A user with **Resolve FBR Check** looks the sale id up in FBR's records and records what they found: the fiscal number shown there, or that it is not there. The queue then sends the same sale again; the server reuses the recorded number, or sends it to FBR once more only after "not there". A cashier without that permission can only press **Check again** after a supervisor records the check
 7. On failure: status changes to "failed", error details are stored
-8. Retry logic: up to **3 retries** per invoice
+8. Retry logic: up to **3 retries** per invoice. An attempt while the server cannot be reached is not counted; the sale stays **pending**
 
 ### Status Tracking
 Pending invoices progress through states:
 - **pending** - Awaiting sync
 - **syncing** - Currently being submitted
 - **failed** - Submission failed (with error details)
-- **needs_review** - Held for price review (nothi\ng was posted)
+- **needs_review** - Held for price review (nothing was posted)
 - **fiscal_uncertain** - FBR check: FBR may hold the sale. The server keeps the attempt in its fiscal ledger, and a draft too unless the sale spends customer credit
 
 ---
@@ -193,7 +205,7 @@ When connectivity returns:
 | Offers/promotions | Uses cached offers (new offers won't appear until sync) |
 | External payment verification | Requires connectivity |
 | Order history | Only online orders visible in history |
-| Shift closing | Requires connectivity to close the shift |
+| Shift closing | Requires connectivity. Sales still waiting on the device are sent first, see [Shift Management](02-shift-management.md) |
 
 ---
 

@@ -249,7 +249,7 @@
 						variant="destructive"
 						class="font-bold"
 						:disabled="isClosing"
-						@click="handleCloseShift"
+						@click="handleCloseShift()"
 					>
 						<template v-if="isClosing">
 							<Loader2 class="w-4 h-4 animate-spin" />
@@ -261,11 +261,29 @@
 			</DialogFooter>
 		</DialogScrollContent>
 	</Dialog>
+	<ConfirmDialog
+		:open="refusedSales > 0"
+		:title="__('Close the shift anyway?')"
+		:description="
+			__(
+				'The server refused {0} sale(s) of this shift. They are not in the shift totals and stay in the pending list.',
+				[String(refusedSales)],
+			)
+		"
+		:confirm-label="__('Close Shift')"
+		variant="destructive"
+		@confirm="confirmCloseWithRefused"
+		@cancel="refusedSales = 0"
+	/>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import { usePosStore } from "@/stores/posStore";
+import { useOfflineStore } from "@/stores/offlineStore";
+import { isElectron } from "@/services/electronBridge";
+import type { InvoiceData } from "@/types/pos.types";
+import ConfirmDialog from "@/components/dialogs/ConfirmDialog.vue";
 import { useMoney } from "@/composables/useMoney";
 import { showSuccess, showError } from "@/services/api";
 import { hasPermission } from "@/services/userRights";
@@ -316,6 +334,7 @@ const shiftClosed = ref(false);
 const closedShiftName = ref("");
 const summary = ref<ClosingSummary | null>(null);
 const closingDetails = ref<ClosingDetail[]>([]);
+const refusedSales = ref(0);
 
 const blind = computed(() => !!summary.value?.blind_closing);
 
@@ -393,7 +412,44 @@ function calculateDifference(index: number) {
 	detail.difference = roundFor(detail.currency, (detail.closing_amount || 0) - detail.expected_amount);
 }
 
-async function handleCloseShift() {
+async function queuedSalesAllowClosing(acceptRefused: boolean): Promise<boolean> {
+	if (isElectron()) return true;
+	const offlineStore = useOfflineStore();
+	for (let waited = 0; offlineStore.isSyncing && waited < 150; waited++) {
+		await new Promise((resolve) => setTimeout(resolve, 200));
+	}
+	await offlineStore.syncPendingInvoices();
+	await offlineStore.loadPendingInvoices();
+
+	const shift = posStore.posOpeningShift?.name;
+	const ofShift = offlineStore.pendingInvoices.filter((invoice) => {
+		const data = invoice.data as Partial<InvoiceData> & { is_draft?: boolean };
+		return !data?.is_draft && (!data?.pos_opening_shift || data.pos_opening_shift === shift);
+	});
+	const waiting = ofShift.filter((invoice) => invoice.status !== "dead_letter").length;
+	if (waiting) {
+		showError(
+			__(
+				"{0} sale(s) of this shift are still waiting to be sent. Connect to the server, then close the shift.",
+				[String(waiting)],
+			),
+		);
+		return false;
+	}
+	const refused = ofShift.length - waiting;
+	if (refused && !acceptRefused) {
+		refusedSales.value = refused;
+		return false;
+	}
+	return true;
+}
+
+function confirmCloseWithRefused() {
+	refusedSales.value = 0;
+	handleCloseShift(true);
+}
+
+async function handleCloseShift(acceptRefused = false) {
 	if (isClosing.value) return;
 	if (!hasPermission("close_shift")) {
 		showError(__("Only a Supervisor can close a shift."));
@@ -407,6 +463,7 @@ async function handleCloseShift() {
 	isClosing.value = true;
 
 	try {
+		if (!(await queuedSalesAllowClosing(acceptRefused))) return;
 		const result = (await posStore.closeShift(closingDetails.value)) as { name?: string } | undefined;
 		closedShiftName.value = result?.name || "";
 		shiftClosed.value = true;

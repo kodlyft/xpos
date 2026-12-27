@@ -24,6 +24,7 @@ import type {
 	BundleComponent,
 } from "@/types/pos.types";
 import { isOnline } from "@/utils";
+import { parseScaleBarcode, type ScaleBarcodeSettings } from "@/utils/scaleBarcode";
 
 interface ItemGroupsResult {
 	groups: ItemGroup[];
@@ -75,6 +76,8 @@ export const useItemStore = defineStore("items", () => {
 					item_group: "",
 					start,
 					page_length: batchSize,
+					include_uoms: true,
+					include_barcodes: true,
 				});
 				allItems = [...allItems, ...batch];
 				start += batchSize;
@@ -306,15 +309,7 @@ export const useItemStore = defineStore("items", () => {
 			}
 
 			if (!isOnline()) {
-				const cached = await idbGetCachedItems();
-				const lower = barcode.toLowerCase();
-				return (
-					cached.find(
-						(i) =>
-							(i.barcode && i.barcode.toLowerCase() === lower) ||
-							i.item_code.toLowerCase() === lower,
-					) || null
-				);
+				return await findSavedItemByBarcode(barcode);
 			}
 
 			const result = await call<POSItem | null>("xpos.api.items.search_barcode", {
@@ -324,21 +319,80 @@ export const useItemStore = defineStore("items", () => {
 			return result;
 		} catch (error) {
 			try {
-				const cached = await idbGetCachedItems();
-				const lower = barcode.toLowerCase();
-				return (
-					cached.find(
-						(i) =>
-							(i.barcode && i.barcode.toLowerCase() === lower) ||
-							i.item_code.toLowerCase() === lower,
-					) || null
-				);
+				return await findSavedItemByBarcode(barcode);
 			} catch {
 				/* ignore */
 			}
 			console.error("Error searching barcode:", error);
 			return null;
 		}
+	}
+
+	async function findSavedItemByBarcode(barcode: string): Promise<POSItem | null> {
+		const cached = await idbGetCachedItems();
+		const code = barcode.trim();
+		const lower = code.toLowerCase();
+
+		const scanned = (item: POSItem, matched: string, uom?: string | null): POSItem => {
+			const factor = savedConversionFactor(item, uom);
+			return {
+				...item,
+				barcode: matched,
+				uom: factor ? uom || item.stock_uom : item.stock_uom,
+				rate: (Number(item.rate) || 0) * (factor || 1),
+			};
+		};
+
+		for (const item of cached) {
+			const row = savedBarcodes(item).find((b) => b.barcode.toLowerCase() === lower);
+			if (row) return scanned(item, row.barcode, row.uom);
+		}
+		const byCode = cached.find((i) => i.item_code.toLowerCase() === lower);
+		if (byCode) return scanned(byCode, code);
+
+		const label = parseScaleBarcode(code, window.xpos?.boot?.xpos_scale_barcode as ScaleBarcodeSettings);
+		if (!label) return null;
+		let item = cached.find((i) => i.item_code === label.item_code);
+		let uom: string | null | undefined;
+		if (!item) {
+			for (const candidate of cached) {
+				const row = savedBarcodes(candidate).find((b) => b.barcode === label.item_code);
+				if (row) {
+					item = candidate;
+					uom = row.uom;
+					break;
+				}
+			}
+		}
+		if (!item) return null;
+
+		const line = scanned(item, code, uom);
+		const qty = Number(label.qty) || 0;
+		return {
+			...line,
+			qty,
+			is_scale_barcode: true,
+			rate: label.price !== undefined && qty ? label.price / qty : line.rate,
+		};
+	}
+
+	function savedBarcodes(item: POSItem): { barcode: string; uom?: string | null }[] {
+		const rows = Array.isArray(item.barcodes)
+			? (item.barcodes as { barcode: string; uom?: string | null }[])
+			: [];
+		if (item.barcode && !rows.some((b) => b.barcode === item.barcode)) {
+			return [...rows, { barcode: String(item.barcode) }];
+		}
+		return rows.filter((b) => b.barcode);
+	}
+
+	function savedConversionFactor(item: POSItem, uom?: string | null): number | null {
+		if (!uom || uom === item.stock_uom) return 1;
+		const rows = Array.isArray(item.uoms)
+			? (item.uoms as { uom: string; conversion_factor: number }[])
+			: [];
+		const factor = Number(rows.find((u) => u.uom === uom)?.conversion_factor);
+		return factor > 0 ? factor : null;
 	}
 
 	async function fetchItemDetail(

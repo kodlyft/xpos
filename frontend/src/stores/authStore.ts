@@ -7,6 +7,34 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { isOnline, isNetworkError } from "@/utils";
 
+const PAGE_CACHE = "xpos-html-cache";
+
+function bootUser(): string {
+	const name = (window.xpos?.boot as { user?: { name?: string } } | undefined)?.user?.name || "";
+	return name === "Guest" ? "" : name;
+}
+
+async function keepSignedInPage(): Promise<void> {
+	if (isElectron() || typeof caches === "undefined") return;
+	try {
+		const response = await fetch("/xpos/", { credentials: "same-origin", cache: "no-store" });
+		if (response.ok && response.headers.get("X-XPOS-Session") === "user") {
+			await (await caches.open(PAGE_CACHE)).put("/xpos/", response);
+		}
+	} catch (err) {
+		console.warn("Could not save the page for offline use:", err);
+	}
+}
+
+async function forgetSavedPage(): Promise<void> {
+	if (isElectron() || typeof caches === "undefined") return;
+	try {
+		await caches.delete(PAGE_CACHE);
+	} catch (err) {
+		console.warn("Could not delete the saved page:", err);
+	}
+}
+
 function friendlyMessage(err: unknown, fallback: string): string {
 	if (isNetworkError(err)) return "Cannot reach the server. Check your connection and try again.";
 	const message = err instanceof Error ? err.message : "";
@@ -47,6 +75,7 @@ export const useAuthStore = defineStore("auth", () => {
 			if (!response) {
 				isAuthenticated.value = false;
 				user.value = null;
+				await forgetSavedPage();
 				return false;
 			}
 			const loggedUser = response as string;
@@ -69,10 +98,25 @@ export const useAuthStore = defineStore("auth", () => {
 
 			isAuthenticated.value = false;
 			user.value = null;
+			await forgetSavedPage();
 			return false;
 		} catch (err) {
 			console.error("Auth check failed:", err);
 			if (isAuthenticated.value && !isOnline()) {
+				return true;
+			}
+			const savedUser = isNetworkError(err) ? bootUser() : "";
+			if (savedUser) {
+				const info = xpos?.boot?.user_info?.[savedUser] as Record<string, string> | undefined;
+				isAuthenticated.value = true;
+				isOfflineAuth.value = false;
+				user.value = {
+					user: savedUser,
+					user_email: info?.user_email || savedUser,
+					user_fullname: info?.user_fullname || savedUser,
+					image: info?.image || "",
+				};
+				await loadPermissions(savedUser);
 				return true;
 			}
 			isAuthenticated.value = false;
@@ -138,6 +182,7 @@ export const useAuthStore = defineStore("auth", () => {
 			};
 
 			await loadPermissions(username);
+			void keepSignedInPage();
 			return true;
 		} catch (err) {
 			console.error("Login failed:", err);
@@ -223,6 +268,7 @@ export const useAuthStore = defineStore("auth", () => {
 			if (!isOfflineAuth.value) {
 				await call("logout");
 			}
+			await forgetSavedPage();
 
 			isAuthenticated.value = false;
 			isOfflineAuth.value = false;

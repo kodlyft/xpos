@@ -1027,6 +1027,12 @@ export async function getCachedPOSData(): Promise<unknown | null> {
 	return idb.getCachedPOSData();
 }
 
+export async function clearCachedPOSData(): Promise<void> {
+	if (isElectron()) return;
+	const idb = await import("./idbService");
+	await idb.deleteMeta("pos_complete_data");
+}
+
 export async function cacheOffers(posProfile: string, offers: unknown[]): Promise<void> {
 	if (isElectron()) {
 		await getDb().setMeta(`offers::${posProfile}`, JSON.stringify(offers));

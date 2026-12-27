@@ -5,6 +5,7 @@ import { Search, X, ChevronDown, Loader2, Check } from "lucide-vue-next";
 import { PopoverRoot, PopoverPortal, PopoverContent, PopoverAnchor } from "radix-vue";
 import { cn } from "@/lib/utils";
 import { call, getValue } from "@/services/api";
+import { isNetworkError } from "@/utils";
 
 export interface AutocompleteOption {
 	label: string;
@@ -40,6 +41,7 @@ const props = withDefaults(
 		openOnFocus?: boolean;
 		compact?: boolean;
 		tableNavigation?: boolean;
+		offlineSearch?: (text: string) => Promise<AutocompleteOption[]>;
 	}>(),
 	{
 		placeholder: "Search or select...",
@@ -189,8 +191,12 @@ async function resolveLinkLabel(value: string) {
 		const maybeMessage = response as { message?: Record<string, unknown> };
 		const row = maybeMessage?.message ?? (response as Record<string, unknown>);
 		resolvedLabel.value = String(row?.[props.labelField!] ?? value);
-	} catch {
+	} catch (error) {
 		resolvedLabel.value = value;
+		if (props.offlineSearch && isNetworkError(error)) {
+			const saved = (await props.offlineSearch(value).catch(() => [])).find((o) => o.value === value);
+			if (saved) resolvedLabel.value = saved.description ?? saved.label ?? value;
+		}
 	}
 }
 
@@ -237,8 +243,11 @@ async function searchLink(text: string) {
 			ignore_user_permissions: props.ignoreUserPermissions,
 		});
 		linkOptions.value = normalizeLinkResponse(response ?? []);
-	} catch {
-		linkOptions.value = [];
+	} catch (error) {
+		linkOptions.value =
+			props.offlineSearch && isNetworkError(error)
+				? await props.offlineSearch(trimmed).catch(() => [])
+				: [];
 	} finally {
 		linkLoading.value = false;
 	}
