@@ -152,6 +152,7 @@
 </template>
 
 <script setup lang="ts">
+import { localDate } from "@/utils/datetime";
 import { ref, onMounted } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
@@ -250,7 +251,7 @@ function localStatusVariant(
 
 function formatDateTime(value: string): string {
 	if (!value) return "";
-	const d = new Date(value);
+	const d = localDate(value);
 	if (Number.isNaN(d.getTime())) return "";
 	return d.toLocaleString(undefined, {
 		month: "short",
@@ -277,7 +278,7 @@ async function viewOrder(order: Invoice) {
 
 function formatDate(date: string) {
 	if (!date) return "";
-	return new Date(date).toLocaleDateString(undefined, {
+	return localDate(date).toLocaleDateString(undefined, {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

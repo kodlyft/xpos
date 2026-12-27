@@ -1,3 +1,4 @@
+import { localDate } from "@/utils/datetime";
 import { call } from "@/services/api";
 import { __ } from "@/lib/utils";
 import { hasPermission, type PosPermissions } from "@/services/userRights";
@@ -492,7 +493,7 @@ function columnCurrency(column: ReportColumn): string {
 
 function formatReportDateTime(value: unknown): string {
 	if (!value) return "-";
-	const date = new Date(String(value));
+	const date = localDate(String(value));
 	if (Number.isNaN(date.getTime())) return String(value);
 	return new Intl.DateTimeFormat(undefined, {
 		year: "numeric",
@@ -533,7 +534,7 @@ export function formatReportCell(column: ReportColumn, value: unknown, currency 
 		case "Check":
 			return value ? __("Yes") : __("No");
 		case "Date": {
-			const date = new Date(String(value));
+			const date = localDate(String(value));
 			if (Number.isNaN(date.getTime())) return String(value);
 			return new Intl.DateTimeFormat(undefined, {
 				year: "numeric",

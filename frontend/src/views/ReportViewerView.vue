@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nowDate } from "@/utils/datetime";
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -325,7 +326,7 @@ function exportCsv() {
 	const downloadUrl = URL.createObjectURL(blob);
 	const anchor = document.createElement("a");
 	anchor.href = downloadUrl;
-	anchor.download = `${slugify(activeReport.value?.title || "report")}-${new Date().toISOString().slice(0, 10)}.csv`;
+	anchor.download = `${slugify(activeReport.value?.title || "report")}-${nowDate()}.csv`;
 	anchor.style.display = "none";
 	document.body.appendChild(anchor);
 	anchor.click();

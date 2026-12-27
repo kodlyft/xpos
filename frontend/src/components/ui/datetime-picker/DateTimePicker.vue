@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nowDate } from "@/utils/datetime";
 import { computed, ref, watch, nextTick, type HTMLAttributes } from "vue";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, X } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
@@ -309,7 +310,7 @@ const calendarDays = computed((): CalendarDay[] => {
 		startDow = startDow === 0 ? 6 : startDow - 1;
 	}
 
-	const today = new Date().toISOString().slice(0, 10);
+	const today = nowDate();
 	const days: CalendarDay[] = [];
 
 	const prevMonthLast = new Date(year, month, 0).getDate();
@@ -524,7 +525,7 @@ function setNow() {
 	validationError.value = "";
 	const now = new Date();
 	if (props.mode !== "time") {
-		selectedDate.value = now.toISOString().slice(0, 10);
+		selectedDate.value = nowDate();
 		viewYear.value = now.getFullYear();
 		viewMonth.value = now.getMonth();
 	}
@@ -537,7 +538,7 @@ function setNow() {
 function setToday() {
 	validationError.value = "";
 	const now = new Date();
-	selectedDate.value = now.toISOString().slice(0, 10);
+	selectedDate.value = nowDate();
 	viewYear.value = now.getFullYear();
 	viewMonth.value = now.getMonth();
 	emitValue();

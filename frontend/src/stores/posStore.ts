@@ -1,3 +1,4 @@
+import { nowDate } from "@/utils/datetime";
 import { defineStore } from "pinia";
 import { ref, computed, watch } from "vue";
 import { call } from "@/services/api";
@@ -387,7 +388,7 @@ export const usePosStore = defineStore("pos", () => {
 					pos_profile: profileName,
 					company: companyName,
 					user: authStore.userName,
-					opening_date: new Date().toISOString().slice(0, 10),
+					opening_date: nowDate(),
 					opening_amounts: balanceDetails,
 				});
 				const result = (await window.electronAPI!.db.checkOpenShift(
