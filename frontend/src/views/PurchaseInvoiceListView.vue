@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { localDate } from "@/utils/datetime";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { useMoney } from "@/composables/useMoney";
@@ -43,7 +44,7 @@ function createNewInvoice(): void {
 
 function formatDate(date: string): string {
 	if (!date) return "-";
-	return new Date(date).toLocaleDateString();
+	return localDate(date).toLocaleDateString();
 }
 
 function statusVariant(

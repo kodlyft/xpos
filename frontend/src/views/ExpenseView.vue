@@ -105,6 +105,7 @@
 </template>
 
 <script setup lang="ts">
+import { localDate } from "@/utils/datetime";
 import { computed, ref, watch } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
@@ -183,7 +184,7 @@ const expenseAccountOptions = computed(() => {
 
 function formatDate(date: string) {
 	if (!date) return "";
-	return new Date(date).toLocaleDateString(undefined, {
+	return localDate(date).toLocaleDateString(undefined, {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

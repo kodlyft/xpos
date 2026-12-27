@@ -284,6 +284,7 @@
 </template>
 
 <script setup lang="ts">
+import { localDate } from "@/utils/datetime";
 import { computed } from "vue";
 import {
 	Dialog,
@@ -316,7 +317,7 @@ function getField(item: PurchaseItem, field: string): any {
 
 function formatDate(date: string): string {
 	if (!date) return "-";
-	return new Date(date).toLocaleDateString();
+	return localDate(date).toLocaleDateString();
 }
 
 function getGross(item: PurchaseItem): number {

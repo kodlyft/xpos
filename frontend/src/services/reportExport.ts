@@ -1,3 +1,4 @@
+import { nowDate } from "@/utils/datetime";
 import __ from "@/lib/translate";
 import {
 	columnCurrency,
@@ -131,10 +132,10 @@ export function buildReportExport(input: ReportExportInput): string {
 /** UTF-8 BOM so Excel opens non-Latin and RTL text correctly. */
 export const CSV_BOM = "﻿";
 
-export function reportFileName(title: string, date = new Date()): string {
+export function reportFileName(title: string, date = nowDate()): string {
 	const slug = title
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "");
-	return `${slug || "report"}-${date.toISOString().slice(0, 10)}.csv`;
+	return `${slug || "report"}-${date}.csv`;
 }
