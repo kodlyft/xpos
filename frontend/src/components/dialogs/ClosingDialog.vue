@@ -102,9 +102,7 @@
 								<span class="text-muted-foreground">{{
 									tax.description || tax.account_head
 								}}</span>
-								<span class="font-medium text-foreground">{{
-									money(tax.tax_amount ?? 0)
-								}}</span>
+								<span class="font-medium text-foreground">{{ money(tax.amount ?? 0) }}</span>
 							</div>
 						</div>
 					</div>

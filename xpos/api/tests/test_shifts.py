@@ -348,6 +348,7 @@ class TestShiftExpectedAmounts(MigratedSchemaMixin, unittest.TestCase):
 			[{"parent": "INV-001", "mode_of_payment": "Cash", "amount": 1000}],  # payments
 			[],  # POS Change Leg
 			[{"amount": 250}, {"amount": 150}],  # POS Cash Movement
+			[],  # Payment Entry
 		]
 		mock_frappe.db.get_value.return_value = "Cash"
 
@@ -361,9 +362,28 @@ class TestShiftExpectedAmounts(MigratedSchemaMixin, unittest.TestCase):
 		self.assertEqual(expected["Cash"], {"amount": 1100.0, "currency": "LBP"})
 
 	@patch("xpos.api.shifts.frappe")
+	def test_expected_amount_includes_debt_collected_at_the_till(self, mock_frappe):
+		"""A debt settled from Recall Order is cash in the drawer, though its invoice is from another shift."""
+		mock_frappe.get_all.side_effect = [
+			[{"parent": "INV-001", "mode_of_payment": "Cash", "amount": 1000}],
+			[],
+			[],
+			[{"mode_of_payment": "Cash", "paid_to_account_currency": "LBP", "received_amount": 300}],
+		]
+		mock_frappe.db.get_value.return_value = "Cash"
+
+		expected = shifts.get_shift_expected_amounts(
+			self.shift_opening_mock([("Cash", 500, "LBP")]),
+			"Sales Invoice",
+			[{"name": "INV-001", "currency": "LBP", "change_amount": 0}],
+		)
+
+		self.assertEqual(expected["Cash"], {"amount": 1800.0, "currency": "LBP"})
+
+	@patch("xpos.api.shifts.frappe")
 	def test_expected_amount_includes_opening_float_for_unused_modes(self, mock_frappe):
 		"""A mode with an opening float but no sales still reports that float."""
-		mock_frappe.get_all.side_effect = [[], []]
+		mock_frappe.get_all.side_effect = [[], [], []]
 		mock_frappe.db.get_value.return_value = "Cash LBP"
 
 		expected = shifts.get_shift_expected_amounts(
@@ -402,6 +422,7 @@ class TestShiftExpectedAmounts(MigratedSchemaMixin, unittest.TestCase):
 					"amount": 407700,
 				},
 			],
+			[],
 			[],
 		]
 		mock_frappe.db.get_value.return_value = "Cash LBP"

@@ -769,7 +769,8 @@ function handleAddItem(item: POSItem) {
 				if (!cartStore.isCurrentCart(token)) return;
 				if (offers && offers.length > 0) {
 					for (const offer of offers) {
-						if ((offer as Record<string, unknown>).auto) {
+						const { auto, coupon_based } = offer as Record<string, unknown>;
+						if (auto && !coupon_based) {
 							cartStore.applyOffer(offer);
 						}
 					}
