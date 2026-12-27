@@ -3788,6 +3788,34 @@ msgstr ""
 msgid "Counted"
 msgstr ""
 
+#: frontend/src/components/dialogs/ClosingDialog.vue:12
+msgid "Shift closed"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Shift Summary"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Shift"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Terminal"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Debts collected"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Bank deposits"
+msgstr ""
+
+#: xpos/x_pos/print_format/xpos_shift_summary/xpos_shift_summary.json
+msgid "Purchases paid in cash"
+msgstr ""
+
 #: frontend/src/components/dialogs/ClosingDialog.vue:401
 #, python-brace-format
 msgid "Enter the amount you counted for {0}."

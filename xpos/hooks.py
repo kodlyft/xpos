@@ -92,6 +92,7 @@ jinja = {
 		"xpos.x_pos.api.jinja_helpers.xpos_number",
 		"xpos.x_pos.api.jinja_helpers.xpos_qty",
 		"xpos.x_pos.api.jinja_helpers.xpos_gift_card_line",
+		"xpos.x_pos.api.jinja_helpers.xpos_shift_summary",
 	],
 }
 

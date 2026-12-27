@@ -202,3 +202,46 @@ def xpos_gift_card_line(row) -> str:
 	if balance is not None:
 		line += " · " + frappe._("Balance {0}").format(fmt_money(flt(balance), currency=details.currency))
 	return line
+
+
+def xpos_shift_summary(doc) -> dict:
+	"""
+	Jinja helper: the figures of a closed shift that its own document does not hold.
+
+	``blind`` is set for a user who may not see what the drawer should have held.
+	"""
+	from xpos.api.profile_rules import is_blind_closing
+	from xpos.api.shifts import get_shift_cash_purchases, resolve_cash_mode_of_payment
+
+	opening = frappe.get_doc("POS Opening Shift", doc.pos_opening_shift)
+	movements = {"Expense": 0.0, "Deposit": 0.0}
+	for row in frappe.get_all(
+		"POS Cash Movement",
+		filters={"pos_opening_shift": opening.name, "docstatus": 1},
+		fields=["movement_type", "amount"],
+	):
+		movements[row.movement_type] = movements.get(row.movement_type, 0) + flt(row.amount)
+	debts = frappe.get_all(
+		"Payment Entry",
+		filters={
+			"reference_no": opening.name,
+			"docstatus": 1,
+			"payment_type": "Receive",
+			"party_type": "Customer",
+			"company": opening.company,
+		},
+		pluck="received_amount",
+	)
+	sales = [flt(row.grand_total) for row in doc.pos_transactions if flt(row.grand_total) >= 0]
+	returns = [flt(row.grand_total) for row in doc.pos_transactions if flt(row.grand_total) < 0]
+	return {
+		"blind": is_blind_closing(doc.pos_profile),
+		"sales": len(sales),
+		"sales_total": sum(sales),
+		"returns": len(returns),
+		"returns_total": sum(returns),
+		"expenses": movements["Expense"],
+		"deposits": movements["Deposit"],
+		"purchases": get_shift_cash_purchases(opening, resolve_cash_mode_of_payment(opening.pos_profile)),
+		"debts": sum(flt(amount) for amount in debts),
+	}

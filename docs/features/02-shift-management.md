@@ -63,6 +63,9 @@ Before closing, you can review a complete summary of the shift:
 2. Enter the **actual closing amounts** for each payment method
 3. Review any discrepancies between expected and actual amounts
 4. Click **Close Shift** to finalize. If an amount is still empty, the dialog tells you which payment method to count first
+5. The dialog stays open with the title **Shift closed**. Click **Print Summary** to print a receipt-sized shift summary, or **Done** to start the next shift
+
+The printed summary uses the **XPOS Shift Summary** print format. It shows sales, returns, debts collected, expenses, bank deposits, purchases paid in cash and, for each payment method, the opening, expected and counted amounts and the difference. When the POS Profile hides expected amounts from the cashier, the summary leaves out every figure except the counted amounts.
 
 Gift cards sold for cash count in the Cash row. Gift-card payments appear on their own **Gift Card** row, which is filled in for you and cannot be edited, because no money reaches the till. See [Gift Cards](29-gift-cards.md#shifts-and-reports).
 
@@ -74,7 +77,7 @@ Gift cards sold for cash count in the Cash row. Gift-card payments appear on the
   - Shift period (start/end times)
 - The POS Opening Shift status changes from "Open" to "Closed"
 - All POS state is reset
-- The Opening Dialog reappears for the next shift
+- The Opening Dialog appears for the next shift once you click **Done**
 
 ---
 
