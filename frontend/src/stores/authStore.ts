@@ -1,3 +1,4 @@
+import __ from "@/lib/translate";
 import { call } from "@/services/api";
 import { isElectron } from "@/services/electronBridge";
 import { loadPermissions, resetPermissions } from "@/services/userRights";
@@ -140,7 +141,7 @@ export const useAuthStore = defineStore("auth", () => {
 			return true;
 		} catch (err) {
 			console.error("Login failed:", err);
-			error.value = friendlyMessage(err, "Invalid login credentials.");
+			error.value = friendlyMessage(err, __("Invalid login credentials"));
 			return false;
 		} finally {
 			isLoading.value = false;

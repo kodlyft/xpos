@@ -3192,6 +3192,10 @@ msgstr "رمز اللغة غير صالح"
 msgid "Invalid language code format: {0}"
 msgstr "تنسيق رمز اللغة غير صالح: {0}"
 
+#: frontend/src/stores/authStore.ts:144
+msgid "Invalid login credentials"
+msgstr "بيانات تسجيل الدخول غير صحيحة"
+
 #: xpos/x_pos/api/cash_movement/posting.py:22
 msgid "Invalid movement type for journal entry."
 msgstr "نوع الحركة غير صالح للقيد اليومي."

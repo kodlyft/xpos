@@ -159,7 +159,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, provide, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { Toaster } from "vue-sonner";
 import { usePosStore } from "@/stores/posStore";
 import { useCartStore } from "@/stores/cartStore";
@@ -197,6 +197,7 @@ import { usePrintInvoice } from "@/composables/usePrintInvoice";
 import { getCustomer } from "./utils";
 
 const route = useRoute();
+const router = useRouter();
 const posStore = usePosStore();
 const { openInvoicePrintView } = usePrintInvoice();
 const cartStore = useCartStore();
@@ -409,9 +410,11 @@ onMounted(() => {
 	mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 	mediaQuery.addEventListener("change", handleSystemThemeChange);
 
-	if (!isAuthPage.value) {
-		posStore.checkExistingShift();
-	}
+	router.isReady().then(() => {
+		if (!isAuthPage.value) {
+			posStore.checkExistingShift();
+		}
+	});
 
 	offlineStore.init();
 	cleanupSyncListeners = initSyncListeners();

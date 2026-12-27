@@ -3839,6 +3839,10 @@ msgstr "Código de idioma no válido"
 msgid "Invalid language code format: {0}"
 msgstr "Formato de código de idioma no válido: {0}"
 
+#: frontend/src/stores/authStore.ts:144
+msgid "Invalid login credentials"
+msgstr "Credenciales de inicio de sesión no válidas"
+
 #: xpos/x_pos/api/cash_movement/posting.py:22
 msgid "Invalid movement type for journal entry."
 msgstr "Tipo de movimiento no válido para el asiento contable."

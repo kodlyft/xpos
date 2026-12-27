@@ -3192,6 +3192,10 @@ msgstr ""
 msgid "Invalid language code format: {0}"
 msgstr ""
 
+#: frontend/src/stores/authStore.ts:144
+msgid "Invalid login credentials"
+msgstr "Ungültige Anmeldedaten"
+
 #: xpos/x_pos/api/cash_movement/posting.py:22
 msgid "Invalid movement type for journal entry."
 msgstr ""
