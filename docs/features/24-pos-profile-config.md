@@ -180,7 +180,7 @@ In addition to the X POS settings, the standard POS Profile provides:
 | Price List | Default selling price list |
 | Customer Group | Allowed customer groups |
 | Income Account | Default income account |
-| Cost Center | Default cost center |
+| Cost Center | Cost center of the till. Every X POS sale and return made with this profile books its income, cost of goods sold, taxes and delivery charge on it. Leave it empty to use the company's default cost center |
 | Write Off Account | Account for write-offs |
 | Payment Methods | Table of allowed payment modes |
 | Tax Template | Sales Taxes and Charges template |

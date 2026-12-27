@@ -26,7 +26,7 @@ Each delivery charge option is defined in the system:
 | Default Rate | Default delivery charge amount |
 | Disabled | Disable this option |
 | Shipping Account | Revenue account for the charge |
-| Cost Center | Cost center for accounting |
+| Cost Center | Cost center for accounting. When the POS Profile has its own Cost Center, a sale made in X POS uses the profile's instead |
 | Per-Profile Rates | Rate overrides for different POS Profiles |
 
 ### Per-Profile Rate Overrides
@@ -55,7 +55,7 @@ When auto-apply is enabled:
 
 ### Invoice Impact
 - The delivery charge is recorded on the Sales Invoice
-- The charge posts to the configured shipping account and cost center
+- The charge posts to the configured shipping account. It uses the POS Profile's cost center when the profile has one, and otherwise the charge's own
 
 ---
 
