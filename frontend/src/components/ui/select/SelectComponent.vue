@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import __ from "@/lib/translate";
 import { ref } from "vue";
 import { SelectValue } from "radix-vue";
 import Select from "./Select.vue";
@@ -43,13 +44,13 @@ defineExpose({ focus, getTriggerEl });
 	<Select :model-value="modelValue" @update:model-value="modelValue = $event">
 		<SelectTriggerStyled
 			ref="triggerRef"
-			:placeholder="placeholder"
+			:placeholder="__(placeholder)"
 			:disabled="disabled"
 			:class="props.class"
 		>
-			<SelectValue :placeholder="placeholder" />
+			<SelectValue :placeholder="__(placeholder)" />
 		</SelectTriggerStyled>
-		<SelectContentStyled :placeholder="placeholder" :disabled="disabled" :side="side">
+		<SelectContentStyled :placeholder="__(placeholder)" :disabled="disabled" :side="side">
 			<SelectItemStyled
 				v-for="opt in items.filter((i) => i.value !== '')"
 				:key="opt.value"

@@ -89,7 +89,7 @@
 									class="flex items-center gap-3"
 								>
 									<span class="text-sm text-muted-foreground w-28 truncate">
-										{{ method.mode_of_payment }}
+										{{ __(method.mode_of_payment) }}
 									</span>
 									<NumberInput
 										v-model="method.opening_amount"
@@ -188,7 +188,7 @@ async function loadProfiles() {
 			onProfileChange();
 		}
 	} catch (error) {
-		showError("Failed to load POS data. Please refresh.");
+		showError(__("Failed to load POS data. Please refresh."));
 	} finally {
 		isLoadingData.value = false;
 	}
@@ -236,7 +236,7 @@ async function handleOpenShift() {
 			})),
 		);
 	} catch (error: unknown) {
-		showError("Failed to open shift: " + ((error as Error)?.message || error));
+		showError(__("Failed to open shift: {0}", [String((error as Error)?.message || error)]));
 	} finally {
 		isOpening.value = false;
 	}

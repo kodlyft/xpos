@@ -1,3 +1,4 @@
+import __ from "@/lib/translate";
 import "./style.css";
 import { createApp } from "vue";
 import { createPinia } from "pinia";
@@ -23,7 +24,7 @@ if (!isElectron() && import.meta.env.PROD) {
 					if (!installing) return;
 					installing.addEventListener("statechange", () => {
 						if (installing.state === "installed" && navigator.serviceWorker.controller) {
-							if (confirm("A new version of X POS is available. Reload to update?")) {
+							if (confirm(__("A new version of X POS is available. Reload to update?"))) {
 								installing.postMessage({ type: "SKIP_WAITING" });
 								window.location.reload();
 							}
@@ -119,7 +120,7 @@ async function initializeNumberFormat(): Promise<void> {
 			traceback: err instanceof Error ? err.stack : undefined,
 			meta: { info },
 		});
-		showError(`Error: ${message}`);
+		showError(__("Error: {0}", [message]));
 	};
 
 	window.addEventListener("error", (event) => {

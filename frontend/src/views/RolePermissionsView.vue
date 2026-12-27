@@ -38,7 +38,7 @@
 					:placeholder="__('Select a role')"
 					:disabled="isLoading"
 					:clearable="false"
-					empty-text="No POS roles found"
+					:empty-text="__('No POS roles found')"
 					class="w-64"
 				/>
 				<span v-if="selectedRole" class="text-xs text-muted-foreground">

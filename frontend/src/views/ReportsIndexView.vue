@@ -161,7 +161,7 @@ function clearSearch() {
 							<h2
 								class="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground"
 							>
-								{{ section.category }}
+								{{ __(section.category) }}
 							</h2>
 							<p class="text-xs text-muted-foreground mt-1">
 								{{ section.reports.length }} {{ __("reports") }}
@@ -169,7 +169,7 @@ function clearSearch() {
 						</div>
 						<Badge variant="outline" class="gap-1.5">
 							<Layers3 class="h-3.5 w-3.5" />
-							{{ section.category }}
+							{{ __(section.category) }}
 						</Badge>
 					</div>
 
@@ -192,7 +192,7 @@ function clearSearch() {
 											:class="categoryAccent[report.category].chip"
 											variant="outline"
 										>
-											{{ report.category }}
+											{{ __(report.category) }}
 										</Badge>
 										<h3 class="text-lg font-semibold text-foreground leading-tight">
 											{{ report.title }}
@@ -225,7 +225,7 @@ function clearSearch() {
 										:disabled="!isReportAccessible(report)"
 										@click="openReport(report)"
 									>
-										{{ __("Open") }}
+										{{ __("Open report") }}
 										<ArrowRight class="h-4 w-4" />
 									</Button>
 								</div>

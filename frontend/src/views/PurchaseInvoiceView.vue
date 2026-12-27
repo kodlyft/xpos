@@ -421,7 +421,7 @@ const invoiceColumns = computed<TableColumn[]>(() => {
 			align: "center" as const,
 			options: (row: any) => {
 				const uoms = row.item_uoms || [];
-				return uoms.map((u: any) => ({ label: u.uom, value: u.uom }));
+				return uoms.map((u: any) => ({ label: __(u.uom), value: u.uom }));
 			},
 		},
 		{
@@ -952,7 +952,7 @@ onMounted(() => {
 						<Autocomplete
 							v-model="purchaseStore.selectedSupplierName"
 							doctype="Supplier"
-							placeholder="Select Supplier"
+							:placeholder="__('Select Supplier')"
 							class="h-8 text-sm flex-1"
 						/>
 						<Button
@@ -1097,7 +1097,7 @@ onMounted(() => {
 				<Table
 					:rows="invoiceItems"
 					:columns="invoiceColumns"
-					label="Items"
+					:label="__('Items')"
 					min-width="1400px"
 					:show-add-row="true"
 					:show-checkboxes="true"
@@ -1110,8 +1110,8 @@ onMounted(() => {
 					:highlight-new-rows="true"
 					:tab-to-add-row="true"
 					:show-edit-row="true"
-					empty-message="No items added"
-					empty-description="Add a row and search for items, or load from a Purchase Order"
+					:empty-message="__('No items added')"
+					:empty-description="__('Add a row and search for items, or load from a Purchase Order')"
 					@add-row="addEmptyRow"
 					@cell-change="onCellChange"
 					@link-select="onItemLinkSelect"
@@ -1200,7 +1200,7 @@ onMounted(() => {
 									min="0"
 									step="1"
 									class="h-6 text-xs w-20"
-									placeholder="Amt"
+									:placeholder="__('Amt')"
 								/>
 							</div>
 						</div>
@@ -1222,7 +1222,7 @@ onMounted(() => {
 										:key="pm.mode_of_payment"
 										:value="pm.mode_of_payment"
 									>
-										{{ pm.mode_of_payment }}
+										{{ __(pm.mode_of_payment) }}
 									</option>
 								</select>
 							</div>

@@ -1,3 +1,4 @@
+import __ from "@/lib/translate";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { isElectron } from "@/services/electronBridge";
@@ -25,7 +26,9 @@ export function useKeyboardShortcuts() {
 	const settingsStore = useSettingsStore();
 
 	async function handleClearCachedData(): Promise<void> {
-		const confirmed = window.confirm("Clear cached data? Pending invoices and purchases will be kept.");
+		const confirmed = window.confirm(
+			__("Clear cached data? Pending invoices and purchases will be kept."),
+		);
 
 		if (!confirmed) return;
 
@@ -36,7 +39,7 @@ export function useKeyboardShortcuts() {
 
 			settingsStore.reset();
 
-			showSuccess("Cached data cleared. Pending invoices and purchases were kept.");
+			showSuccess(__("Cached data cleared. Pending invoices and purchases were kept."));
 			window.dispatchEvent(new CustomEvent("xpos:cached-data-cleared"));
 
 			if (isOnline()) {
@@ -45,7 +48,7 @@ export function useKeyboardShortcuts() {
 			window.location.reload();
 		} catch (error) {
 			console.error("Failed to clear cached data:", error);
-			showError("Failed to clear cached data");
+			showError(__("Failed to clear cached data"));
 		}
 	}
 

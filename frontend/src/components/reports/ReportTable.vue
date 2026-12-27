@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import __ from "@/lib/translate";
 import { computed } from "vue";
 import { ArrowDown, ArrowUp, ChevronsUpDown, Table2 } from "lucide-vue-next";
 import {
@@ -58,8 +59,8 @@ function totalCell(row: Record<string, unknown>, column: ReportColumn): string {
 		<div class="mb-4 rounded-full bg-muted/60 p-4">
 			<Table2 class="h-6 w-6 text-muted-foreground" />
 		</div>
-		<p class="text-base font-semibold text-foreground">{{ emptyTitle }}</p>
-		<p class="mt-1 max-w-md text-sm text-muted-foreground">{{ emptyDescription }}</p>
+		<p class="text-base font-semibold text-foreground">{{ __(emptyTitle) }}</p>
+		<p class="mt-1 max-w-md text-sm text-muted-foreground">{{ __(emptyDescription) }}</p>
 	</div>
 
 	<div v-else class="overflow-x-auto rounded-xl border border-border bg-card">

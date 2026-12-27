@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { localDate } from "@/utils/datetime";
+import { localDate, userLocale } from "@/utils/datetime";
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { usePurchaseStore } from "@/stores/purchaseStore";
@@ -75,7 +75,7 @@ function editSubmittedOrder(order: PurchaseOrder): void {
 
 function formatDate(date: string): string {
 	if (!date) return "-";
-	return localDate(date).toLocaleDateString();
+	return localDate(date).toLocaleDateString(userLocale());
 }
 
 function statusVariant(
@@ -123,8 +123,8 @@ onMounted(() => {
 			:base-filters="{ docstatus: 1 }"
 			default-order-by="modified desc"
 			:default-page-size="20"
-			empty-title="No purchase orders found"
-			empty-description="Create a new order or adjust your filters"
+			:empty-title="__('No purchase orders found')"
+			:empty-description="__('Create a new order or adjust your filters')"
 			:empty-icon="Package"
 			:hide-standard-filters-on-mobile="true"
 			scroll-class="px-3 sm:px-4 py-3 xpos-scrollbar"

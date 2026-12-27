@@ -23,10 +23,10 @@
 				<template v-else-if="detail">
 					<div v-if="detail.uoms && detail.uoms.length > 0">
 						<label class="text-sm font-semibold text-foreground mb-1.5 block"
-							>Unit of Measure
-							<span class="text-[10px] font-normal text-muted-foreground ms-2"
-								>← → cycle &bull; 1–{{ detail.uoms.length }} select</span
-							>
+							>{{ __("Unit of Measure") }}
+							<span class="text-[10px] font-normal text-muted-foreground ms-2">{{
+								__("← → cycle • 1–{0} select", [detail.uoms.length])
+							}}</span>
 						</label>
 						<div
 							ref="uomContainerRef"
@@ -49,7 +49,7 @@
 								"
 							>
 								<span class="text-[10px] opacity-40 me-1">{{ i + 1 }}</span>
-								{{ u.uom }}
+								{{ __(u.uom) }}
 								<span
 									v-if="u.conversion_factor !== 1"
 									class="text-[10px] ms-1 text-muted-foreground"
@@ -78,9 +78,9 @@
 
 					<div v-if="detail.has_batch_no && detail.batches.length > 0">
 						<label class="text-sm font-semibold text-foreground mb-1.5 block">
-							Batch
+							{{ __("Batch") }}
 							<span class="font-normal text-muted-foreground"
-								>({{ detail.batches.length }} available)</span
+								>({{ __("{0} available", [detail.batches.length]) }})</span
 							>
 						</label>
 						<div class="space-y-1.5 max-h-40 overflow-y-auto xpos-scrollbar">
@@ -101,7 +101,7 @@
 										v-if="batch.expiry_date"
 										class="text-[11px] text-muted-foreground ms-2"
 									>
-										Exp: {{ batch.expiry_date }}
+										{{ __("Expires: {0}", [batch.expiry_date]) }}
 									</span>
 								</div>
 								<Badge
@@ -116,9 +116,9 @@
 
 					<div v-if="detail.has_serial_no && detail.serial_numbers.length > 0">
 						<label class="text-sm font-semibold text-foreground mb-1.5 block">
-							Serial Number
+							{{ __("Serial Number") }}
 							<span class="font-normal text-muted-foreground"
-								>({{ detail.serial_numbers.length }} available)</span
+								>({{ __("{0} available", [detail.serial_numbers.length]) }})</span
 							>
 						</label>
 						<div class="relative mb-2">
@@ -128,7 +128,7 @@
 							<Input
 								v-model="serialSearch"
 								type="text"
-								placeholder="Search serial numbers..."
+								:placeholder="__('Search serial numbers...')"
 								class="ps-9 text-sm"
 							/>
 						</div>
@@ -163,7 +163,9 @@
 					</div>
 
 					<div>
-						<label class="text-sm font-semibold text-foreground mb-1.5 block">Quantity</label>
+						<label class="text-sm font-semibold text-foreground mb-1.5 block">{{
+							__("Quantity")
+						}}</label>
 						<NumberInput
 							ref="qtyInputRef"
 							v-model="selectedQty"
@@ -193,7 +195,7 @@
 			</div>
 
 			<DialogFooter class="shrink-0 border-t border-border px-5 py-4">
-				<Button variant="outline" class="flex-1" @click="close">Cancel</Button>
+				<Button variant="outline" class="flex-1" @click="close">{{ __("Cancel") }}</Button>
 				<Button class="flex-1 font-bold" :disabled="!canAdd" @click="addToCart">
 					<Plus class="w-4 h-4" />
 					{{ __("Add to Cart") }}
@@ -377,7 +379,7 @@ function addToCart(): void {
 				uomConversionFactor.value,
 			);
 			if (!result.success) {
-				showError(result.message || "Cannot add item to cart");
+				showError(result.message || __("Cannot add item to cart"));
 				return;
 			}
 		}
@@ -392,7 +394,7 @@ function addToCart(): void {
 			uomConversionFactor.value,
 		);
 		if (!result.success) {
-			showError(result.message || "Cannot add item to cart");
+			showError(result.message || __("Cannot add item to cart"));
 			return;
 		}
 	}

@@ -193,3 +193,33 @@ describe("buildReceiptHtml - mixed-currency tender", () => {
 		expect(html).not.toContain("payment-rate-line");
 	});
 });
+
+describe("buildReceiptHtml - language of the user", () => {
+	it("prints labels and payment methods in the language of the user", () => {
+		(window as any).xpos._messages = {
+			"Invoice:": "Factura:",
+			"Cashier:": "Cajero:",
+			"Net Total": "Total neto",
+			"Payment Details": "Detalles del pago",
+			Change: "Cambio",
+			Cash: "Efectivo",
+			"{0} item": "{0} artículo",
+			"Thank You!": "¡Gracias!",
+		};
+		const html = buildReceiptHtml({ ...snapshot, net_total: 6 }, context);
+		for (const text of [
+			"Factura:",
+			"Cajero:",
+			"Total neto",
+			"Detalles del pago",
+			"Cambio",
+			"Efectivo",
+			"1 artículo",
+			"¡Gracias!",
+		]) {
+			expect(html).toContain(text);
+		}
+		expect(html).not.toContain("Invoice:");
+		expect(html).not.toContain("Payment Details");
+	});
+});

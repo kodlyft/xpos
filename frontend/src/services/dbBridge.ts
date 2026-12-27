@@ -1,3 +1,4 @@
+import __ from "@/lib/translate";
 import { isElectron } from "./electronBridge";
 import type { PendingPurchase } from "./idbService";
 import { sanitizeForIdb } from "./idbSanitize";
@@ -224,14 +225,22 @@ export async function addPendingInvoice(record: {
 		const existing = await table.filter((row) => row.local_id === localId).first();
 		if (existing) {
 			if (JSON.stringify(existing.data) !== JSON.stringify(record.data)) {
-				throw new Error("This sale is awaiting confirmation. Retry the original sale from Pending Invoices before changing it.");
+				throw new Error(
+					__(
+						"This sale is awaiting confirmation. Retry the original sale from Pending Invoices before changing it.",
+					),
+				);
 			}
 			return { id: existing.id as number, local_id: localId };
 		}
 		const id = await table.add({
-			local_id: localId, data: record.data, status: "pending",
-			customer_name: record.customer_name, grand_total: record.grand_total,
-			receipt: record.receipt, created_at: new Date().toISOString(),
+			local_id: localId,
+			data: record.data,
+			status: "pending",
+			customer_name: record.customer_name,
+			grand_total: record.grand_total,
+			receipt: record.receipt,
+			created_at: new Date().toISOString(),
 		});
 		return { id: id as number, local_id: localId };
 	});

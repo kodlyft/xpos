@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import __ from "@/lib/translate";
 import { computed, ref, watch, nextTick, type HTMLAttributes } from "vue";
 import { Search, X, ChevronDown, Loader2, Check } from "lucide-vue-next";
 import { PopoverRoot, PopoverPortal, PopoverContent, PopoverAnchor } from "radix-vue";
@@ -382,7 +383,7 @@ defineExpose({ focus, select, getInputEl, inputRef });
 						v-model="query"
 						type="text"
 						autocomplete="new-password"
-						:placeholder="modelValue ? displayText : placeholder"
+						:placeholder="modelValue ? displayText : __(placeholder)"
 						:disabled="disabled"
 						:class="
 							cn(
@@ -441,12 +442,12 @@ defineExpose({ focus, select, getInputEl, inputRef });
 						class="flex items-center justify-center py-6 text-sm text-muted-foreground"
 					>
 						<Loader2 class="h-5 w-5 text-primary animate-spin" />
-						<span class="ms-2">Searching...</span>
+						<span class="ms-2">{{ __("Searching...") }}</span>
 					</div>
 
 					<div v-else-if="filteredOptions.length === 0" class="py-6 text-center">
 						<Search class="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
-						<p class="text-sm text-muted-foreground">{{ emptyText }}</p>
+						<p class="text-sm text-muted-foreground">{{ __(emptyText) }}</p>
 					</div>
 
 					<template v-else>
@@ -527,7 +528,7 @@ defineExpose({ focus, select, getInputEl, inputRef });
 						v-if="filteredOptions.length > maxVisible"
 						class="px-3 py-2 text-xs text-center text-muted-foreground border-t border-border bg-muted/30 rounded-b-lg"
 					>
-						{{ filteredOptions.length - maxVisible }} more - type to refine
+						{{ __("{0} more - type to refine", [filteredOptions.length - maxVisible]) }}
 					</div>
 
 					<div

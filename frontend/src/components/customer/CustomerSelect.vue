@@ -333,15 +333,15 @@ const genderOptions: AutocompleteOption[] = [
 ];
 
 const customerGroupOptions = computed<AutocompleteOption[]>(() =>
-	customerGroups.value.map((g) => ({ label: g, value: g })),
+	customerGroups.value.map((g) => ({ label: __(g), value: g })),
 );
 
 const territoryOptions = computed<AutocompleteOption[]>(() =>
-	territories.value.map((t) => ({ label: t, value: t })),
+	territories.value.map((t) => ({ label: __(t), value: t })),
 );
 
 const countryOptions = computed<AutocompleteOption[]>(() =>
-	countries.value.map((c) => ({ label: c, value: c })),
+	countries.value.map((c) => ({ label: __(c), value: c })),
 );
 
 const defaultNewCustomer = () => ({

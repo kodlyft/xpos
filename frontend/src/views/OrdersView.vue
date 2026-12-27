@@ -76,8 +76,8 @@
 					pos_profile: posStore.profileName,
 				}"
 				:default-page-size="20"
-				empty-title="No orders found"
-				empty-description="Try adjusting your filters"
+				:empty-title="__('No orders found')"
+				:empty-description="__('Try adjusting your filters')"
 				:empty-icon="FileText"
 				item-key="name"
 			>
@@ -125,14 +125,15 @@
 								</div>
 								<div class="flex flex-col items-end gap-0 text-xs">
 									<span class="text-muted-foreground whitespace-nowrap">
-										Paid:
+										{{ __("Paid") }}:
 										{{ money((order.paid_amount || 0) - (order.change_amount || 0)) }}
 									</span>
 									<span
 										v-if="order.total_taxes_and_charges"
 										class="text-muted-foreground hidden sm:inline whitespace-nowrap"
 									>
-										Tax: {{ money(Number(order.total_taxes_and_charges) || 0) }}
+										{{ __("Tax") }}:
+										{{ money(Number(order.total_taxes_and_charges) || 0) }}
 									</span>
 								</div>
 							</div>
@@ -152,7 +153,7 @@
 </template>
 
 <script setup lang="ts">
-import { localDate } from "@/utils/datetime";
+import { localDate, userLocale } from "@/utils/datetime";
 import { ref, onMounted } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
@@ -253,7 +254,7 @@ function formatDateTime(value: string): string {
 	if (!value) return "";
 	const d = localDate(value);
 	if (Number.isNaN(d.getTime())) return "";
-	return d.toLocaleString(undefined, {
+	return d.toLocaleString(userLocale(), {
 		month: "short",
 		day: "numeric",
 		hour: "2-digit",
@@ -278,7 +279,7 @@ async function viewOrder(order: Invoice) {
 
 function formatDate(date: string) {
 	if (!date) return "";
-	return localDate(date).toLocaleDateString(undefined, {
+	return localDate(date).toLocaleDateString(userLocale(), {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

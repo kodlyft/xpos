@@ -13,7 +13,7 @@
 			:total="filteredDrops.length"
 			:page-size="pageSize"
 			:current-page="currentPage"
-			empty-title="No bank drops found"
+			:empty-title="__('No bank drops found')"
 			:empty-description="emptyDescription"
 			:empty-icon="Landmark"
 			item-key="name"
@@ -111,7 +111,7 @@
 			:base-filters="browserBaseFilters"
 			default-order-by="posting_date desc, creation desc"
 			:default-page-size="20"
-			empty-title="No bank drops found"
+			:empty-title="__('No bank drops found')"
 			:empty-description="emptyDescription"
 			:empty-icon="Landmark"
 			item-key="name"
@@ -267,7 +267,7 @@
 </template>
 
 <script setup lang="ts">
-import { localDate, nowDate } from "@/utils/datetime";
+import { localDate, nowDate, userLocale } from "@/utils/datetime";
 import { computed, ref, watch } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { useMoney } from "@/composables/useMoney";
@@ -459,7 +459,7 @@ watch(
 
 function formatDate(date: string) {
 	if (!date) return "";
-	return localDate(date).toLocaleDateString(undefined, {
+	return localDate(date).toLocaleDateString(userLocale(), {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

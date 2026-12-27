@@ -1,3 +1,4 @@
+import { userLocale } from "@/utils/datetime";
 import { ref, onMounted, onUnmounted } from "vue";
 import { isElectron } from "@/services/electronBridge";
 import { captureError } from "@/services/errorLog";
@@ -38,7 +39,7 @@ export function useSyncStatus() {
 		try {
 			const state = await window.electronAPI.getSyncState();
 			if (state?.lastSyncTime) {
-				lastSyncTime.value = new Date(state.lastSyncTime).toLocaleTimeString();
+				lastSyncTime.value = new Date(state.lastSyncTime).toLocaleTimeString(userLocale());
 			}
 		} catch {}
 
@@ -72,7 +73,7 @@ export function useSyncStatus() {
 			syncPhase.value = "idle";
 			syncTable.value = null;
 			if (!cycleHadError.value) lastError.value = null;
-			lastSyncTime.value = new Date().toLocaleTimeString();
+			lastSyncTime.value = new Date().toLocaleTimeString(userLocale());
 			syncCompleteCount.value++;
 		});
 

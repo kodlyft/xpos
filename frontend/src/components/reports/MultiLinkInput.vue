@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import __ from "@/lib/translate";
 import { nextTick, ref, watch } from "vue";
 import { X } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
@@ -102,7 +103,7 @@ function clearAll() {
 				</Badge>
 
 				<div v-if="selectedItems.length === 0" class="text-xs text-muted-foreground italic px-1 py-1">
-					{{ placeholder }}
+					{{ __(placeholder) }}
 				</div>
 			</div>
 
@@ -116,7 +117,7 @@ function clearAll() {
 						:clearable="true"
 						:open-on-focus="true"
 						:min-chars="0"
-						:placeholder="placeholder"
+						:placeholder="__(placeholder)"
 						class="w-full"
 						@select="addSelectedOption"
 					/>
@@ -129,7 +130,7 @@ function clearAll() {
 					:disabled="selectedItems.length === 0 || disabled"
 					@click="clearAll"
 				>
-					Clear
+					{{ __("Clear") }}
 				</Button>
 			</div>
 		</div>

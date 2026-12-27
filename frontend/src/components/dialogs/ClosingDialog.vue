@@ -158,7 +158,7 @@
 											:data-mode="detail.mode_of_payment"
 										>
 											<td class="px-4 py-2.5 font-medium text-foreground">
-												{{ detail.mode_of_payment }}
+												{{ __(detail.mode_of_payment) }}
 												<span
 													class="block text-[11px] font-normal text-muted-foreground"
 													data-testid="closing-currency"
@@ -367,7 +367,7 @@ onMounted(async () => {
 		summary.value = data || null;
 		if (data) closingDetails.value = buildClosingDetails(data);
 	} catch (error) {
-		showError("Failed to load shift data");
+		showError(__("Failed to load shift data"));
 	} finally {
 		isLoading.value = false;
 	}
@@ -393,7 +393,7 @@ async function handleCloseShift() {
 		shiftClosed.value = true;
 		showSuccess(__("Shift closed successfully!"));
 	} catch (error: unknown) {
-		showError("Failed to close shift: " + ((error as Error)?.message || error));
+		showError(__("Failed to close shift: {0}", [String((error as Error)?.message || error)]));
 	} finally {
 		isClosing.value = false;
 	}

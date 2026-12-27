@@ -254,6 +254,7 @@
 </template>
 
 <script setup lang="ts">
+import { userLocale } from "@/utils/datetime";
 import { ref, computed, onMounted, watch } from "vue";
 import { useCartStore } from "@/stores/cartStore";
 import { usePosStore } from "@/stores/posStore";
@@ -450,7 +451,7 @@ function close() {
 function formatDateTime(isoString: string | undefined) {
 	if (!isoString) return "";
 	try {
-		return new Intl.DateTimeFormat(undefined, {
+		return new Intl.DateTimeFormat(userLocale(), {
 			year: "numeric",
 			month: "short",
 			day: "numeric",

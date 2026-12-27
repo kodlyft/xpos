@@ -1,7 +1,7 @@
 <template>
 	<div class="flex items-center justify-between px-2 py-3 border-t border-border">
 		<div class="flex items-center gap-2 text-sm text-muted-foreground">
-			<span>{{ startRecord }}-{{ endRecord }} of {{ total }}</span>
+			<span>{{ __("{0}-{1} of {2}", [startRecord, endRecord, total]) }}</span>
 		</div>
 
 		<div class="flex items-center gap-1">

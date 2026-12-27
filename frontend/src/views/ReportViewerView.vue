@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nowDate } from "@/utils/datetime";
+import { nowDate, userLocale } from "@/utils/datetime";
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
@@ -88,7 +88,7 @@ const sortFieldOptions = computed(() =>
 const missingRequiredFilters = computed(() =>
 	filters.value
 		.filter((filter) => filter.required && !isValidFilterValue(filterState[filter.fieldname]))
-		.map((filter) => filter.label),
+		.map((filter) => __(filter.label)),
 );
 
 const filteredRows = computed(() => {
@@ -232,7 +232,7 @@ async function runReport() {
 			},
 		);
 		reportSummary.value = Array.isArray(response.report_summary) ? response.report_summary : [];
-		lastRefreshedAt.value = new Date().toLocaleString();
+		lastRefreshedAt.value = new Date().toLocaleString(userLocale());
 		currentPage.value = 1;
 		await router.replace({
 			path: route.path,
@@ -416,7 +416,7 @@ function goBack() {
 							<h1 class="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
 								{{ activeReport.title }}
 							</h1>
-							<Badge variant="outline">{{ activeReport.category }}</Badge>
+							<Badge variant="outline">{{ __(activeReport.category) }}</Badge>
 						</div>
 						<p class="text-sm text-muted-foreground">{{ activeReport.description }}</p>
 					</div>

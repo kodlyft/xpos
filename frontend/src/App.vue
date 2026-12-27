@@ -27,8 +27,8 @@
 							class="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin"
 						></div>
 					</div>
-					<h2 class="text-xl font-semibold text-foreground">Loading X POS</h2>
-					<p class="text-muted-foreground mt-1">Preparing your workspace...</p>
+					<h2 class="text-xl font-semibold text-foreground">{{ __("Loading X POS") }}</h2>
+					<p class="text-muted-foreground mt-1">{{ __("Preparing your workspace...") }}</p>
 				</div>
 			</div>
 
@@ -101,11 +101,11 @@
 				v-if="!isAuthPage && isElectronEnv"
 				:content="
 					offlineStore.deadLetterCount > 0
-						? offlineStore.deadLetterCount + ' invoice(s) failed to sync. Click to review'
+						? __('{0} invoice(s) failed to sync. Click to review', [offlineStore.deadLetterCount])
 						: syncStatus.lastError.value ||
 							(syncStatus.lastSyncTime.value
-								? 'Last sync: ' + syncStatus.lastSyncTime.value
-								: 'Not synced yet')
+								? __('Last sync: {0}', [syncStatus.lastSyncTime.value])
+								: __('Not synced yet'))
 				"
 				side="right"
 			>
@@ -136,18 +136,20 @@
 					/>
 					<span>
 						<template v-if="syncStatus.isSyncing.value">
-							Syncing{{
-								syncStatus.syncTable.value ? ": " + syncStatus.syncTable.value : "..."
+							{{
+								syncStatus.syncTable.value
+									? __("Syncing: {0}", [syncStatus.syncTable.value])
+									: __("Syncing...")
 							}}
 						</template>
-						<template v-else-if="offlineStore.deadLetterCount > 0"
-							>{{ offlineStore.deadLetterCount }} need attention</template
-						>
-						<template v-else-if="syncStatus.lastError.value">Sync error</template>
-						<template v-else-if="syncStatus.lastSyncTime.value"
-							>Synced {{ syncStatus.lastSyncTime.value }}</template
-						>
-						<template v-else>Sync pending</template>
+						<template v-else-if="offlineStore.deadLetterCount > 0">{{
+							__("{0} need attention", [offlineStore.deadLetterCount])
+						}}</template>
+						<template v-else-if="syncStatus.lastError.value">{{ __("Sync error") }}</template>
+						<template v-else-if="syncStatus.lastSyncTime.value">{{
+							__("Synced {0}", [syncStatus.lastSyncTime.value])
+						}}</template>
+						<template v-else>{{ __("Sync pending") }}</template>
 					</span>
 				</button>
 			</TooltipWrapper>

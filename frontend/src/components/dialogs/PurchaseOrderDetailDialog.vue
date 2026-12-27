@@ -14,7 +14,7 @@
 						<DialogTitle class="text-lg">
 							{{ order?.name }}
 							<Badge v-if="order" :variant="statusVariant(order.status)" class="text-xs ms-2">
-								{{ order.status }}
+								{{ __(order.status) }}
 							</Badge>
 						</DialogTitle>
 						<DialogDescription>{{ __("Purchase Order Details") }}</DialogDescription>
@@ -95,7 +95,7 @@
 											</div>
 										</td>
 										<td class="px-4 py-3 text-end text-muted-foreground">
-											{{ qty(item.qty) }} {{ item.uom }}
+											{{ qty(item.qty) }} {{ __(item.uom ?? "") }}
 										</td>
 										<td class="px-4 py-3 text-end text-muted-foreground">
 											{{ formatCurrency(item.rate) }}
@@ -131,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import { localDate } from "@/utils/datetime";
+import { localDate, userLocale } from "@/utils/datetime";
 import { Edit } from "lucide-vue-next";
 import {
 	Dialog,
@@ -167,7 +167,7 @@ function formatCurrency(value: number): string {
 
 function formatDate(date: string): string {
 	if (!date) return "-";
-	return localDate(date).toLocaleDateString();
+	return localDate(date).toLocaleDateString(userLocale());
 }
 
 function statusVariant(

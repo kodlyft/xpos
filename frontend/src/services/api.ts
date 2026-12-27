@@ -1,3 +1,4 @@
+import __ from "@/lib/translate";
 import {
 	showSuccess as toastSuccess,
 	showError as toastError,
@@ -88,7 +89,8 @@ function extractErrorMessage(data: Record<string, unknown>, status: number, trac
 	const excType = typeof data.exc_type === "string" ? data.exc_type : "";
 	if (excType) {
 		return (
-			EXCEPTION_MESSAGES[excType] || `${excType.replace(/([a-z])([A-Z])/g, "$1 $2")}. Please try again.`
+			__(EXCEPTION_MESSAGES[excType]) ||
+			`${excType.replace(/([a-z])([A-Z])/g, "$1 $2")}. ${__("Please try again.")}`
 		);
 	}
 

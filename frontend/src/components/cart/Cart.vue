@@ -125,7 +125,7 @@
 					v-if="cartStore.customer && !cartStore.isReturnMode"
 					class="flex-[0.1] flex items-center gap-3 p-4 rounded-lg border transition-all duration-200 group border-dashed border-border hover:border-primary hover:bg-primary/5 dark:border-muted-foreground/30 dark:hover:border-primary"
 					@click.stop="handleEditCustomer"
-					title="Edit Customer"
+					:title="__('Edit Customer')"
 				>
 					<Pencil class="w-full" />
 				</button>
@@ -134,7 +134,11 @@
 			<div v-if="showCreditInfo" class="mt-3 grid grid-cols-2 gap-2">
 				<div
 					class="rounded-lg border p-2.5"
-					:class="isOverCreditLimit ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-muted/30'"
+					:class="
+						isOverCreditLimit
+							? 'border-destructive/40 bg-destructive/5'
+							: 'border-border bg-muted/30'
+					"
 				>
 					<p class="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">
 						{{ __("Balance") }}
@@ -148,7 +152,11 @@
 				</div>
 				<div
 					class="rounded-lg border p-2.5"
-					:class="isOverCreditLimit ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-muted/30'"
+					:class="
+						isOverCreditLimit
+							? 'border-destructive/40 bg-destructive/5'
+							: 'border-border bg-muted/30'
+					"
 				>
 					<p class="text-[10px] uppercase tracking-wide text-muted-foreground font-medium">
 						{{ __("Credit Limit") }}
@@ -165,7 +173,11 @@
 					class="col-span-2 flex items-center gap-1.5 text-xs font-semibold text-destructive"
 				>
 					<AlertTriangle class="w-3.5 h-3.5 shrink-0" />
-					{{ __("This sale exceeds the credit limit by {0}", [money(projectedBalance - customerCreditLimit)]) }}
+					{{
+						__("This sale exceeds the credit limit by {0}", [
+							money(projectedBalance - customerCreditLimit),
+						])
+					}}
 				</p>
 			</div>
 		</div>
@@ -215,7 +227,7 @@
 			<textarea
 				v-model="cartStore.orderNotes"
 				rows="2"
-				placeholder="Add order notes..."
+				:placeholder="__('Add order notes...')"
 				class="w-full text-xs rounded-md border border-input bg-background px-3 py-1.5 ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring resize-none"
 			/>
 		</div>

@@ -49,10 +49,10 @@ function multiValue(fieldname: string): string[] {
 }
 
 function placeholder(filter: ReportFilterDefinition): string {
-	if (filter.placeholder) return filter.placeholder;
-	if (filter.type === "multi-link") return `Search and add ${filter.label.toLowerCase()}...`;
-	if (filter.type === "link") return `Search ${filter.label.toLowerCase()}...`;
-	return filter.label;
+	if (filter.placeholder) return __(filter.placeholder);
+	if (filter.type === "multi-link") return __("Search and add {0}...", [__(filter.label).toLowerCase()]);
+	if (filter.type === "link") return __("Search {0}...", [__(filter.label).toLowerCase()]);
+	return __(filter.label);
 }
 </script>
 
@@ -85,7 +85,7 @@ function placeholder(filter: ReportFilterDefinition): string {
 		<div v-else class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
 			<div v-for="filter in filters" :key="filter.fieldname" class="space-y-1.5">
 				<label class="flex items-center gap-1.5 text-sm font-medium text-foreground">
-					{{ filter.label }}
+					{{ __(filter.label) }}
 					<span v-if="filter.required" class="text-destructive">*</span>
 				</label>
 

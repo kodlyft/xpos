@@ -149,7 +149,9 @@
 				</div>
 				<div class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
 					<div class="flex gap-3 items-start">
-						<code class="shrink-0 px-2 py-0.5 rounded bg-muted text-xs font-mono">item name</code>
+						<code class="shrink-0 px-2 py-0.5 rounded bg-muted text-xs font-mono">{{
+							__("item name")
+						}}</code>
 						<span class="text-muted-foreground">{{ __("Search items by name or code") }}</span>
 					</div>
 					<div class="flex gap-3 items-start">

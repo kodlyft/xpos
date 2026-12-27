@@ -122,7 +122,7 @@
 									</div>
 									<div class="flex items-center gap-3 text-xs text-muted-foreground">
 										<span>
-											{{ program.conversion_factor }} pts =
+											{{ program.conversion_factor }} {{ __("pts") }} =
 											{{ posStore.currencySymbol }} 1</span
 										>
 										<span v-if="program.expiry_duration">

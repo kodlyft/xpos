@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nowDate } from "@/utils/datetime";
+import { nowDate, userLocale } from "@/utils/datetime";
 import { computed, ref, watch, nextTick, type HTMLAttributes } from "vue";
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, X } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
@@ -269,22 +269,13 @@ watch(open, (isOpen) => {
 	}
 });
 
-const DAYS_SHORT_MON = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-const DAYS_SHORT_SUN = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-const MONTHS = [
-	"January",
-	"February",
-	"March",
-	"April",
-	"May",
-	"June",
-	"July",
-	"August",
-	"September",
-	"October",
-	"November",
-	"December",
-];
+const dateName = (month: number, day: number, options: Intl.DateTimeFormatOptions) =>
+	new Date(2024, month, day).toLocaleDateString(userLocale(), options);
+const DAYS_SHORT_MON = Array.from({ length: 7 }, (_, i) =>
+	dateName(0, i + 1, { weekday: "short" }).slice(0, 2),
+);
+const DAYS_SHORT_SUN = [DAYS_SHORT_MON[6], ...DAYS_SHORT_MON.slice(0, 6)];
+const MONTHS = Array.from({ length: 12 }, (_, i) => dateName(i, 1, { month: "long" }));
 
 const dayHeaders = computed(() => (props.firstDayOfWeek === 1 ? DAYS_SHORT_MON : DAYS_SHORT_SUN));
 
@@ -580,7 +571,7 @@ function clearValue() {
 				>
 					<CalendarDays v-if="mode !== 'time'" class="h-4 w-4 shrink-0" />
 					<Clock v-else class="h-4 w-4 shrink-0" />
-					<span class="truncate flex-1">{{ formattedDisplay || placeholder }}</span>
+					<span class="truncate flex-1">{{ formattedDisplay || __(placeholder) }}</span>
 					<button
 						v-if="clearable && formattedDisplay"
 						type="button"
@@ -623,12 +614,12 @@ function clearValue() {
 						{{ validationError }}
 					</p>
 					<p v-else class="mt-1 text-[10px] text-muted-foreground">
-						Type directly or press
+						{{ __("Type directly or press") }}
 						<kbd
 							class="mx-0.5 inline-flex h-4 items-center rounded border bg-muted px-1 font-mono text-[10px]"
 							>T</kbd
 						>
-						for {{ mode === "time" ? "now" : "today" }}
+						{{ mode === "time" ? __("for now") : __("for today") }}
 					</p>
 				</div>
 
@@ -722,7 +713,7 @@ function clearValue() {
 								]"
 								@click="selectMonth(idx)"
 							>
-								{{ monthName.slice(0, 3) }}
+								{{ dateName(idx, 1, { month: "short" }) }}
 							</button>
 						</div>
 					</template>

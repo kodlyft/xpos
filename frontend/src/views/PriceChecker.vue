@@ -46,7 +46,7 @@
 					autocomplete="off"
 					autocapitalize="off"
 					spellcheck="false"
-					placeholder="Scan a barcode to check the price…"
+					:placeholder="__('Scan a barcode to check the price…')"
 					class="w-full rounded-[calc(var(--radius)+6px)] border-2 border-border bg-card py-[clamp(14px,2.4vh,22px)] text-[clamp(18px,2.8vh,24px)] text-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus:border-primary focus:shadow-[0_0_0_4px_hsl(var(--primary)/0.18)]"
 					:class="dir === 'rtl' ? 'pr-15 pl-6' : 'pl-15 pr-6'"
 					@keydown.enter.prevent="doLookup(scanValue)"
@@ -102,7 +102,7 @@
 							v-if="item.item_group"
 							class="self-center rounded-full bg-primary/12 px-3 py-1 text-[clamp(11px,1.6vh,13px)] font-semibold text-primary sm:self-start"
 						>
-							{{ item.item_group }}
+							{{ __(item.item_group) }}
 						</span>
 
 						<div
@@ -119,7 +119,7 @@
 						</div>
 
 						<div class="text-[clamp(12px,1.8vh,15px)] text-muted-foreground">
-							Code: {{ item.item_code }}
+							{{ __("Code: {0}", [item.item_code]) }}
 						</div>
 
 						<div
@@ -138,9 +138,9 @@
 								>
 									{{ money(item.symbol, item.rate) }}
 								</span>
-								<span class="text-[clamp(13px,2vh,16px)] text-muted-foreground"
-									>per {{ item.uom }}</span
-								>
+								<span class="text-[clamp(13px,2vh,16px)] text-muted-foreground">{{
+									__("per {0}", [item.uom])
+								}}</span>
 							</template>
 							<span
 								v-else

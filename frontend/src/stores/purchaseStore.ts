@@ -223,7 +223,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			});
 
 			showNewSupplierForm.value = false;
-			showSuccess(`Supplier "${result.supplier_name}" created`);
+			showSuccess(__("Supplier {0} created", [result.supplier_name]));
 
 			await addCachedSupplier({
 				name: result.name,
@@ -239,7 +239,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			return result;
 		} catch (error) {
 			console.error("Error creating supplier:", error);
-			showError(error instanceof Error ? error.message : "Failed to create supplier");
+			showError(error instanceof Error ? error.message : __("Failed to create supplier"));
 			return null;
 		}
 	}
@@ -296,14 +296,14 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			});
 
 			showNewItemForm.value = false;
-			showSuccess(`Item "${result.item.item_name}" created`);
+			showSuccess(__("Item {0} created", [result.item.item_name]));
 
 			await searchItems();
 
 			return result.item;
 		} catch (error) {
 			console.error("Error creating item:", error);
-			showError(error instanceof Error ? error.message : "Failed to create item");
+			showError(error instanceof Error ? error.message : __("Failed to create item"));
 			return null;
 		}
 	}
@@ -515,7 +515,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			return result;
 		} catch (error) {
 			console.error("Error creating purchase order:", error);
-			showError(error instanceof Error ? error.message : "Failed to create purchase order");
+			showError(error instanceof Error ? error.message : __("Failed to create purchase order"));
 			return null;
 		} finally {
 			isProcessing.value = false;
@@ -654,10 +654,10 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			await loadPendingPurchases();
 
 			if (synced > 0) {
-				showSuccess(`Synced ${synced} purchase order${synced > 1 ? "s" : ""}`);
+				showSuccess(__("Purchase orders synced: {0}", [synced]));
 			}
 			if (failed > 0) {
-				showError(`Failed to sync ${failed} purchase order${failed > 1 ? "s" : ""}`);
+				showError(__("Purchase orders that failed to sync: {0}", [failed]));
 			}
 		} catch (error) {
 			console.error("Sync error:", error);
@@ -700,7 +700,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 					error: purchase.error,
 				});
 			await loadPendingPurchases();
-			showError("Sync failed: " + purchase.error);
+			showError(__("Sync failed: {0}", [String(purchase.error)]));
 			return false;
 		}
 	}
@@ -807,7 +807,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			return result;
 		} catch (error) {
 			console.error("Error receiving stock:", error);
-			showError(error instanceof Error ? error.message : "Failed to receive stock");
+			showError(error instanceof Error ? error.message : __("Failed to receive stock"));
 			return null;
 		} finally {
 			isReceiving.value = false;
@@ -879,7 +879,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			return result;
 		} catch (error) {
 			console.error("Error receiving transit stock:", error);
-			showError(error instanceof Error ? error.message : "Failed to receive transit stock");
+			showError(error instanceof Error ? error.message : __("Failed to receive transit stock"));
 			return null;
 		} finally {
 			isReceivingTransit.value = false;
@@ -913,7 +913,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			return result;
 		} catch (error) {
 			console.error("Error returning shortage:", error);
-			showError(error instanceof Error ? error.message : "Failed to return shortage");
+			showError(error instanceof Error ? error.message : __("Failed to return shortage"));
 			return null;
 		} finally {
 			isReturningShortage.value = false;
@@ -998,7 +998,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			showSuccess(__("Draft saved successfully"));
 			return result.draft_name;
 		} catch (error) {
-			showError(error instanceof Error ? error.message : "Failed to save draft");
+			showError(error instanceof Error ? error.message : __("Failed to save draft"));
 			return null;
 		} finally {
 			isDraftSaving.value = false;
@@ -1039,7 +1039,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			}
 			return true;
 		} catch (error) {
-			showError(error instanceof Error ? error.message : "Failed to load draft");
+			showError(error instanceof Error ? error.message : __("Failed to load draft"));
 			return false;
 		}
 	}
@@ -1051,7 +1051,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 				currentDraftName.value = null;
 			}
 		} catch (error) {
-			showError(error instanceof Error ? error.message : "Failed to delete draft");
+			showError(error instanceof Error ? error.message : __("Failed to delete draft"));
 		}
 	}
 
@@ -1128,7 +1128,7 @@ export const usePurchaseStore = defineStore("purchase", () => {
 			showSuccess(__("{0} items added", [result.length]));
 		} catch (error) {
 			console.error("Error fetching category items:", error);
-			showError(error instanceof Error ? error.message : "Failed to fetch items");
+			showError(error instanceof Error ? error.message : __("Failed to fetch items"));
 		} finally {
 			isFetchingCategoryItems.value = false;
 		}

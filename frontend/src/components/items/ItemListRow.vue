@@ -37,7 +37,7 @@
 			<div class="flex items-center gap-2 text-xs text-muted-foreground">
 				<span v-if="showItemCode" class="font-mono truncate">{{ item.item_code }}</span>
 				<span v-if="showItemCode && item.item_group" class="hidden sm:inline">•</span>
-				<span class="truncate">{{ item.item_group }}</span>
+				<span class="truncate">{{ __(item.item_group) }}</span>
 			</div>
 		</div>
 

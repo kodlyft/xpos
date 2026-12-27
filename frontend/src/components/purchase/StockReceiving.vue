@@ -207,7 +207,7 @@ onMounted(() => {
 									{{ item.item_name }}
 								</p>
 								<p class="text-xs text-muted-foreground">
-									{{ item.item_code }} &middot; {{ item.uom }}
+									{{ item.item_code }} &middot; {{ __(item.uom) }}
 								</p>
 							</div>
 							<div class="text-end shrink-0">
@@ -276,8 +276,8 @@ onMounted(() => {
 						>
 							<CornerDownLeft class="w-3 h-3" />
 							<span
-								>{{ qty(item.return_qty) }} {{ item.uom }} {{ __("will be returned to") }}
-								{{ item.s_warehouse }}</span
+								>{{ qty(item.return_qty) }} {{ __(item.uom) }}
+								{{ __("will be returned to") }} {{ item.s_warehouse }}</span
 							>
 						</div>
 
@@ -288,7 +288,7 @@ onMounted(() => {
 							<AlertTriangle class="w-3 h-3" />
 							<span
 								>{{ qty(item.pending_qty - item.receive_qty - item.return_qty) }}
-								{{ item.uom }} {{ __("unaccounted") }}</span
+								{{ __(item.uom) }} {{ __("unaccounted") }}</span
 							>
 						</div>
 					</div>

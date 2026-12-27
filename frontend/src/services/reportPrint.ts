@@ -1,3 +1,5 @@
+import __ from "@/lib/translate";
+import { userLocale } from "@/utils/datetime";
 import type { ReportColumn, ReportFilterDefinition } from "@/services/reports";
 import { formatQty as formatNumberQty } from "@/utils/numberFormat";
 
@@ -43,7 +45,7 @@ function buildFilterLines(filters: ReportFilterDefinition[], values: Record<stri
 			const value = values[filter.fieldname];
 			if (!value || (Array.isArray(value) && value.length === 0)) return null;
 			const display = Array.isArray(value) ? value.join(", ") : String(value);
-			return `<div><span class="fl">${filter.label}:</span> <span class="fv">${display}</span></div>`;
+			return `<div><span class="fl">${__(filter.label)}:</span> <span class="fv">${display}</span></div>`;
 		})
 		.filter(Boolean)
 		.join("");
@@ -77,21 +79,21 @@ function buildBody(columns: ReportColumn[], rows: Record<string, unknown>[]): st
 		for (const row of warehouseRows) {
 			body += itemLine(row, itemColumn, qtyColumn);
 		}
-		body += `<div class="wh-subtotal">Subtotal: ${warehouseRows.length} item(s)</div>`;
+		body += `<div class="wh-subtotal">${__("Subtotal: {0} items", [warehouseRows.length])}</div>`;
 	}
 	return body;
 }
 
 export function buildThermalHtml(options: ThermalReportOptions): string {
 	const { title, filters, values, columns, rows } = options;
-	const now = new Date().toLocaleString();
+	const now = new Date().toLocaleString(userLocale());
 	const filterLines = buildFilterLines(filters, values);
 	const bodyHtml = buildBody(columns, rows);
-	const itemHeader = pickItemColumn(columns)?.label || "Item";
-	const qtyHeader = pickQtyColumn(columns)?.label || "Qty";
+	const itemHeader = __(pickItemColumn(columns)?.label || "Item");
+	const qtyHeader = __(pickQtyColumn(columns)?.label || "Qty");
 
 	return `<!DOCTYPE html>
-	<html lang="en">
+	<html lang="${userLocale() || "en"}">
 	<head>
 		<meta charset="UTF-8" />
 		<title>${title}</title>
@@ -124,8 +126,8 @@ export function buildThermalHtml(options: ThermalReportOptions): string {
 		</div>
 		${bodyHtml}
 		<div class="divider"></div>
-		<div class="total-row"><span>Total Items</span><span>${rows.length}</span></div>
-		<div class="footer">*** End of Report ***</div>
+		<div class="total-row"><span>${__("Total Items")}</span><span>${rows.length}</span></div>
+		<div class="footer">*** ${__("End of Report")} ***</div>
 	</body>
 	</html>`;
 }

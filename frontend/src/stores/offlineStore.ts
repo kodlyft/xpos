@@ -480,10 +480,10 @@ export const useOfflineStore = defineStore("offline", () => {
 			lastSyncTime.value = new Date().toISOString();
 
 			if (synced > 0) {
-				showSuccess(`Synced ${synced} offline invoice${synced > 1 ? "s" : ""}`);
+				showSuccess(__("Offline invoices synced: {0}", [synced]));
 			}
 			if (failed > 0) {
-				showError(`Failed to sync ${failed} invoice${failed > 1 ? "s" : ""}. Will retry.`);
+				showError(__("Invoices that failed to sync: {0}. Will retry.", [failed]));
 			}
 			if (rejected > 0) {
 				showError(

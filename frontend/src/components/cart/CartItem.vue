@@ -83,13 +83,13 @@
 					@keydown.enter.prevent="showUOMSelector = !showUOMSelector"
 					@keydown.escape="showUOMSelector = false"
 					class="text-[11px] text-primary hover:underline focus:outline-none"
-					:title="'Left/Right to cycle · Enter to open · U to toggle'"
+					:title="__('Left/Right to cycle · Enter to open · U to toggle')"
 				>
-					{{ item.uom || item.stock_uom }}
+					{{ __(item.uom || item.stock_uom) }}
 					<ChevronDown class="w-3 h-3 inline-block" />
 				</button>
 				<span v-else class="text-[11px] text-muted-foreground">
-					{{ item.uom || item.stock_uom }}
+					{{ __(item.uom || item.stock_uom) }}
 				</span>
 			</div>
 
@@ -100,7 +100,7 @@
 				@keydown="handleUOMContainerKeydown"
 			>
 				<div class="text-[9px] text-muted-foreground mb-1 ms-0.5">
-					← → cycle &bull; 1–{{ itemUOMs.length }} select &bull; Esc close
+					{{ __("← → cycle • 1–{0} select • Esc close", [itemUOMs.length]) }}
 				</div>
 				<div class="flex flex-wrap gap-1">
 					<button
@@ -119,7 +119,7 @@
 						"
 					>
 						<span class="text-[9px] opacity-50 me-0.5">{{ i + 1 }}.</span>
-						{{ u.uom }}
+						{{ __(u.uom) }}
 						<span v-if="u.conversion_factor !== 1" class="text-[9px] opacity-70">
 							(×{{ u.conversion_factor }})
 						</span>
@@ -178,7 +178,7 @@
 						"
 					>
 						<Percent class="w-3 h-3 inline-block" />
-						{{ hasItemDiscount ? formatDiscount : "Disc" }}
+						{{ hasItemDiscount ? formatDiscount : __("Disc") }}
 					</button>
 				</template>
 			</div>

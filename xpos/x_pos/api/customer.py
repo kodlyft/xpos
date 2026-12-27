@@ -56,7 +56,7 @@ def validate_referral_code(doc: Any):
 		if not exist:
 			exist = frappe.db.exists("Referral Code", {"referral_code": referral_code})
 		if not exist:
-			frappe.throw(_("This Referral Code {0} not exists").format(referral_code))
+			frappe.throw(_("Referral Code {0} does not exist").format(referral_code))
 
 
 @frappe.whitelist()

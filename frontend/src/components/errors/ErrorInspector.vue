@@ -202,6 +202,7 @@
 </template>
 
 <script setup lang="ts">
+import { userLocale } from "@/utils/datetime";
 import { computed, ref, watch } from "vue";
 import {
 	entries,
@@ -284,7 +285,7 @@ function pretty(value: unknown): string {
 
 function formatTime(iso: string): string {
 	try {
-		return new Date(iso).toLocaleString(undefined, {
+		return new Date(iso).toLocaleString(userLocale(), {
 			month: "short",
 			day: "numeric",
 			hour: "2-digit",

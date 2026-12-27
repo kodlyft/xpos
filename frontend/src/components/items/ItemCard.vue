@@ -75,7 +75,7 @@
 					{{ money(item.rate) }}
 				</span>
 				<span class="text-[10px] text-muted-foreground dark:text-muted-foreground/90 truncate ms-1">
-					{{ item.item_group }}
+					{{ __(item.item_group) }}
 				</span>
 			</div>
 		</CardContent>

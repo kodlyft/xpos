@@ -276,7 +276,7 @@ const poColumns = computed<TableColumn[]>(() => [
 		options: (row: TableRow) => {
 			const item = row as unknown as PurchaseCartItem;
 			return getUOMOptions(item).map((u) => ({
-				label: u.uom,
+				label: __(u.uom),
 				value: u.uom,
 			}));
 		},
@@ -420,7 +420,7 @@ onMounted(() => {
 					<Select
 						v-model="purchaseStore.poCategory"
 						:items="poCategories.map((c) => ({ label: c, value: c }))"
-						placeholder="P/O Category"
+						:placeholder="__('P/O Category')"
 						class="h-8 w-full"
 					/>
 				</div>
@@ -509,7 +509,7 @@ onMounted(() => {
 				<Table
 					:rows="purchaseStore.cartItems"
 					:columns="poColumns"
-					label="Items"
+					:label="__('Items')"
 					min-width="1200px"
 					:show-add-row="true"
 					:show-checkboxes="true"
@@ -522,8 +522,8 @@ onMounted(() => {
 					:highlight-new-rows="true"
 					:tab-to-add-row="true"
 					:show-edit-row="true"
-					empty-message="No items added"
-					empty-description="Add a row and search for items using the Item column"
+					:empty-message="__('No items added')"
+					:empty-description="__('Add a row and search for items using the Item column')"
 					@add-row="addEmptyRow"
 					@cell-change="onPOCellChange"
 					@link-select="onItemLinkSelect"
