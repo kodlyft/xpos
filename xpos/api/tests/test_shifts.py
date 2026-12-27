@@ -330,6 +330,12 @@ class TestShiftPaymentTotals(MigratedSchemaMixin, unittest.TestCase):
 class TestShiftExpectedAmounts(MigratedSchemaMixin, unittest.TestCase):
 	"""Tests that shift reconciliation figures are derived server-side."""
 
+	def setUp(self):
+		super().setUp()
+		purchases = patch("xpos.api.shifts.get_shift_cash_purchases", return_value=0)
+		self.cash_purchases = purchases.start()
+		self.addCleanup(purchases.stop)
+
 	@staticmethod
 	def shift_opening_mock(balance_details):
 		opening = MagicMock()
@@ -360,6 +366,19 @@ class TestShiftExpectedAmounts(MigratedSchemaMixin, unittest.TestCase):
 
 		# 500 opening float + 1000 collected - 400 moved out
 		self.assertEqual(expected["Cash"], {"amount": 1100.0, "currency": "LBP"})
+
+	@patch("xpos.api.shifts.frappe")
+	def test_expected_amount_deducts_cash_paid_for_purchases(self, mock_frappe):
+		"""Goods bought for 90,000 cash out of a 100,000 float leave 10,000 in the drawer."""
+		mock_frappe.get_all.side_effect = [[], [], [], []]
+		mock_frappe.db.get_value.return_value = "Cash"
+		self.cash_purchases.return_value = 90000
+		opening = self.shift_opening_mock([("Cash", 100000, "PKR")])
+
+		expected = shifts.get_shift_expected_amounts(opening, "Sales Invoice", [])
+
+		self.assertEqual(expected["Cash"], {"amount": 10000.0, "currency": "PKR"})
+		self.cash_purchases.assert_called_once_with(opening, "Cash")
 
 	@patch("xpos.api.shifts.frappe")
 	def test_expected_amount_includes_debt_collected_at_the_till(self, mock_frappe):
@@ -435,6 +454,68 @@ class TestShiftExpectedAmounts(MigratedSchemaMixin, unittest.TestCase):
 
 		self.assertEqual(expected["Cash USD"], {"amount": 270.0, "currency": "USD"})
 		self.assertEqual(expected["Cash LBP"], {"amount": 592300.0, "currency": "LBP"})
+
+
+class TestShiftCashPurchases(unittest.TestCase):
+	"""Cash paid to suppliers is found by the shift's user and time, as a purchase names no shift."""
+
+	opening = {
+		"name": "POS-OPEN-001",
+		"user": "cashier@example.com",
+		"company": "My Co",
+		"period_start_date": "2026-12-27 08:00:00",
+		"pos_closing_shift": None,
+	}
+
+	@patch("xpos.api.shifts.frappe")
+	def test_paid_invoices_and_supplier_payments_are_summed(self, mock_frappe):
+		mock_frappe.get_all.side_effect = [[60000, None], [30000]]
+
+		self.assertEqual(shifts.get_shift_cash_purchases(self.opening, "Cash"), 90000)
+
+		(invoice_call, payment_call) = mock_frappe.get_all.call_args_list
+		self.assertEqual(invoice_call.args, ("Purchase Invoice",))
+		self.assertEqual(
+			invoice_call.kwargs["filters"],
+			{
+				"owner": "cashier@example.com",
+				"company": "My Co",
+				"mode_of_payment": "Cash",
+				"docstatus": 1,
+				"creation": [">=", "2026-12-27 08:00:00"],
+				"is_paid": 1,
+			},
+		)
+		self.assertEqual(payment_call.args, ("Payment Entry",))
+		filters = payment_call.kwargs["filters"]
+		self.assertEqual(filters["payment_type"], "Pay")
+		self.assertEqual(filters["party_type"], "Supplier")
+		self.assertEqual(filters["mode_of_payment"], "Cash")
+
+	@patch("xpos.api.shifts.frappe")
+	def test_payments_already_tied_to_the_shift_are_not_counted_twice(self, mock_frappe):
+		mock_frappe.get_all.side_effect = [[], []]
+
+		shifts.get_shift_cash_purchases(self.opening, "Cash")
+
+		filters = mock_frappe.get_all.call_args_list[1].kwargs["filters"]
+		self.assertEqual(filters["reference_no"], ["!=", "POS-OPEN-001"])
+
+	@patch("xpos.api.shifts.frappe")
+	def test_closed_shift_only_counts_purchases_before_it_closed(self, mock_frappe):
+		mock_frappe.get_all.side_effect = [[], []]
+		mock_frappe.db.get_value.return_value = "2026-12-27 18:00:00"
+
+		shifts.get_shift_cash_purchases({**self.opening, "pos_closing_shift": "POS-CLOSE-001"}, "Cash")
+
+		mock_frappe.db.get_value.assert_called_once_with(
+			"POS Closing Shift", "POS-CLOSE-001", "period_end_date"
+		)
+		for call in mock_frappe.get_all.call_args_list:
+			self.assertEqual(
+				call.kwargs["filters"]["creation"],
+				["between", ["2026-12-27 08:00:00", "2026-12-27 18:00:00"]],
+			)
 
 
 class TestCloseShift(unittest.TestCase):

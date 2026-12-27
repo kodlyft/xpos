@@ -188,6 +188,7 @@
 													:min="0"
 													:max="999999999999"
 													:precision="precisionFor(detail.currency)"
+													:placeholder="__('Counted')"
 													class="w-28 text-end text-sm ms-auto"
 													data-testid="closing-input"
 													:disabled="
@@ -206,8 +207,13 @@
 														: 'text-destructive'
 												"
 											>
-												{{ detail.difference >= 0 ? "+" : ""
-												}}{{ formatFor(detail.currency, detail.difference) }}
+												<template v-if="detail.closing_amount === null">-</template>
+												<template v-else
+													>{{ detail.difference >= 0 ? "+" : ""
+													}}{{
+														formatFor(detail.currency, detail.difference)
+													}}</template
+												>
 											</td>
 										</tr>
 									</tbody>
@@ -291,7 +297,7 @@ interface ClosingDetail {
 	currency: string;
 	opening_amount: number;
 	expected_amount: number;
-	closing_amount: number;
+	closing_amount: number | null;
 	difference: number;
 }
 
@@ -354,7 +360,11 @@ function buildClosingDetails(data: ClosingSummary): ClosingDetail[] {
 				posStore.invoiceCurrency,
 			opening_amount: openingBalances[mode]?.amount ?? 0,
 			expected_amount: expected,
-			closing_amount: expected,
+			closing_amount:
+				mode !== posStore.giftCardMode &&
+				(expected || mode === (posStore.cashModeOfPayment || "Cash"))
+					? null
+					: expected,
 			difference: 0,
 		};
 	});
@@ -387,6 +397,11 @@ async function handleCloseShift() {
 	const unconfirmed = cartSessions.shiftCloseBlocker();
 	if (unconfirmed) {
 		showError(unconfirmed);
+		return;
+	}
+	const missing = closingDetails.value.find((detail) => detail.closing_amount === null);
+	if (missing) {
+		showError(__("Enter the amount you counted for {0}.", [__(missing.mode_of_payment)]));
 		return;
 	}
 	const unfinished = cartSessions.unfinishedCount();

@@ -3784,6 +3784,15 @@ msgstr ""
 msgid "Failed to close shift: {0}"
 msgstr ""
 
+#: frontend/src/components/dialogs/ClosingDialog.vue:191
+msgid "Counted"
+msgstr ""
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:401
+#, python-brace-format
+msgid "Enter the amount you counted for {0}."
+msgstr ""
+
 #: xpos/x_pos/report/purchase_order_report/purchase_order_report.js:77
 #, python-brace-format
 msgid "Failed to create Purchase Order: {0}"

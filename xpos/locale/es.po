@@ -3779,6 +3779,15 @@ msgstr "No se pudieron borrar los datos"
 msgid "Failed to close shift: {0}"
 msgstr "Error al cerrar el turno: {0}"
 
+#: frontend/src/components/dialogs/ClosingDialog.vue:191
+msgid "Counted"
+msgstr "Contado"
+
+#: frontend/src/components/dialogs/ClosingDialog.vue:401
+#, python-brace-format
+msgid "Enter the amount you counted for {0}."
+msgstr "Escriba el valor que contó en {0}."
+
 #: xpos/x_pos/report/purchase_order_report/purchase_order_report.js:77
 #, python-brace-format
 msgid "Failed to create Purchase Order: {0}"

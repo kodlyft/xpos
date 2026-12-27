@@ -11,7 +11,7 @@ import {
 } from "@/utils/numberFormat";
 
 export interface NumberInputProps {
-	modelValue?: number;
+	modelValue?: number | null;
 	min?: number;
 	max?: number;
 	step?: number;
@@ -51,7 +51,7 @@ const effectivePrecision = computed(() => {
 	return props.allowDecimal ? floatPrecision() : 0;
 });
 
-function formatNumber(val: number): string {
+function formatNumber(val: number | null): string {
 	if (val === null || val === undefined || isNaN(val)) return "";
 	return formatBySystem(val, null, effectivePrecision.value);
 }
@@ -89,7 +89,7 @@ watch(
 	() => props.modelValue,
 	(newVal) => {
 		if (!isFocused.value) {
-			displayValue.value = formatNumber(newVal ?? 0);
+			displayValue.value = formatNumber(newVal);
 		}
 	},
 );
@@ -112,7 +112,7 @@ function onBlur(): void {
 		commitValue(parsed);
 		displayValue.value = formatNumber(clampValue(parsed));
 	} else {
-		displayValue.value = formatNumber(props.modelValue ?? 0);
+		displayValue.value = formatNumber(props.modelValue);
 	}
 }
 
