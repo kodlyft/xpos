@@ -134,6 +134,8 @@ export const CSV_BOM = "﻿";
 
 export function reportFileName(title: string, date = nowDate()): string {
 	const slug = title
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "");

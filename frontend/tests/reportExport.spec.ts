@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildReportExport, guardFormula, ReportExportLimitError } from "@/services/reportExport";
+import {
+	buildReportExport,
+	CSV_BOM,
+	guardFormula,
+	reportFileName,
+	ReportExportLimitError,
+} from "@/services/reportExport";
 import type { ReportColumn } from "@/services/reports";
 
 const columns: ReportColumn[] = [
@@ -63,5 +69,23 @@ describe("export", () => {
 	it("refuses to silently truncate past the row limit", () => {
 		const rows = Array.from({ length: 4 }, (_, i) => ({ name: String(i), amt: i, currency: "USD" }));
 		expect(() => buildReportExport({ ...base, rows, limit: 3 })).toThrow(ReportExportLimitError);
+	});
+});
+
+describe("CSV file", () => {
+	it("keeps accented letters in the file name as plain letters", () => {
+		expect(reportFileName("Informe de artículos", "2026-12-27")).toBe(
+			"informe-de-articulos-2026-12-27.csv",
+		);
+		expect(reportFileName("Résumé des ventes", "2026-12-27")).toBe("resume-des-ventes-2026-12-27.csv");
+	});
+
+	it("names the file report when the title has no Latin letters", () => {
+		expect(reportFileName("رپورٹ فروخت", "2026-12-27")).toBe("report-2026-12-27.csv");
+	});
+
+	it("starts with the UTF-8 byte order mark", async () => {
+		const bytes = new Uint8Array(await new Blob([CSV_BOM + "Descripción"]).arrayBuffer());
+		expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
 	});
 });
