@@ -310,6 +310,8 @@ async function copyReport() {
 
 function slugify(value: string): string {
 	return value
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "");
@@ -322,11 +324,11 @@ function exportCsv() {
 	}
 	const rows = [...filteredRows.value, ...totalRowsList.value];
 	const csv = buildReportDelimitedRows(visibleColumns.value, rows, reportCurrency.value, ",");
-	const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+	const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8;" });
 	const downloadUrl = URL.createObjectURL(blob);
 	const anchor = document.createElement("a");
 	anchor.href = downloadUrl;
-	anchor.download = `${slugify(activeReport.value?.title || "report")}-${nowDate()}.csv`;
+	anchor.download = `${slugify(activeReport.value?.title || "") || "report"}-${nowDate()}.csv`;
 	anchor.style.display = "none";
 	document.body.appendChild(anchor);
 	anchor.click();
