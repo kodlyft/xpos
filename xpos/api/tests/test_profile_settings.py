@@ -259,7 +259,7 @@ class TestCreateInvoicePricing(unittest.TestCase):
 		self.addCleanup(patcher.stop)
 
 		# Checks that need ERPNext's real totals run live (test_profile_settings_hardening).
-		for name in ("repricing_changes", "validate_sale_discounts"):
+		for name in ("repricing_changes", "validate_sale_discounts", "settle_return"):
 			patcher = patch(f"xpos.api.invoices.{name}", return_value=None)
 			patcher.start()
 			self.addCleanup(patcher.stop)

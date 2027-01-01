@@ -20,6 +20,7 @@ import type {
 	ReceiptSnapshot,
 	OpenTab,
 	GiftCardRefund,
+	ReturnSettlement,
 	IssuedGiftCard,
 	RepriceResponse,
 } from "@/types/pos.types";
@@ -38,6 +39,7 @@ import {
 import type { CartPricingLine, FreeItemLine } from "@/services/pricingEngine";
 import { nowDate, toDateOrNow } from "@/utils/datetime";
 import { debounce, isOnline } from "@/utils";
+import { settleReturn, type ReturnRefund } from "@/services/returnSettlement";
 
 export function lineDiscount(item: {
 	qty: number;
@@ -100,6 +102,7 @@ export const useCartStore = defineStore("cart", () => {
 	const returnItemCodes = ref<string[]>([]);
 	/** Cards that paid the sale being returned, and how much each may take back. */
 	const returnGiftCards = ref<GiftCardRefund[]>([]);
+	const returnSettlement = ref<ReturnSettlement | null>(null);
 	/** A gift card is among this sale's tender, so the total is charged to the cent. */
 	const giftCardTender = ref(false);
 	/** Codes of cards just sold. Shown once, then forgotten: the server keeps only a hash. */
@@ -380,6 +383,12 @@ export const useCartStore = defineStore("cart", () => {
 		}
 		return roundFor(posStore.invoiceCurrency || posStore.currency, total);
 	});
+
+	const returnRefund = computed<ReturnRefund | null>(() =>
+		isReturnMode.value && returnSettlement.value
+			? settleReturn(returnSettlement.value, grandTotal.value)
+			: null,
+	);
 
 	const isEmpty = computed(() => items.value.length === 0);
 
@@ -882,6 +891,7 @@ export const useCartStore = defineStore("cart", () => {
 			gift_card?: string;
 		}>;
 		giftCardRefunds?: GiftCardRefund[];
+		settlement?: ReturnSettlement | null;
 	}): void {
 		clearCart();
 		enterReturnMode(
@@ -910,12 +920,14 @@ export const useCartStore = defineStore("cart", () => {
 			}
 		}
 		returnGiftCards.value = source.giftCardRefunds || [];
+		returnSettlement.value = source.settlement || null;
 		setGiftCardTender(returnGiftCards.value.length > 0 || items.value.some((row) => !!row.gift_card));
 	}
 
 	function exitReturnMode(): void {
 		isReturnMode.value = false;
 		returnAgainst.value = "";
+		returnSettlement.value = null;
 		returnItemCodes.value = [];
 		clearCart();
 	}
@@ -1556,6 +1568,7 @@ export const useCartStore = defineStore("cart", () => {
 		selectedDeliveryCharge.value = null;
 		giftCardTender.value = false;
 		returnGiftCards.value = [];
+		returnSettlement.value = null;
 	}
 
 	function clearAll(): void {
@@ -1984,6 +1997,8 @@ export const useCartStore = defineStore("cart", () => {
 		items,
 		customer,
 		returnGiftCards,
+		returnSettlement,
+		returnRefund,
 		additionalDiscount,
 		giftCardTender,
 		isGiftCardSale,

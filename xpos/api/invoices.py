@@ -10,7 +10,7 @@ from contextlib import suppress
 import frappe
 from frappe import _, cstr
 from frappe.permissions import has_user_permission
-from frappe.utils import add_days, cint, flt, getdate, now_datetime, nowdate
+from frappe.utils import add_days, cint, flt, fmt_money, getdate, now_datetime, nowdate
 from frappe.utils.background_jobs import enqueue
 
 from xpos.api.customer_credit import allocate_customer_credit, credit_total, lock_credit_sources
@@ -786,7 +786,9 @@ def create_invoice(data: str | dict, local_id: str | None = None):
 	for row in tender_rows:
 		invoice_doc.append("payments", row)
 
-	_ensure_pos_invoice_payment_row(invoice_doc, pos, bool(invoice_doc.is_pos and not invoice_doc.is_return))
+	_ensure_pos_invoice_payment_row(invoice_doc, pos, bool(invoice_doc.is_pos))
+	if is_return:
+		settle_return(invoice_doc, pos, total_payment)
 
 	if loyalty_paid and hasattr(invoice_doc, "set_paid_amount"):
 		_original_set_paid_amount = invoice_doc.set_paid_amount
@@ -2052,7 +2054,129 @@ def get_invoice_for_return(invoice_name: str, pos_profile: str = "", doctype: st
 			for p in doc.payments
 		],
 		"gift_card_refunds": refunds_available(doctype, doc.name),
+		"settlement": return_settlement_basis(doc),
 	}
+
+
+def settle_return(invoice_doc, pos, total_payment: float) -> None:
+	"""Cap the refund and write the points share off to the loyalty account it was spent from."""
+	original = frappe.get_doc(invoice_doc.doctype, invoice_doc.return_against)
+	_prepare_invoice_totals_for_loyalty_validation(invoice_doc)
+	settlement = return_settlement(original, sale_total(invoice_doc))
+	if abs(flt(total_payment)) > settlement.refund + 0.009:
+		frappe.throw(
+			_("Only {0} can be paid back on this return.").format(
+				fmt_money(settlement.refund, currency=invoice_doc.currency)
+			)
+		)
+	if settlement.loyalty and original.get("loyalty_redemption_account"):
+		invoice_doc.write_off_amount = -settlement.loyalty
+		invoice_doc.write_off_account = original.loyalty_redemption_account
+		invoice_doc.write_off_cost_center = original.get("loyalty_redemption_cost_center") or pos.get(
+			"write_off_cost_center"
+		)
+		invoice_doc.write_off_outstanding_amount_automatically = 0
+
+
+def sale_total(doc) -> float:
+	return abs(flt(doc.get("rounded_total")) or flt(doc.grand_total))
+
+
+def return_settlement_basis(original) -> dict:
+	"""What return_settlement needs to know about the sale."""
+	returned = frappe.get_all(
+		original.doctype,
+		filters={"return_against": original.name, "docstatus": 1, "is_return": 1},
+		fields=["grand_total", "rounded_total", "paid_amount", "write_off_amount"],
+	)
+	outstanding = flt(original.get("outstanding_amount"))
+	if original.doctype == "POS Invoice":
+		outstanding -= sum(
+			sale_total(row) - abs(flt(row.paid_amount)) - abs(flt(row.write_off_amount)) for row in returned
+		)
+	return {
+		"grand_total": sale_total(original),
+		"loyalty_amount": flt(original.loyalty_amount) if cint(original.get("redeem_loyalty_points")) else 0,
+		"returned_amount": flt(sum(sale_total(row) for row in returned), 2),
+		"outstanding": flt(max(outstanding, 0), 2),
+	}
+
+
+def loyalty_back_by(basis: dict, returned: float) -> float:
+	"""Points value given back once ``returned`` of the sale has come back."""
+	grand_total, loyalty_total = basis["grand_total"], basis["loyalty_amount"]
+	if not grand_total or not loyalty_total:
+		return 0
+	if returned >= grand_total - 0.005:
+		return loyalty_total
+	return flt(min(loyalty_total, returned * loyalty_total / grand_total), 2)
+
+
+def rebook_redeemed_points(doc, method=None) -> None:
+	"""Redeem again the points of a sale that its returns do not give back (ERPNext frees them all)."""
+	if not (cint(doc.get("is_return")) and doc.get("return_against")):
+		return
+	original = frappe.get_doc(doc.doctype, doc.return_against)
+	points = cint(original.get("loyalty_points"))
+	if not (cint(original.get("redeem_loyalty_points")) and points and original.get("loyalty_program")):
+		return
+
+	basis = return_settlement_basis(original)
+	points_back = round(points * loyalty_back_by(basis, basis["returned_amount"]) / basis["loyalty_amount"])
+	frappe.db.delete(
+		"Loyalty Point Entry",
+		{"invoice_type": original.doctype, "invoice": original.name, "loyalty_points": ("<", 0)},
+	)
+	still_spent = points - points_back
+	if still_spent <= 0:
+		return
+
+	from erpnext.accounts.doctype.loyalty_point_entry.loyalty_point_entry import (
+		get_loyalty_point_entries,
+		get_redemption_details,
+	)
+
+	redeemed = get_redemption_details(original.customer, original.loyalty_program, original.company)
+	for entry in get_loyalty_point_entries(
+		original.customer, original.loyalty_program, original.company, original.posting_date
+	):
+		if entry.invoice == original.name:
+			continue
+		available = cint(entry.loyalty_points) + cint(redeemed.get(entry.name))
+		if available <= 0:
+			continue
+		taken = min(available, still_spent)
+		frappe.get_doc(
+			{
+				"doctype": "Loyalty Point Entry",
+				"company": original.company,
+				"loyalty_program": original.loyalty_program,
+				"loyalty_program_tier": entry.loyalty_program_tier,
+				"customer": original.customer,
+				"invoice_type": original.doctype,
+				"invoice": original.name,
+				"redeem_against": entry.name,
+				"loyalty_points": -taken,
+				"purchase_amount": original.grand_total,
+				"expiry_date": entry.expiry_date,
+				"posting_date": original.posting_date,
+			}
+		).insert(ignore_permissions=True)
+		still_spent -= taken
+		if still_spent <= 0:
+			break
+
+
+def return_settlement(original, return_total: float) -> frappe._dict:
+	"""Split a return into points back, debt cleared and cash paid back, as the till does."""
+	basis = return_settlement_basis(original)
+	total = flt(abs(return_total), 2)
+
+	before = basis["returned_amount"]
+	loyalty = flt(max(0, loyalty_back_by(basis, before + total) - loyalty_back_by(basis, before)), 2)
+	after_points = flt(total - loyalty, 2)
+	owed = flt(min(after_points, basis["outstanding"]), 2)
+	return frappe._dict(loyalty=loyalty, owed=owed, refund=flt(after_points - owed, 2))
 
 
 @frappe.whitelist()
