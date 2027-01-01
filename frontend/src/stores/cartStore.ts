@@ -851,7 +851,8 @@ export const useCartStore = defineStore("cart", () => {
 					i.item_code === item.item_code &&
 					!i.serial_no &&
 					i.uom === (uom || item.uom || item.stock_uom) &&
-					i.batch_no === (batchNo || ""),
+					i.batch_no === (batchNo || "") &&
+					(!isReturnMode.value || i.rate === normalizeItemRate(rate)),
 			);
 			if (existing) {
 				const addQty = isReturnMode.value ? -Math.abs(qty) : qty;

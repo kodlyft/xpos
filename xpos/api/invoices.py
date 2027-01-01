@@ -2069,21 +2069,41 @@ def validate_return_invoice(return_against: str, customer: str, items: str | lis
 	)
 	returned_qty_by_row = {row.row_name: flt(row.returned_qty) for row in returned_rows if row.row_name}
 	allocated_qty_by_row = defaultdict(float)
-	prepared_items = []
+	prepared_by_line: dict[int, list] = {}
 
-	for item in items:
+	def left_on(source_item) -> float:
+		return (
+			flt(source_item.qty)
+			- returned_qty_by_row.get(source_item.name, 0)
+			- allocated_qty_by_row.get(source_item.name, 0)
+		)
+
+	def net_rate(item) -> float:
+		rate = flt(item.get("rate"))
+		if flt(item.get("discount_percentage")):
+			return rate * (1 - flt(item.get("discount_percentage")) / 100)
+		return rate - flt(item.get("discount_amount"))
+
+	order = sorted(range(len(items)), key=lambda index: -net_rate(items[index]))
+	for index in order:
+		item = items[index]
 		item_code = item.get("item_code")
 		return_qty = abs(flt(item.get("qty", 0)))
 
 		if item_code not in original_items_by_code:
 			frappe.throw(_("Item {0} was not in the original invoice {1}").format(item_code, return_against))
 
-		sent_rate = flt(item.get("rate"))
-		if flt(item.get("discount_percentage")):
-			sent_rate *= 1 - flt(item.get("discount_percentage")) / 100
-		else:
-			sent_rate -= flt(item.get("discount_amount"))
-		highest_rate = max(paid_rate(source_item) for source_item in original_items_by_code[item_code])
+		gift_card = item.get("gift_card") or ""
+		sources = [
+			source_item
+			for source_item in original_items_by_code[item_code]
+			if (source_item.get("xpos_gift_card") or "") == gift_card
+		]
+		if not sources:
+			frappe.throw(_("Item {0} was not in the original invoice {1}").format(item_code, return_against))
+
+		sent_rate = net_rate(item)
+		highest_rate = max(paid_rate(source_item) for source_item in sources)
 		if sent_rate > highest_rate + 0.01:
 			frappe.throw(
 				_("Item {0}: cannot refund {1} per unit, because only {2} was paid.").format(
@@ -2091,17 +2111,18 @@ def validate_return_invoice(return_against: str, customer: str, items: str | lis
 				)
 			)
 
+		total_original_qty = sum(flt(source_item.qty) for source_item in sources)
+		total_returned = sum(returned_qty_by_row.get(source_item.name, 0) for source_item in sources)
+		left_before = sum(max(left_on(source_item), 0) for source_item in sources)
 		remaining_to_allocate = return_qty
-		total_original_qty = sum(flt(source_item.qty) for source_item in original_items_by_code[item_code])
-		total_returned = sum(
-			returned_qty_by_row.get(source_item.name, 0) for source_item in original_items_by_code[item_code]
+		prepared_by_line[index] = []
+
+		eligible = sorted(
+			(source_item for source_item in sources if paid_rate(source_item) >= sent_rate - 0.01),
+			key=paid_rate,
 		)
-
-		for source_item in original_items_by_code[item_code]:
-			already_returned = returned_qty_by_row.get(source_item.name, 0)
-			already_allocated = allocated_qty_by_row.get(source_item.name, 0)
-			remaining_on_row = flt(source_item.qty) - already_returned - already_allocated
-
+		for source_item in eligible:
+			remaining_on_row = left_on(source_item)
 			if remaining_on_row <= 0:
 				continue
 
@@ -2119,14 +2140,19 @@ def validate_return_invoice(return_against: str, customer: str, items: str | lis
 				prepared_item["pos_invoice"] = source_item.get("pos_invoice")
 				prepared_item["pos_invoice_item"] = source_item.get("pos_invoice_item")
 
-			prepared_items.append(prepared_item)
+			prepared_by_line[index].append(prepared_item)
 			allocated_qty_by_row[source_item.name] += allocated_qty
 			remaining_to_allocate -= allocated_qty
 
 			if remaining_to_allocate <= 0:
 				break
 
-		remaining_returnable = total_original_qty - total_returned
+		if remaining_to_allocate > 0 and left_before >= return_qty:
+			frappe.throw(
+				_("Item {0}: only {1} of the units still to return were sold at {2} or more.").format(
+					item_code, return_qty - remaining_to_allocate, flt(sent_rate, 2)
+				)
+			)
 		if remaining_to_allocate > 0:
 			frappe.throw(
 				_(
@@ -2135,12 +2161,13 @@ def validate_return_invoice(return_against: str, customer: str, items: str | lis
 				).format(
 					item_code,
 					return_qty,
-					remaining_returnable,
+					total_original_qty - total_returned,
 					total_original_qty,
 					total_returned,
 				)
 			)
 
+	prepared_items = [row for index in range(len(items)) for row in prepared_by_line[index]]
 	return prepared_items
 
 
