@@ -1927,18 +1927,25 @@ def get_invoice_for_return(invoice_name: str, pos_profile: str = "", doctype: st
 		pluck="name",
 	)
 
-	returned_qty_map = {}
+	link_field = "sales_invoice_item" if doctype == "Sales Invoice" else "pos_invoice_item"
+	returned_by_row = defaultdict(float)
+	unlinked = defaultdict(float)
 	for ret_name in return_invoices:
 		ret_doc = frappe.get_doc(doctype, ret_name)
 		for item in ret_doc.items:
-			key = (item.item_code, getattr(item, "batch_no", None) or "")
-			returned_qty_map[key] = returned_qty_map.get(key, 0) + abs(item.qty)
+			if item.get(link_field):
+				returned_by_row[item.get(link_field)] += abs(flt(item.qty))
+			else:
+				unlinked[(item.item_code, item.get("batch_no") or "")] += abs(flt(item.qty))
 
 	items = []
 	is_fully_returned = True
 	for item in doc.items:
-		key = (item.item_code, getattr(item, "batch_no", None) or "")
-		already_returned = returned_qty_map.get(key, 0)
+		already_returned = returned_by_row.get(item.name, 0)
+		key = (item.item_code, item.get("batch_no") or "")
+		from_unlinked = min(unlinked.get(key, 0), max(flt(item.qty) - already_returned, 0))
+		unlinked[key] = unlinked.get(key, 0) - from_unlinked
+		already_returned += from_unlinked
 		remaining_qty = flt(item.qty) - already_returned
 
 		if remaining_qty > 0:
