@@ -157,6 +157,7 @@ has_permission = {
 # Extend standard doctype classes (mixin - does not miss upstream fixes)
 
 extend_doctype_class = {
+	"Mode of Payment": "xpos.x_pos.overrides.mode_of_payment.XposModeOfPayment",
 	"Sales Invoice": "xpos.x_pos.overrides.sales_invoice.XposSalesInvoice",
 	"POS Invoice": "xpos.x_pos.overrides.pos_invoice.CustomPOSInvoice",
 	"POS Invoice Merge Log": "xpos.x_pos.overrides.pos_invoice_merge_log.CustomPOSInvoiceMergeLog",
