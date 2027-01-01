@@ -39,6 +39,16 @@ import type { CartPricingLine, FreeItemLine } from "@/services/pricingEngine";
 import { nowDate, toDateOrNow } from "@/utils/datetime";
 import { debounce, isOnline } from "@/utils";
 
+export function lineDiscount(item: {
+	qty: number;
+	rate: number;
+	discount_percentage?: number;
+	discount_amount?: number;
+}): number {
+	if (item.discount_percentage) return (item.qty * item.rate * item.discount_percentage) / 100;
+	return item.qty * (item.discount_amount || 0);
+}
+
 let cartRowSeq = 0;
 
 function nextRowId(): string {
@@ -187,14 +197,7 @@ export const useCartStore = defineStore("cart", () => {
 
 	const subtotal = computed(() =>
 		items.value.reduce((sum: number, item: CartItem) => {
-			const itemTotal = item.qty * item.rate;
-			let discount = 0;
-			if (item.discount_percentage) {
-				discount = (itemTotal * item.discount_percentage) / 100;
-			} else if (item.discount_amount) {
-				discount = item.qty < 0 ? -item.discount_amount : item.discount_amount;
-			}
-			return sum + (itemTotal - discount);
+			return sum + (item.qty * item.rate - lineDiscount(item));
 		}, 0),
 	);
 
@@ -219,12 +222,7 @@ export const useCartStore = defineStore("cart", () => {
 		const itemNets: { net: number; taxMap: Record<string, number> | undefined; divisor: number }[] = [];
 		for (const item of items.value) {
 			const itemTotal = item.qty * item.rate;
-			let discount = 0;
-			if (item.discount_percentage) {
-				discount = (itemTotal * item.discount_percentage) / 100;
-			} else if (item.discount_amount) {
-				discount = item.qty < 0 ? -item.discount_amount : item.discount_amount;
-			}
+			const discount = lineDiscount(item);
 			// Like ERPNext's determine_exclusive_rate, an inclusive price is split by the sum of
 			// all inclusive rates on the item, not by each rate on its own.
 			let inclusiveRates = 0;
@@ -1848,12 +1846,7 @@ export const useCartStore = defineStore("cart", () => {
 	function getReceiptSnapshot(invoiceName: string, cashier = ""): ReceiptSnapshot {
 		const snapshotItems = items.value.map((item: CartItem) => {
 			const gross = item.qty * item.rate;
-			let discount = 0;
-			if (item.discount_percentage) {
-				discount = (gross * item.discount_percentage) / 100;
-			} else if (item.discount_amount) {
-				discount = item.qty < 0 ? -item.discount_amount : item.discount_amount;
-			}
+			const discount = lineDiscount(item);
 			return {
 				item_code: item.item_code,
 				item_name: item.local_item_name || item.item_name,

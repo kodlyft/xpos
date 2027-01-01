@@ -249,11 +249,11 @@
 import { ref, computed, watch, onMounted, nextTick } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { hasPermission } from "@/services/userRights";
-import { useCartStore } from "@/stores/cartStore";
+import { lineDiscount, useCartStore } from "@/stores/cartStore";
 import { useItemStore } from "@/stores/itemStore";
 import { Button } from "@/components/ui/button";
 import { Package, Minus, Plus, Trash2, Percent, ChevronDown } from "lucide-vue-next";
-import type { ItemUOM } from "@/types/pos.types";
+import type { CartItem as CartItemType, ItemUOM } from "@/types/pos.types";
 import __ from "@/lib/translate";
 import { useMoney } from "@/composables/useMoney";
 
@@ -306,14 +306,7 @@ const formatDiscount = computed(() => {
 	return "";
 });
 
-const discountAmount = computed(() => {
-	const total = props.item.qty * props.item.rate;
-	if (props.item.discount_percentage > 0) {
-		return (total * props.item.discount_percentage) / 100;
-	}
-	const amt = props.item.discount_amount || 0;
-	return props.item.qty < 0 ? -amt : amt;
-});
+const discountAmount = computed(() => lineDiscount(props.item as CartItemType));
 
 const lineTotal = computed(() => {
 	const total = props.item.qty * props.item.rate;
