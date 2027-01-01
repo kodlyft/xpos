@@ -74,7 +74,7 @@
    "fieldname": "primary_offer",
    "fieldtype": "Link",
    "label": "Primary Customer Offer",
-   "options": "XPOS Offer"
+   "options": "POS Offer"
   },
   {
    "fieldname": "customer",
@@ -109,7 +109,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-03-10 16:58:11.601834",
+ "modified": "2027-01-01 18:13:06.455420",
  "modified_by": "Administrator",
  "module": "X POS",
  "name": "Referral Code",

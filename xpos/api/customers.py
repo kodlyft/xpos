@@ -357,15 +357,12 @@ def create_pos_referral_code(customer: str, pos_profile: str | None = None) -> d
 
 	from xpos.x_pos.doctype.referral_code.referral_code import create_referral_code
 
-	primary_offer = company.get("primary_customer_offer")
-	if primary_offer and not frappe.db.exists("DocType", "XPOS Offer"):
-		primary_offer = None  # the field links to a DocType this app does not ship
 	try:
 		doc = create_referral_code(
 			company.name,
 			customer,
 			company.final_customer_offer,
-			primary_offer,
+			company.get("primary_customer_offer"),
 			company.get("referral_campaign"),
 		)
 	except (frappe.UniqueValidationError, frappe.DuplicateEntryError):
