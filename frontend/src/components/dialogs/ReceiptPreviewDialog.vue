@@ -316,7 +316,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { useCartSessionStore } from "@/stores/cartSessionStore";
 import __ from "@/lib/translate";
 import { ref } from "vue";
-import { Invoice } from "@/types/pos.types";
+import type { GiftCardRefund, Invoice } from "@/types/pos.types";
 import { useRouter } from "vue-router";
 import { call, showError } from "@/services/api";
 import { usePrintInvoice } from "@/composables/usePrintInvoice";
@@ -428,7 +428,9 @@ async function returnFromOrder(order: Invoice) {
 				serial_no?: string;
 				batch_no?: string;
 				remaining_returnable_qty?: number;
+				gift_card?: string;
 			}>;
+			gift_card_refunds?: GiftCardRefund[];
 		}>("xpos.api.invoices.get_invoice_for_return", {
 			doctype: posStore.invoiceType,
 			invoice_name: order.name,
@@ -439,35 +441,18 @@ async function returnFromOrder(order: Invoice) {
 			showError(prepared.reason || "");
 			return;
 		}
-		cartStore.clearCart();
-		const allowedItemCodes = (details?.items || []).map((i) => i.item_code);
-		cartStore.enterReturnMode(order.name, allowedItemCodes);
-		cartStore.setCustomer({
-			name: order.customer || order.customer_name || "",
-			customer_name: order.customer_name,
+		cartStore.startReturn({
+			invoice: order.name,
+			customer: {
+				name: order.customer || order.customer_name || "",
+				customer_name: order.customer_name,
+			},
+			lines: (details?.items || []).map((item) => ({
+				...item,
+				qty: item.remaining_returnable_qty ?? item.qty,
+			})),
+			giftCardRefunds: details?.gift_card_refunds,
 		});
-
-		if (details?.items) {
-			for (const item of details.items) {
-				const returnQty = item.remaining_returnable_qty ?? item.qty;
-				if (returnQty > 0) {
-					cartStore.addItemWithDetails(
-						{
-							item_code: item.item_code,
-							item_name: item.item_name,
-							rate: item.rate,
-							uom: item.uom,
-							stock_uom: item.stock_uom || item.uom,
-						},
-						returnQty,
-						item.rate,
-						item.uom,
-						item.serial_no,
-						item.batch_no,
-					);
-				}
-			}
-		}
 
 		router.push("/pos");
 	} catch (error) {

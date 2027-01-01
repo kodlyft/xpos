@@ -1024,6 +1024,52 @@ export const useCartStore = defineStore("cart", () => {
 		returnItemCodes.value = allowedItemCodes || items.value.map((i) => i.item_code);
 	}
 
+	function startReturn(source: {
+		invoice: string;
+		customer: { name: string; customer_name?: string };
+		lines: Array<{
+			item_code: string;
+			item_name: string;
+			rate: number;
+			qty: number;
+			uom: string;
+			stock_uom?: string;
+			serial_no?: string;
+			batch_no?: string;
+			gift_card?: string;
+		}>;
+		giftCardRefunds?: GiftCardRefund[];
+	}): void {
+		clearCart();
+		enterReturnMode(
+			source.invoice,
+			source.lines.map((line) => line.item_code),
+		);
+		setCustomer(source.customer);
+		for (const line of source.lines) {
+			if (!(line.qty > 0)) continue;
+			const added = addItemWithDetails(
+				{
+					item_code: line.item_code,
+					item_name: line.item_name,
+					rate: line.rate,
+					uom: line.uom,
+					stock_uom: line.stock_uom || line.uom,
+				} as POSItem,
+				line.qty,
+				line.rate,
+				line.uom,
+				line.serial_no,
+				line.batch_no,
+			);
+			if (added.success && line.gift_card) {
+				items.value[items.value.length - 1].gift_card = line.gift_card;
+			}
+		}
+		returnGiftCards.value = source.giftCardRefunds || [];
+		setGiftCardTender(returnGiftCards.value.length > 0 || items.value.some((row) => !!row.gift_card));
+	}
+
 	function exitReturnMode(): void {
 		isReturnMode.value = false;
 		returnAgainst.value = "";
@@ -2546,6 +2592,7 @@ export const useCartStore = defineStore("cart", () => {
 		setDiscount,
 		setItemTax,
 		enterReturnMode,
+		startReturn,
 		exitReturnMode,
 		setLoyalty,
 		clearLoyalty,
