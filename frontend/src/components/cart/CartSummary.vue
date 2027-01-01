@@ -530,12 +530,7 @@ const itemDiscountTotal = computed(() => {
 	}, 0);
 });
 
-const discountValue = computed(() => {
-	if (cartStore.discountPercentage > 0) {
-		return (cartStore.subtotal * cartStore.discountPercentage) / 100;
-	}
-	return cartStore.discountAmount;
-});
+const discountValue = computed(() => cartStore.additionalDiscount);
 
 const payButtonLabel = computed(() => {
 	if (cartStore.isEmpty) return __("Add items to pay");

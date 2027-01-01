@@ -319,8 +319,7 @@ export const useCartStore = defineStore("cart", () => {
 		return calculatedTaxes.value.reduce((sum, t) => sum + t.amount, 0);
 	});
 
-	const grandTotal = computed(() => {
-		const posStore = usePosStore();
+	const totalAfterOffers = computed(() => {
 		let total = subtotal.value + taxAmount.value;
 
 		// Apply offer item-level discounts
@@ -332,13 +331,20 @@ export const useCartStore = defineStore("cart", () => {
 		if (offerGrandTotalDiscountPct.value > 0) {
 			total -= (total * offerGrandTotalDiscountPct.value) / 100;
 		}
+		return total;
+	});
 
+	const additionalDiscount = computed(() => {
 		if (discountPercentage.value > 0) {
-			const base = applyDiscountOn.value === "Net Total" ? subtotal.value : total;
-			total -= (base * discountPercentage.value) / 100;
-		} else if (discountAmount.value > 0) {
-			total -= discountAmount.value;
+			const base = applyDiscountOn.value === "Net Total" ? subtotal.value : totalAfterOffers.value;
+			return (base * discountPercentage.value) / 100;
 		}
+		return discountAmount.value > 0 ? discountAmount.value : 0;
+	});
+
+	const grandTotal = computed(() => {
+		const posStore = usePosStore();
+		let total = totalAfterOffers.value - additionalDiscount.value;
 		if (!isReturnMode.value && redeemLoyaltyPoints.value && loyaltyAmount.value > 0) {
 			total -= loyaltyAmount.value;
 		}
@@ -1865,7 +1871,7 @@ export const useCartStore = defineStore("cart", () => {
 		});
 
 		const itemDiscountTotal = snapshotItems.reduce((sum, it) => sum + (it.discount_amount || 0), 0);
-		const totalDiscount = Math.round((itemDiscountTotal + (discountAmount.value || 0)) * 100) / 100;
+		const totalDiscount = Math.round((itemDiscountTotal + additionalDiscount.value) * 100) / 100;
 		const totalQty = items.value.reduce((sum: number, item: CartItem) => sum + item.qty, 0);
 		const paid = totalPayments.value;
 		const change = paid - grandTotal.value;
@@ -1918,6 +1924,7 @@ export const useCartStore = defineStore("cart", () => {
 		items,
 		customer,
 		returnGiftCards,
+		additionalDiscount,
 		giftCardTender,
 		isGiftCardSale,
 		addGiftCardLine,
