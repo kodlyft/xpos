@@ -5,6 +5,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import frappe
+
 from xpos.api import invoices
 
 
@@ -583,6 +585,183 @@ class TestReturnRefundsWhatWasPaid(unittest.TestCase):
 	def test_return_refusing_more_than_was_paid(self):
 		with self.assertRaises(Exception):
 			self.call_validator([{"item_code": "ITEM-001", "qty": -1, "rate": 4000}])
+
+
+class TestReturnMatchesWhatEachLineCost(unittest.TestCase):
+	"""Each returned unit is matched to a sold row that cost at least as much."""
+
+	@patch("xpos.api.invoices.frappe")
+	def call_validator(self, sold, items, mock_frappe):
+		mock_frappe.db.exists.return_value = True
+		mock_frappe.get_doc.return_value = SimpleNamespace(
+			customer="CUST-1", customer_name="Customer 1", items=sold
+		)
+		mock_frappe.db.sql.return_value = []
+		mock_frappe.throw.side_effect = Exception
+		return invoices._validate_return_invoice("INV-001", "CUST-1", items)
+
+	def buy_one_get_one(self):
+		return [
+			SoldLine(name="PAID", item_code="ITEM", qty=1, rate=50, net_amount=50),
+			SoldLine(name="FREE", item_code="ITEM", qty=1, rate=0, net_amount=0, is_free_item=1),
+		]
+
+	def test_a_free_unit_is_not_refunded_at_the_paid_price(self):
+		with self.assertRaises(Exception):
+			self.call_validator(self.buy_one_get_one(), [{"item_code": "ITEM", "qty": -2, "rate": 50}])
+
+	def test_the_free_unit_goes_back_on_the_free_row_whatever_the_order(self):
+		prepared = self.call_validator(
+			self.buy_one_get_one(),
+			[
+				{"item_code": "ITEM", "qty": -1, "rate": 0},
+				{"item_code": "ITEM", "qty": -1, "rate": 50},
+			],
+		)
+
+		self.assertEqual(
+			[(row["rate"], row["sales_invoice_item"]) for row in prepared], [(0, "FREE"), (50, "PAID")]
+		)
+
+	def test_a_returned_gift_card_goes_back_on_its_own_row(self):
+		sold = [
+			SoldLine(name="ROW-A", item_code="CARD", qty=1, rate=50, net_amount=50, xpos_gift_card="GC-A"),
+			SoldLine(name="ROW-B", item_code="CARD", qty=1, rate=30, net_amount=30, xpos_gift_card="GC-B"),
+		]
+		prepared = self.call_validator(
+			sold,
+			[
+				{"item_code": "CARD", "qty": -1, "rate": 30, "gift_card": "GC-B"},
+				{"item_code": "CARD", "qty": -1, "rate": 50, "gift_card": "GC-A"},
+			],
+		)
+
+		self.assertEqual([row["sales_invoice_item"] for row in prepared], ["ROW-B", "ROW-A"])
+
+	def test_a_discount_amount_is_per_unit(self):
+		sold = [SoldLine(name="ROW", item_code="ITEM", qty=3, rate=9000, net_amount=27000)]
+		prepared = self.call_validator(
+			sold, [{"item_code": "ITEM", "qty": -3, "rate": 10000, "discount_amount": 1000}]
+		)
+
+		self.assertEqual(prepared[0]["qty"], -3)
+
+
+class ReturnedRow(SoldLine):
+	pass
+
+
+class TestReturnableQtyIsCountedPerRow(unittest.TestCase):
+	"""What was returned is taken off the row it came from, not off every row of the item."""
+
+	@patch("xpos.api.invoices.refunds_available", return_value=[])
+	@patch("xpos.api.invoices.return_settlement_basis", return_value={})
+	@patch("xpos.api.invoices.get_pos_invoice")
+	@patch("xpos.api.invoices.frappe")
+	def test_one_of_two_lines_returned(self, mock_frappe, mock_get_invoice, *_):
+		sale = SimpleNamespace(
+			name="INV-1",
+			customer="C",
+			customer_name="C",
+			posting_date="2026-12-01",
+			grand_total=80,
+			currency="PKR",
+			payments=[],
+			items=[
+				SoldLine(name="ROW-1", item_code="ITEM", qty=1, rate=50, net_amount=50),
+				SoldLine(name="ROW-2", item_code="ITEM", qty=1, rate=30, net_amount=30),
+			],
+		)
+		mock_get_invoice.return_value = sale
+		mock_frappe.get_all.return_value = ["RET-1"]
+		mock_frappe.get_doc.return_value = SimpleNamespace(
+			items=[ReturnedRow(item_code="ITEM", qty=-1, sales_invoice_item="ROW-1")]
+		)
+
+		result = invoices.get_invoice_for_return("INV-1")
+
+		self.assertEqual([row["remaining_returnable_qty"] for row in result["items"]], [0, 1])
+		self.assertFalse(result["is_fully_returned"])
+
+
+class TestReturnSettlement(unittest.TestCase):
+	"""A return pays back what was paid: points go back as points, and debt is cleared first."""
+
+	def settle(self, basis, total):
+		with patch("xpos.api.invoices.return_settlement_basis", return_value=basis):
+			return invoices.return_settlement(SimpleNamespace(), total)
+
+	def test_a_sale_sold_partly_on_credit_pays_back_only_what_was_paid(self):
+		result = self.settle(
+			{"grand_total": 20000, "loyalty_amount": 0, "returned_amount": 0, "outstanding": 15000}, -20000
+		)
+
+		self.assertEqual((result.refund, result.owed, result.loyalty), (5000, 15000, 0))
+
+	def test_points_come_back_as_points(self):
+		result = self.settle(
+			{"grand_total": 20000, "loyalty_amount": 5000, "returned_amount": 0, "outstanding": 0}, -20000
+		)
+
+		self.assertEqual((result.refund, result.loyalty), (15000, 5000))
+
+	def test_points_come_back_in_proportion_to_the_goods(self):
+		first = self.settle(
+			{"grand_total": 20000, "loyalty_amount": 5000, "returned_amount": 0, "outstanding": 0}, -8000
+		)
+		rest = self.settle(
+			{"grand_total": 20000, "loyalty_amount": 5000, "returned_amount": 8000, "outstanding": 0}, -12000
+		)
+
+		self.assertEqual((first.refund, first.loyalty), (6000, 2000))
+		self.assertEqual((rest.refund, rest.loyalty), (9000, 3000))
+
+	@patch("xpos.api.invoices._prepare_invoice_totals_for_loyalty_validation")
+	@patch("xpos.api.invoices.frappe")
+	def test_paying_back_more_is_refused(self, mock_frappe, _prepare):
+		mock_frappe.throw.side_effect = Exception
+		mock_frappe._dict = frappe._dict
+		doc = SimpleNamespace(
+			doctype="Sales Invoice", return_against="INV-1", currency="PKR", grand_total=-20000
+		)
+		doc.get = lambda field: getattr(doc, field, None)
+		with patch(
+			"xpos.api.invoices.return_settlement_basis",
+			return_value={
+				"grand_total": 20000,
+				"loyalty_amount": 0,
+				"returned_amount": 0,
+				"outstanding": 15000,
+			},
+		):
+			with self.assertRaises(Exception):
+				invoices.settle_return(doc, {}, -20000)
+
+	@patch("xpos.api.invoices._prepare_invoice_totals_for_loyalty_validation")
+	@patch("xpos.api.invoices.frappe")
+	def test_the_points_share_is_written_off_to_the_loyalty_account(self, mock_frappe, _prepare):
+		mock_frappe._dict = frappe._dict
+		original = SimpleNamespace(
+			loyalty_redemption_account="Loyalty - T", loyalty_redemption_cost_center="Main - T"
+		)
+		original.get = lambda field: getattr(original, field, None)
+		mock_frappe.get_doc.return_value = original
+		doc = SimpleNamespace(
+			doctype="Sales Invoice", return_against="INV-1", currency="PKR", grand_total=-20000
+		)
+		doc.get = lambda field: getattr(doc, field, None)
+		with patch(
+			"xpos.api.invoices.return_settlement_basis",
+			return_value={
+				"grand_total": 20000,
+				"loyalty_amount": 5000,
+				"returned_amount": 0,
+				"outstanding": 0,
+			},
+		):
+			invoices.settle_return(doc, {}, -15000)
+
+		self.assertEqual((doc.write_off_amount, doc.write_off_account), (-5000, "Loyalty - T"))
 
 
 if __name__ == "__main__":
