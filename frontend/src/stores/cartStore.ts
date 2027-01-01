@@ -847,6 +847,7 @@ export const useCartStore = defineStore("cart", () => {
 		if (!serialNo) {
 			const existing = items.value.find(
 				(i: CartItem) =>
+					!i.gift_card &&
 					i.item_code === item.item_code &&
 					!i.serial_no &&
 					i.uom === (uom || item.uom || item.stock_uom) &&
