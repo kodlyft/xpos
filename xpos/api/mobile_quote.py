@@ -192,6 +192,7 @@ class Quote:
 				"taxes",
 				{
 					"charge_type": tax.charge_type,
+					"row_id": tax.row_id,
 					"account_head": tax.account_head,
 					"description": tax.description,
 					"rate": tax.rate,

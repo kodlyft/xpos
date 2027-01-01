@@ -315,17 +315,42 @@ export const useCartStore = defineStore("cart", () => {
 		const rateFor = (tax: (typeof taxDetails)[number], taxMap: Record<string, number> | undefined) =>
 			taxMap && tax.account_head in taxMap ? taxMap[tax.account_head] : tax.rate;
 
-		const itemNets: { net: number; taxMap: Record<string, number> | undefined; divisor: number }[] = [];
+		const rowFractions = (taxMap: Record<string, number> | undefined) => {
+			const fractions: number[] = [];
+			let cumulative = 0;
+			const cumulativeAt: number[] = [];
+			taxDetails.forEach((tax, index) => {
+				const rate = rateFor(tax, taxMap) / 100;
+				const ref = (Number(tax.row_id) || index) - 1;
+				const valid = ref >= 0 && ref < index;
+				let fraction = 0;
+				if (tax.charge_type === "On Net Total") fraction = rate;
+				else if (tax.charge_type === "On Previous Row Amount" && valid)
+					fraction = rate * fractions[ref];
+				else if (tax.charge_type === "On Previous Row Total" && valid)
+					fraction = rate * (1 + cumulativeAt[ref]);
+				fractions.push(fraction);
+				cumulative += fraction;
+				cumulativeAt.push(cumulative);
+			});
+			return fractions;
+		};
+
+		const itemNets: {
+			net: number;
+			taxMap: Record<string, number> | undefined;
+			divisor: number;
+			fractions: number[];
+		}[] = [];
 		for (const item of items.value) {
 			const itemTotal = item.qty * item.rate;
 			const discount = lineDiscount(item);
+			const fractions = rowFractions(item.item_tax_map);
 			// Like ERPNext's determine_exclusive_rate, an inclusive price is split by the sum of
 			// all inclusive rates on the item, not by each rate on its own.
 			let inclusiveRates = 0;
 			if (taxInclusive) {
-				for (const tax of taxDetails) {
-					if (tax.charge_type === "On Net Total") inclusiveRates += rateFor(tax, item.item_tax_map);
-				}
+				inclusiveRates = fractions.reduce((sum, fraction) => sum + fraction * 100, 0);
 				for (const [accountHead, rate] of Object.entries(item.item_tax_map || {})) {
 					if (!profileAccountHeads.has(accountHead)) inclusiveRates += rate;
 				}
@@ -334,6 +359,7 @@ export const useCartStore = defineStore("cart", () => {
 				net: itemTotal - discount,
 				taxMap: item.item_tax_map,
 				divisor: 100 + inclusiveRates,
+				fractions,
 			});
 		}
 
@@ -355,20 +381,15 @@ export const useCartStore = defineStore("cart", () => {
 
 		const result: CalculatedTax[] = [];
 
-		for (const tax of taxDetails) {
+		taxDetails.forEach((tax, index) => {
 			// The server sets every row except "Actual" inclusive or exclusive from the profile's
 			// Tax Inclusive setting (apply_tax_inclusive), whatever the template row says.
 			const isIncluded = taxInclusive && tax.charge_type !== "Actual";
 			let totalTaxAmount = 0;
 
-			for (const { net, taxMap, divisor } of itemNets) {
-				const effectiveRate = rateFor(tax, taxMap);
-
-				if (tax.charge_type === "On Net Total") {
-					totalTaxAmount += isIncluded
-						? (net * effectiveRate) / divisor
-						: (net * effectiveRate) / 100;
-				}
+			for (const { net, divisor, fractions } of itemNets) {
+				const exclusiveNet = isIncluded ? (net * 100) / divisor : net;
+				totalTaxAmount += exclusiveNet * fractions[index];
 			}
 
 			if (tax.charge_type === "Actual") {
@@ -383,7 +404,7 @@ export const useCartStore = defineStore("cart", () => {
 					included_in_print_rate: isIncluded,
 				});
 			}
-		}
+		});
 
 		const extraTaxAccounts: Map<string, number> = new Map();
 

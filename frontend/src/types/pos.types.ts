@@ -792,6 +792,7 @@ export interface TaxDetail {
 	rate: number;
 	account_head: string;
 	included_in_print_rate: number;
+	row_id?: string | number;
 }
 
 export interface PrintSettings {
