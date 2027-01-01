@@ -103,7 +103,29 @@
 											: 'text-primary dark:text-focus'
 									"
 								>
-									{{ money(Math.abs(cartStore.grandTotal)) }}
+									{{ money(amountDue) }}
+								</p>
+								<p
+									v-if="cartStore.returnRefund?.loyalty"
+									class="text-xs text-warning-soft-foreground"
+									data-testid="return-loyalty-back"
+								>
+									{{
+										__("{0} goes back to the customer as loyalty points", [
+											money(cartStore.returnRefund.loyalty),
+										])
+									}}
+								</p>
+								<p
+									v-if="cartStore.returnRefund?.owed"
+									class="text-xs text-warning-soft-foreground"
+									data-testid="return-owed-cleared"
+								>
+									{{
+										__("{0} is taken off what the customer still owes", [
+											money(cartStore.returnRefund.owed),
+										])
+									}}
 								</p>
 							</div>
 							<Button
@@ -694,7 +716,7 @@
 									{{ cartStore.isReturnMode ? __("Refund") : __("Due") }}
 								</dt>
 								<dd class="font-semibold tabular-nums">
-									{{ money(Math.abs(cartStore.grandTotal)) }}
+									{{ money(amountDue) }}
 								</dd>
 							</div>
 							<div v-if="creditApplied > 0" class="flex justify-between">
@@ -1054,6 +1076,10 @@ const { moneyPrecision, percent } = useMoney();
 const { printInvoice } = usePrintInvoice();
 const { completeOfflineSale, lastFailure } = useOfflineSale();
 const cartStore = useCartStore();
+
+const amountDue = computed(() =>
+	cartStore.returnRefund ? cartStore.returnRefund.refund : Math.abs(cartStore.grandTotal),
+);
 const itemStore = useItemStore();
 const cartSessions = useCartSessionStore();
 const customerStore = useCustomerStore();
@@ -1099,7 +1125,7 @@ const creditApplied = computed(() => {
 
 watch(creditApplied, (credit) => {
 	if (isSplitPayment.value) return;
-	const due = roundCurrency(Math.max(Math.abs(cartStore.grandTotal) - credit, 0));
+	const due = roundCurrency(Math.max(amountDue.value - credit, 0));
 	tenderedAmount.value = due;
 	nextTick(() => amountInput.value?.setValue(due));
 });
@@ -1179,7 +1205,7 @@ const hasOtherTenders = computed(
 );
 
 const quickAmounts = computed(() => {
-	const total = Math.abs(cartStore.grandTotal);
+	const total = amountDue.value;
 	const amounts: number[] = [];
 	const rounded = Math.ceil(total);
 	amounts.push(rounded);
@@ -1248,7 +1274,7 @@ const hasForeignTender = computed(() =>
 );
 
 const maxRedeemablePoints = computed(() => {
-	const total = Math.abs(cartStore.grandTotal);
+	const total = amountDue.value;
 	const conversionFactor = customerConversionFactor.value || 1;
 	const maxByTotal = Math.floor(total / conversionFactor);
 	return Math.min(customerLoyaltyPoints.value, maxByTotal);
@@ -1270,13 +1296,13 @@ const paymentOfferGrandDiscount = computed(() => {
 const effectiveTendered = computed(() => legsBaseTotal.value);
 
 const changeAmount = computed(() => {
-	const total = Math.abs(cartStore.grandTotal) - creditApplied.value;
+	const total = amountDue.value - creditApplied.value;
 	const diff = roundCurrency(effectiveTendered.value - total);
 	return diff > 0 ? diff : 0;
 });
 
 const remainingAmount = computed(() => {
-	const total = Math.abs(cartStore.grandTotal);
+	const total = amountDue.value;
 	const diff = roundCurrency(total - creditApplied.value - effectiveTendered.value);
 	return diff > 0 ? diff : 0;
 });
@@ -1395,7 +1421,7 @@ const canSubmit = computed(() => {
 	if (isGiftCardSale.value && !offlineStore.isOnline) return false;
 	if (selectedRateMissing.value) return false;
 	if (!isSplitPayment.value && referenceMissing.value) return false;
-	const total = roundCurrency(Math.abs(cartStore.grandTotal));
+	const total = roundCurrency(amountDue.value);
 	if (total <= 0) return true;
 	if (remainingAmount.value > 0) {
 		return canSubmitOutstanding.value;
@@ -1413,7 +1439,7 @@ onMounted(async () => {
 		cartStore.postingDate = nowDate();
 	}
 
-	tenderedAmount.value = roundCurrency(Math.abs(cartStore.grandTotal));
+	tenderedAmount.value = roundCurrency(amountDue.value);
 	if (availableMethods.value.length > 0) {
 		selectedMethod.value = availableMethods.value[0].mode_of_payment;
 	}
@@ -1461,7 +1487,7 @@ watch(
 	() => cartStore.loyaltyAmount,
 	() => {
 		if (!isSplitPayment.value) {
-			const newTotal = roundCurrency(Math.abs(cartStore.grandTotal));
+			const newTotal = roundCurrency(amountDue.value);
 			tenderedAmount.value = newTotal;
 			nextTick(() => {
 				amountInput.value?.setValue(newTotal);
@@ -1590,7 +1616,7 @@ function enableSplitPayment() {
 }
 
 function refillTenderRemainder() {
-	const owed = Math.max(0, roundCurrency(Math.abs(cartStore.grandTotal) - splitTotal.value));
+	const owed = Math.max(0, roundCurrency(amountDue.value - splitTotal.value));
 	const rate = posStore.tenderRateFor(selectedMethod.value) || 1;
 	tenderedAmount.value = roundFor(selectedCurrency.value, owed / rate);
 }
@@ -1646,7 +1672,7 @@ async function applyGiftCard() {
 		// a sale paid by card is charged to the cent, so drop rounding before working out what is due
 		cartStore.setGiftCardTender(true);
 		const paidSoFar = isSplitPayment.value ? splitTotal.value : 0;
-		const due = roundCurrency(Math.abs(cartStore.grandTotal) - paidSoFar);
+		const due = roundCurrency(amountDue.value - paidSoFar);
 		const amount = roundCurrency(Math.min(card.balance, due));
 		if (amount <= 0) {
 			cartStore.setGiftCardTender(hasGiftCardLegs.value);
@@ -1676,7 +1702,7 @@ async function applyGiftCard() {
 
 function refundToGiftCard(card: GiftCardRefund) {
 	const paidSoFar = isSplitPayment.value ? splitTotal.value : 0;
-	const due = roundCurrency(Math.abs(cartStore.grandTotal) - paidSoFar);
+	const due = roundCurrency(amountDue.value - paidSoFar);
 	const amount = roundCurrency(Math.min(card.amount, due));
 	if (amount <= 0) return;
 	addGiftCardLeg(posStore.giftCardMode, amount, {
@@ -1709,7 +1735,7 @@ function applyLoyalty() {
 
 	cartStore.setLoyalty(points, amount);
 	if (!isSplitPayment.value) {
-		const newTotal = roundCurrency(Math.abs(cartStore.grandTotal));
+		const newTotal = roundCurrency(amountDue.value);
 		tenderedAmount.value = newTotal;
 		nextTick(() => {
 			amountInput.value?.setValue(newTotal);
@@ -1764,6 +1790,15 @@ function validateForSubmission(): { valid: boolean; message?: string } {
 		if (cartStore.grandTotal >= 0) {
 			return { valid: false, message: __("Return total must be negative (refund amount)") };
 		}
+
+		if (roundCurrency(effectiveTendered.value) > roundCurrency(amountDue.value) + 0.009) {
+			return {
+				valid: false,
+				message: __("Only {0} can be paid back on this return.", [
+					formatWithSymbol(invoiceCurrency.value, amountDue.value),
+				]),
+			};
+		}
 	} else {
 		const invalidItems = cartStore.items.filter((item) => item.qty <= 0);
 		if (invalidItems.length > 0) {
@@ -1787,7 +1822,7 @@ function validateForSubmission(): { valid: boolean; message?: string } {
 		};
 	}
 
-	if (creditApplied.value > roundCurrency(Math.abs(cartStore.grandTotal))) {
+	if (creditApplied.value > roundCurrency(amountDue.value)) {
 		return { valid: false, message: __("Customer credit is more than the amount due.") };
 	}
 
@@ -1796,7 +1831,7 @@ function validateForSubmission(): { valid: boolean; message?: string } {
 			valid: false,
 			message: __("Tendered {0} covers {1}. {2} is still due.", [
 				formatWithSymbol(invoiceCurrency.value, effectiveTendered.value),
-				formatWithSymbol(invoiceCurrency.value, Math.abs(cartStore.grandTotal)),
+				formatWithSymbol(invoiceCurrency.value, amountDue.value),
 				formatWithSymbol(invoiceCurrency.value, remainingAmount.value),
 			]),
 		};

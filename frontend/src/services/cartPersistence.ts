@@ -58,6 +58,7 @@ export function emptySnapshot(cartId: string): CartSnapshot {
 		returnAgainst: "",
 		returnItemCodes: [],
 		returnGiftCards: [],
+		returnSettlement: null,
 		giftCardTender: false,
 		sourceOrder: null,
 		sourceQuotation: "",

@@ -36,6 +36,7 @@ class TestCreateInvoice(unittest.TestCase):
 		self.stub("repricing_changes", return_value=None)
 		self.stub("validate_sale_discounts")
 		self.stub("check_zero_payable")
+		self.stub("settle_return")
 
 	def stub(self, name, **kwargs):
 		"""Patch `name` in the xpos.api.invoices namespace for the current test."""

@@ -316,7 +316,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { useCartSessionStore } from "@/stores/cartSessionStore";
 import __ from "@/lib/translate";
 import { ref } from "vue";
-import type { GiftCardRefund, Invoice } from "@/types/pos.types";
+import type { GiftCardRefund, Invoice, ReturnSettlement } from "@/types/pos.types";
 import { useRouter } from "vue-router";
 import { call, showError } from "@/services/api";
 import { usePrintInvoice } from "@/composables/usePrintInvoice";
@@ -431,6 +431,7 @@ async function returnFromOrder(order: Invoice) {
 				gift_card?: string;
 			}>;
 			gift_card_refunds?: GiftCardRefund[];
+			settlement?: ReturnSettlement;
 		}>("xpos.api.invoices.get_invoice_for_return", {
 			doctype: posStore.invoiceType,
 			invoice_name: order.name,
@@ -452,6 +453,7 @@ async function returnFromOrder(order: Invoice) {
 				qty: item.remaining_returnable_qty ?? item.qty,
 			})),
 			giftCardRefunds: details?.gift_card_refunds,
+			settlement: details?.settlement,
 		});
 
 		router.push("/pos");

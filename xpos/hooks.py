@@ -183,16 +183,20 @@ doc_events = {
 		"validate": "xpos.x_pos.api.invoice.validate",
 		"before_print": "xpos.api.print_formats.enforce_reprint_right",
 		"before_submit": "xpos.x_pos.api.invoice.before_submit",
-		"on_submit": "xpos.x_pos.api.invoice.settle_order_deposits",
+		"on_submit": [
+			"xpos.x_pos.api.invoice.settle_order_deposits",
+			"xpos.api.invoices.rebook_redeemed_points",
+		],
 		"before_cancel": "xpos.x_pos.api.invoice.before_cancel",
-		"on_cancel": "xpos.x_pos.api.invoice.on_cancel",
+		"on_cancel": ["xpos.x_pos.api.invoice.on_cancel", "xpos.api.invoices.rebook_redeemed_points"],
 	},
 	"POS Invoice": {
 		"validate": "xpos.x_pos.api.invoice.validate",
 		"before_print": "xpos.api.print_formats.enforce_reprint_right",
 		"before_submit": "xpos.x_pos.api.invoice.before_submit",
+		"on_submit": "xpos.api.invoices.rebook_redeemed_points",
 		"before_cancel": "xpos.x_pos.api.invoice.before_cancel",
-		"on_cancel": "xpos.x_pos.api.invoice.on_cancel",
+		"on_cancel": ["xpos.x_pos.api.invoice.on_cancel", "xpos.api.invoices.rebook_redeemed_points"],
 	},
 	"Mode of Payment": {
 		"validate": "xpos.x_pos.doctype.pos_closing_shift.closing_processing.reclass.validate_mode_of_payment",
