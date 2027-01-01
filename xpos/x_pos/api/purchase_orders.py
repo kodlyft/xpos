@@ -838,6 +838,9 @@ def create_purchase_invoice_direct(data: str | dict) -> dict:
 				},
 				fields=[
 					"charge_type",
+					"row_id",
+					"category",
+					"add_deduct_tax",
 					"description",
 					"rate",
 					"account_head",
@@ -852,9 +855,13 @@ def create_purchase_invoice_direct(data: str | dict) -> dict:
 					"taxes",
 					{
 						"charge_type": tax_row.get("charge_type") or "On Net Total",
+						"row_id": tax_row.get("row_id"),
+						"category": tax_row.get("category") or "Total",
+						"add_deduct_tax": tax_row.get("add_deduct_tax") or "Add",
 						"account_head": tax_row.get("account_head"),
 						"description": tax_row.get("description"),
 						"rate": flt(tax_row.get("rate")),
+						"tax_amount": flt(tax_row.get("tax_amount")),
 						"included_in_print_rate": cint(tax_row.get("included_in_print_rate")),
 						"cost_center": tax_row.get("cost_center") or None,
 					},
@@ -2403,6 +2410,9 @@ def get_purchase_tax_template(template_name: str | None = None, company: str | N
 		},
 		fields=[
 			"charge_type",
+			"row_id",
+			"category",
+			"add_deduct_tax",
 			"description",
 			"rate",
 			"account_head",
