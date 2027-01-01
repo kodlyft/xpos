@@ -415,7 +415,7 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted, type Component } from "vue";
 import { usePosStore } from "@/stores/posStore";
 import { hasPermission } from "@/services/userRights";
-import { useCartStore } from "@/stores/cartStore";
+import { lineDiscount, useCartStore } from "@/stores/cartStore";
 import { useCartSessionStore } from "@/stores/cartSessionStore";
 import { useOfferStore } from "@/stores/offerStore";
 import { call, showSuccess, showError, showInfo } from "@/services/api";
@@ -710,15 +710,9 @@ function handleClearCart() {
 	window.dispatchEvent(new CustomEvent("xpos:clear-cart"));
 }
 
-const itemDiscountTotal = computed(() => {
-	return cartStore.items.reduce((sum, item) => {
-		const itemTotal = item.qty * item.rate;
-		if (item.discount_percentage > 0) {
-			return sum + Math.abs((itemTotal * item.discount_percentage) / 100);
-		}
-		return sum + Math.abs(item.discount_amount || 0);
-	}, 0);
-});
+const itemDiscountTotal = computed(() =>
+	cartStore.items.reduce((sum, item) => sum + Math.abs(lineDiscount(item)), 0),
+);
 
 const discountValue = computed(() => cartStore.additionalDiscount);
 

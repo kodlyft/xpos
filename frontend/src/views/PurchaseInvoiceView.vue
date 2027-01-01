@@ -117,6 +117,41 @@ let barcodeFlashTimer: ReturnType<typeof setTimeout> | null = null;
 
 const purchaseTaxTemplate = ref("");
 const defaultTaxRate = ref(0);
+const templateFixedTax = ref(0);
+
+interface PurchaseTemplateTax {
+	charge_type: string;
+	row_id?: string | number;
+	category?: string;
+	add_deduct_tax?: string;
+	rate: number;
+	tax_amount?: number;
+}
+
+function templateEffect(taxes: PurchaseTemplateTax[]): { rate: number; fixed: number } {
+	const fractions: number[] = [];
+	const cumulativeAt: number[] = [];
+	let cumulative = 0;
+	let fixed = 0;
+	taxes.forEach((tax, index) => {
+		const rate = (tax.rate || 0) / 100;
+		const ref = (Number(tax.row_id) || index) - 1;
+		const valid = ref >= 0 && ref < index;
+		let fraction = 0;
+		if (tax.charge_type === "On Net Total") fraction = rate;
+		else if (tax.charge_type === "On Previous Row Amount" && valid) fraction = rate * fractions[ref];
+		else if (tax.charge_type === "On Previous Row Total" && valid)
+			fraction = rate * (1 + cumulativeAt[ref]);
+		fractions.push(fraction);
+		const sign = tax.add_deduct_tax === "Deduct" ? -1 : 1;
+		if (tax.category !== "Valuation") {
+			cumulative += sign * fraction;
+			if (tax.charge_type === "Actual") fixed += sign * (tax.tax_amount || 0);
+		}
+		cumulativeAt.push(cumulative);
+	});
+	return { rate: Math.round(cumulative * 100 * 10000) / 10000, fixed };
+}
 
 const purchaseTaxes = computed(() => posStore.purchaseTaxes);
 
@@ -170,7 +205,11 @@ const totalDiscount = computed(() =>
 
 const netTotal = computed(() => invoiceItems.value.reduce((sum, item) => sum + getNetAmount(item), 0));
 
-const totalTax = computed(() => invoiceItems.value.reduce((sum, item) => sum + getTaxAmount(item), 0));
+const totalTax = computed(
+	() =>
+		invoiceItems.value.reduce((sum, item) => sum + getTaxAmount(item), 0) +
+		(purchaseTaxes.value.length === 0 && invoiceItems.value.length ? templateFixedTax.value : 0),
+);
 
 const subtotalWithTax = computed(() => netTotal.value + totalTax.value);
 
@@ -861,7 +900,7 @@ function clearForm(): void {
 
 async function loadPurchaseTaxTemplate(): Promise<void> {
 	try {
-		const result = await call<{ template_name: string; taxes: any[] }>(
+		const result = await call<{ template_name: string; taxes: PurchaseTemplateTax[] }>(
 			"xpos.x_pos.api.purchase_orders.get_purchase_tax_template",
 			{ company: posStore.companyName },
 		);
@@ -869,7 +908,9 @@ async function loadPurchaseTaxTemplate(): Promise<void> {
 			purchaseTaxTemplate.value = result.template_name;
 		}
 		if (result?.taxes && result.taxes.length > 0) {
-			defaultTaxRate.value = result.taxes[0].rate || 0;
+			const effect = templateEffect(result.taxes);
+			defaultTaxRate.value = effect.rate;
+			templateFixedTax.value = effect.fixed;
 		}
 	} catch {}
 }

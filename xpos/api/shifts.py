@@ -720,6 +720,7 @@ def enrich_shift_data(data: dict, pos_profile: str):
 					"description": tax.description
 					or (str(tax.account_head).split(" - ")[0] if tax.account_head else "Tax"),
 					"charge_type": tax.charge_type,
+					"row_id": tax.row_id,
 					"rate": flt(tax.rate),
 					"account_head": tax.account_head,
 					"included_in_print_rate": cint(tax.included_in_print_rate) or 0,

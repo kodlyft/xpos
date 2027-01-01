@@ -70,7 +70,13 @@ def list_credit_sources(customer: str, company: str, account: str) -> list[dict]
 			"debit_to": account,
 			"outstanding_amount": ("<", 0),
 		},
-		fields=["name", "posting_date", "outstanding_amount"],
+		fields=[
+			"name",
+			"posting_date",
+			"outstanding_amount",
+			"return_against",
+			"update_outstanding_for_self",
+		],
 		order_by="posting_date asc, creation asc",
 	)
 	rows = [
@@ -82,15 +88,25 @@ def list_credit_sources(customer: str, company: str, account: str) -> list[dict]
 		}
 		for r in receipts
 	]
-	rows += [
-		{
-			"source_type": CREDIT_NOTE,
-			"source_name": r.name,
-			"posting_date": r.posting_date,
-			"available": abs(flt(r.outstanding_amount)),
-		}
-		for r in credit_notes
-	]
+	left_on_sale: dict[str, float] = {}
+	for r in credit_notes:
+		available = abs(flt(r.outstanding_amount))
+		if r.return_against and not r.update_outstanding_for_self:
+			if r.return_against not in left_on_sale:
+				left_on_sale[r.return_against] = max(
+					-flt(frappe.db.get_value(CREDIT_NOTE, r.return_against, "outstanding_amount")), 0
+				)
+			available = min(available, left_on_sale[r.return_against])
+			left_on_sale[r.return_against] -= available
+		if available > 0.009:
+			rows.append(
+				{
+					"source_type": CREDIT_NOTE,
+					"source_name": r.name,
+					"posting_date": r.posting_date,
+					"available": flt(available, 2),
+				}
+			)
 	return rows
 
 
@@ -142,6 +158,7 @@ def lock_credit_sources(pos, customer: str, account: str, requested: list[dict])
 		merged[key] = merged.get(key, 0) + flt(row.get("amount"), 2)
 
 	locked = []
+	left_on_sale: dict[str, float] = {}
 	for (source_type, source_name), amount in sorted(merged.items()):
 		if amount <= 0:
 			frappe.throw(_("Customer credit amounts must be positive."))
@@ -165,7 +182,8 @@ def lock_credit_sources(pos, customer: str, account: str, requested: list[dict])
 			available = flt(row.unallocated_amount) if valid else 0
 		else:
 			row = frappe.db.sql(
-				"""SELECT docstatus, is_return, customer, company, debit_to, outstanding_amount
+				"""SELECT docstatus, is_return, customer, company, debit_to, outstanding_amount,
+					return_against, update_outstanding_for_self
 				FROM `tabSales Invoice` WHERE name = %s FOR UPDATE""",
 				source_name,
 				as_dict=True,
@@ -181,6 +199,14 @@ def lock_credit_sources(pos, customer: str, account: str, requested: list[dict])
 				and flt(row.outstanding_amount) < 0
 			)
 			available = abs(flt(row.outstanding_amount)) if valid else 0
+			if valid and row.get("return_against") and not row.get("update_outstanding_for_self"):
+				sale = row.return_against
+				if sale not in left_on_sale:
+					left_on_sale[sale] = max(
+						-flt(frappe.db.get_value(CREDIT_NOTE, sale, "outstanding_amount", for_update=True)), 0
+					)
+				available = min(available, left_on_sale[sale])
+				left_on_sale[sale] -= min(amount, available)
 		if not valid:
 			frappe.throw(
 				_("{0} {1} is not available as credit for this customer.").format(source_type, source_name)

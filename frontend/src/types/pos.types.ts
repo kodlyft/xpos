@@ -500,6 +500,13 @@ export interface IssuedGiftCard {
 	valid_upto?: string | null;
 }
 
+export interface ReturnSettlement {
+	grand_total: number;
+	loyalty_amount: number;
+	returned_amount: number;
+	outstanding: number;
+}
+
 export interface GiftCardRefund {
 	gift_card: string;
 	masked_code: string;
@@ -792,6 +799,7 @@ export interface TaxDetail {
 	rate: number;
 	account_head: string;
 	included_in_print_rate: number;
+	row_id?: string | number;
 }
 
 export interface PrintSettings {

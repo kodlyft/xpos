@@ -20,6 +20,7 @@ import type {
 	ReceiptSnapshot,
 	OpenTab,
 	GiftCardRefund,
+	ReturnSettlement,
 	IssuedGiftCard,
 	RepriceResponse,
 	BatchInfo,
@@ -39,6 +40,7 @@ import {
 } from "@/services/pricingService";
 import type { CartPricingLine, FreeItemLine } from "@/services/pricingEngine";
 import { nowDate, toDateOrNow } from "@/utils/datetime";
+import { settleReturn, type ReturnRefund } from "@/services/returnSettlement";
 import { debounce, isOnline } from "@/utils";
 
 export interface CartSnapshot {
@@ -73,6 +75,7 @@ export interface CartSnapshot {
 	returnAgainst: string;
 	returnItemCodes: string[];
 	returnGiftCards: GiftCardRefund[];
+	returnSettlement?: ReturnSettlement | null;
 	giftCardTender: boolean;
 	sourceOrder: { name: string; deposit: number } | null;
 	sourceQuotation: string;
@@ -105,6 +108,16 @@ export function splitSerials(value: string | undefined): string[] {
 		.split(/[\n,]+/)
 		.map((serial) => serial.trim())
 		.filter(Boolean);
+}
+
+export function lineDiscount(item: {
+	qty: number;
+	rate: number;
+	discount_percentage?: number;
+	discount_amount?: number;
+}): number {
+	if (item.discount_percentage) return (item.qty * item.rate * item.discount_percentage) / 100;
+	return item.qty * (item.discount_amount || 0);
 }
 
 export function newCartId(): string {
@@ -166,6 +179,7 @@ export const useCartStore = defineStore("cart", () => {
 	const returnItemCodes = ref<string[]>([]);
 	/** Cards that paid the sale being returned, and how much each may take back. */
 	const returnGiftCards = ref<GiftCardRefund[]>([]);
+	const returnSettlement = ref<ReturnSettlement | null>(null);
 	/** A gift card is among this sale's tender, so the total is charged to the cent. */
 	const giftCardTender = ref(false);
 	/** Codes of cards just sold. Shown once, then forgotten: the server keeps only a hash. */
@@ -268,14 +282,7 @@ export const useCartStore = defineStore("cart", () => {
 
 	const subtotal = computed(() =>
 		items.value.reduce((sum: number, item: CartItem) => {
-			const itemTotal = item.qty * item.rate;
-			let discount = 0;
-			if (item.discount_percentage) {
-				discount = (itemTotal * item.discount_percentage) / 100;
-			} else if (item.discount_amount) {
-				discount = item.qty < 0 ? -item.discount_amount : item.discount_amount;
-			}
-			return sum + (itemTotal - discount);
+			return sum + (item.qty * item.rate - lineDiscount(item));
 		}, 0),
 	);
 
@@ -312,22 +319,42 @@ export const useCartStore = defineStore("cart", () => {
 		const rateFor = (tax: (typeof taxDetails)[number], taxMap: Record<string, number> | undefined) =>
 			taxMap && tax.account_head in taxMap ? taxMap[tax.account_head] : tax.rate;
 
-		const itemNets: { net: number; taxMap: Record<string, number> | undefined; divisor: number }[] = [];
+		const rowFractions = (taxMap: Record<string, number> | undefined) => {
+			const fractions: number[] = [];
+			let cumulative = 0;
+			const cumulativeAt: number[] = [];
+			taxDetails.forEach((tax, index) => {
+				const rate = rateFor(tax, taxMap) / 100;
+				const ref = (Number(tax.row_id) || index) - 1;
+				const valid = ref >= 0 && ref < index;
+				let fraction = 0;
+				if (tax.charge_type === "On Net Total") fraction = rate;
+				else if (tax.charge_type === "On Previous Row Amount" && valid)
+					fraction = rate * fractions[ref];
+				else if (tax.charge_type === "On Previous Row Total" && valid)
+					fraction = rate * (1 + cumulativeAt[ref]);
+				fractions.push(fraction);
+				cumulative += fraction;
+				cumulativeAt.push(cumulative);
+			});
+			return fractions;
+		};
+
+		const itemNets: {
+			net: number;
+			taxMap: Record<string, number> | undefined;
+			divisor: number;
+			fractions: number[];
+		}[] = [];
 		for (const item of items.value) {
 			const itemTotal = item.qty * item.rate;
-			let discount = 0;
-			if (item.discount_percentage) {
-				discount = (itemTotal * item.discount_percentage) / 100;
-			} else if (item.discount_amount) {
-				discount = item.qty < 0 ? -item.discount_amount : item.discount_amount;
-			}
+			const discount = lineDiscount(item);
+			const fractions = rowFractions(item.item_tax_map);
 			// Like ERPNext's determine_exclusive_rate, an inclusive price is split by the sum of
 			// all inclusive rates on the item, not by each rate on its own.
 			let inclusiveRates = 0;
 			if (taxInclusive) {
-				for (const tax of taxDetails) {
-					if (tax.charge_type === "On Net Total") inclusiveRates += rateFor(tax, item.item_tax_map);
-				}
+				inclusiveRates = fractions.reduce((sum, fraction) => sum + fraction * 100, 0);
 				for (const [accountHead, rate] of Object.entries(item.item_tax_map || {})) {
 					if (!profileAccountHeads.has(accountHead)) inclusiveRates += rate;
 				}
@@ -336,6 +363,7 @@ export const useCartStore = defineStore("cart", () => {
 				net: itemTotal - discount,
 				taxMap: item.item_tax_map,
 				divisor: 100 + inclusiveRates,
+				fractions,
 			});
 		}
 
@@ -357,20 +385,15 @@ export const useCartStore = defineStore("cart", () => {
 
 		const result: CalculatedTax[] = [];
 
-		for (const tax of taxDetails) {
+		taxDetails.forEach((tax, index) => {
 			// The server sets every row except "Actual" inclusive or exclusive from the profile's
 			// Tax Inclusive setting (apply_tax_inclusive), whatever the template row says.
 			const isIncluded = taxInclusive && tax.charge_type !== "Actual";
 			let totalTaxAmount = 0;
 
-			for (const { net, taxMap, divisor } of itemNets) {
-				const effectiveRate = rateFor(tax, taxMap);
-
-				if (tax.charge_type === "On Net Total") {
-					totalTaxAmount += isIncluded
-						? (net * effectiveRate) / divisor
-						: (net * effectiveRate) / 100;
-				}
+			for (const { net, divisor, fractions } of itemNets) {
+				const exclusiveNet = isIncluded ? (net * 100) / divisor : net;
+				totalTaxAmount += exclusiveNet * fractions[index];
 			}
 
 			if (tax.charge_type === "Actual") {
@@ -385,7 +408,7 @@ export const useCartStore = defineStore("cart", () => {
 					included_in_print_rate: isIncluded,
 				});
 			}
-		}
+		});
 
 		const extraTaxAccounts: Map<string, number> = new Map();
 
@@ -487,6 +510,12 @@ export const useCartStore = defineStore("cart", () => {
 		}
 		return roundFor(posStore.invoiceCurrency || posStore.currency, total);
 	});
+
+	const returnRefund = computed<ReturnRefund | null>(() =>
+		isReturnMode.value && returnSettlement.value
+			? settleReturn(returnSettlement.value, grandTotal.value)
+			: null,
+	);
 
 	/** What rounding added to (or took off) the total, for display only. */
 	const roundingAdjustment = computed(() => grandTotal.value - unroundedTotal.value);
@@ -847,10 +876,12 @@ export const useCartStore = defineStore("cart", () => {
 		if (!serialNo) {
 			const existing = items.value.find(
 				(i: CartItem) =>
+					!i.gift_card &&
 					i.item_code === item.item_code &&
 					!i.serial_no &&
 					i.uom === (uom || item.uom || item.stock_uom) &&
-					i.batch_no === (batchNo || ""),
+					i.batch_no === (batchNo || "") &&
+					(!isReturnMode.value || i.rate === normalizeItemRate(rate)),
 			);
 			if (existing) {
 				const addQty = isReturnMode.value ? -Math.abs(qty) : qty;
@@ -1003,9 +1034,58 @@ export const useCartStore = defineStore("cart", () => {
 		returnItemCodes.value = allowedItemCodes || items.value.map((i) => i.item_code);
 	}
 
+	function startReturn(source: {
+		invoice: string;
+		customer: { name: string; customer_name?: string };
+		lines: Array<{
+			item_code: string;
+			item_name: string;
+			rate: number;
+			qty: number;
+			uom: string;
+			stock_uom?: string;
+			serial_no?: string;
+			batch_no?: string;
+			gift_card?: string;
+		}>;
+		giftCardRefunds?: GiftCardRefund[];
+		settlement?: ReturnSettlement | null;
+	}): void {
+		clearCart();
+		enterReturnMode(
+			source.invoice,
+			source.lines.map((line) => line.item_code),
+		);
+		setCustomer(source.customer);
+		for (const line of source.lines) {
+			if (!(line.qty > 0)) continue;
+			const added = addItemWithDetails(
+				{
+					item_code: line.item_code,
+					item_name: line.item_name,
+					rate: line.rate,
+					uom: line.uom,
+					stock_uom: line.stock_uom || line.uom,
+				} as POSItem,
+				line.qty,
+				line.rate,
+				line.uom,
+				line.serial_no,
+				line.batch_no,
+			);
+			if (added.success && line.gift_card) {
+				items.value[items.value.length - 1].gift_card = line.gift_card;
+			}
+		}
+		returnGiftCards.value = source.giftCardRefunds || [];
+		returnSettlement.value = source.settlement || null;
+		setGiftCardTender(returnGiftCards.value.length > 0 || items.value.some((row) => !!row.gift_card));
+	}
+
 	function exitReturnMode(): void {
 		isReturnMode.value = false;
 		returnAgainst.value = "";
+		returnSettlement.value = null;
 		returnItemCodes.value = [];
 		clearCart();
 	}
@@ -1816,6 +1896,7 @@ export const useCartStore = defineStore("cart", () => {
 		selectedDeliveryCharge.value = null;
 		giftCardTender.value = false;
 		returnGiftCards.value = [];
+		returnSettlement.value = null;
 	}
 
 	function clearAll(): void {
@@ -2114,6 +2195,7 @@ export const useCartStore = defineStore("cart", () => {
 			returnAgainst: returnAgainst.value,
 			returnItemCodes: copy(returnItemCodes.value),
 			returnGiftCards: copy(returnGiftCards.value),
+			returnSettlement: copy(returnSettlement.value),
 			giftCardTender: giftCardTender.value,
 			sourceOrder: copy(sourceOrder.value),
 			sourceQuotation: sourceQuotation.value,
@@ -2162,6 +2244,7 @@ export const useCartStore = defineStore("cart", () => {
 		returnAgainst.value = snap.returnAgainst;
 		returnItemCodes.value = snap.returnItemCodes;
 		returnGiftCards.value = snap.returnGiftCards;
+		returnSettlement.value = snap.returnSettlement ?? null;
 		giftCardTender.value = snap.giftCardTender;
 		sourceOrder.value = snap.sourceOrder;
 		sourceQuotation.value = snap.sourceQuotation;
@@ -2348,12 +2431,7 @@ export const useCartStore = defineStore("cart", () => {
 	function getReceiptSnapshot(invoiceName: string, cashier = ""): ReceiptSnapshot {
 		const snapshotItems = items.value.map((item: CartItem) => {
 			const gross = item.qty * item.rate;
-			let discount = 0;
-			if (item.discount_percentage) {
-				discount = (gross * item.discount_percentage) / 100;
-			} else if (item.discount_amount) {
-				discount = item.qty < 0 ? -item.discount_amount : item.discount_amount;
-			}
+			const discount = lineDiscount(item);
 			return {
 				item_code: item.item_code,
 				item_name: item.local_item_name || item.item_name,
@@ -2438,6 +2516,8 @@ export const useCartStore = defineStore("cart", () => {
 		items,
 		customer,
 		returnGiftCards,
+		returnSettlement,
+		returnRefund,
 		giftCardTender,
 		isGiftCardSale,
 		addGiftCardLine,
@@ -2530,6 +2610,7 @@ export const useCartStore = defineStore("cart", () => {
 		setDiscount,
 		setItemTax,
 		enterReturnMode,
+		startReturn,
 		exitReturnMode,
 		setLoyalty,
 		clearLoyalty,

@@ -184,7 +184,7 @@ import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { Search, RotateCcw, ArrowLeft, Loader2 } from "lucide-vue-next";
 import __ from "@/lib/translate";
-import type { GiftCardRefund } from "@/types/pos.types";
+import type { GiftCardRefund, ReturnSettlement } from "@/types/pos.types";
 
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ (e: "close"): void }>();
@@ -221,6 +221,7 @@ const isSearching = ref(false);
 const selectedInvoice = ref<SearchInvoice | null>(null);
 const returnItems = ref<ReturnItem[]>([]);
 const giftCardRefunds = ref<GiftCardRefund[]>([]);
+const settlement = ref<ReturnSettlement | null>(null);
 
 let searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
@@ -279,6 +280,7 @@ async function selectInvoice(invoiceName: string) {
 				gift_card?: string;
 			}>;
 			gift_card_refunds?: GiftCardRefund[];
+			settlement?: ReturnSettlement;
 		}>("xpos.api.invoices.get_invoice_for_return", {
 			invoice_name: invoiceName,
 			pos_profile: posStore.profileName,
@@ -304,6 +306,7 @@ async function selectInvoice(invoiceName: string) {
 			gift_card: item.gift_card,
 		}));
 		giftCardRefunds.value = result?.gift_card_refunds || [];
+		settlement.value = result?.settlement || null;
 	} catch (error) {
 		console.error("Error fetching invoice for return:", error);
 	}
@@ -317,42 +320,16 @@ async function processReturn() {
 		showError(prepared.reason || "");
 		return;
 	}
-	cartStore.clearCart();
-	const allowedItemCodes = returnItems.value.map((i) => i.item_code);
-	cartStore.enterReturnMode(selectedInvoice.value.name, allowedItemCodes);
-
-	cartStore.setCustomer({
-		name: selectedInvoice.value.customer || selectedInvoice.value.customer_name,
-		customer_name: selectedInvoice.value.customer_name,
+	cartStore.startReturn({
+		invoice: selectedInvoice.value.name,
+		customer: {
+			name: selectedInvoice.value.customer || selectedInvoice.value.customer_name,
+			customer_name: selectedInvoice.value.customer_name,
+		},
+		lines: returnItems.value.map((item) => ({ ...item, qty: item.return_qty })),
+		giftCardRefunds: giftCardRefunds.value,
+		settlement: settlement.value,
 	});
-
-	for (const item of returnItems.value) {
-		if (item.return_qty > 0) {
-			cartStore.addItemWithDetails(
-				{
-					item_code: item.item_code,
-					item_name: item.item_name,
-					rate: item.rate,
-					uom: item.uom,
-					stock_uom: item.stock_uom || item.uom,
-				},
-				item.return_qty,
-				item.rate,
-				item.uom,
-				item.serial_no,
-				item.batch_no,
-			);
-			if (item.gift_card) {
-				// a returned gift card line must name the card, so the server can void exactly that one
-				const line = cartStore.items.findLast((row) => row.item_code === item.item_code);
-				if (line) line.gift_card = item.gift_card;
-			}
-		}
-	}
-	cartStore.returnGiftCards = giftCardRefunds.value;
-	cartStore.setGiftCardTender(
-		giftCardRefunds.value.length > 0 || returnItems.value.some((i) => !!i.gift_card),
-	);
 
 	close();
 }
@@ -363,6 +340,7 @@ function close() {
 	selectedInvoice.value = null;
 	returnItems.value = [];
 	giftCardRefunds.value = [];
+	settlement.value = null;
 	emit("close");
 }
 </script>
