@@ -12,7 +12,7 @@ is idempotent and lets real failures surface, so it can safely be re-run.
 
 import frappe
 
-from xpos.patches.common import drop_index
+from xpos.patches.common import drop_index, missing_columns
 
 # Indexes the POS reads through constantly. Column order follows the actual
 # WHERE clauses, so the leading columns are the ones queries always filter on.
@@ -41,6 +41,9 @@ INDEXES = (
 		["warehouse", "item_code", "batch_no", "is_cancelled", "posting_date", "posting_time", "creation"],
 		"warehouse_item_batch_cancel_posting_creation",
 	),
+	("Loyalty Point Entry", ["invoice_type", "invoice"], "invoice_type_invoice"),
+	("Loyalty Point Entry", ["redeem_against"], "redeem_against"),
+	("Loyalty Point Entry", ["customer", "company", "expiry_date"], "customer_company_expiry"),
 )
 
 # Nothing in the app issues MATCH ... AGAINST -- item search is entirely
@@ -51,7 +54,8 @@ OBSOLETE_INDEXES = (("Item", "item_name_description_ft"),)
 
 def execute():
 	for doctype, columns, index_name in INDEXES:
-		frappe.logger("xpos").info(frappe.db.has_index(f"tab{doctype}", index_name))
+		if frappe.db.table_exists(doctype) and not missing_columns(f"tab{doctype}", columns):
+			frappe.db.add_index(doctype, columns, index_name)
 
 	for doctype, index_name in OBSOLETE_INDEXES:
 		frappe.logger("xpos").info(drop_index(doctype, index_name))
