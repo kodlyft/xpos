@@ -318,7 +318,7 @@ scheduler_events = {
 # Request Events
 # ----------------
 before_request = ["xpos.reports.execute.guard_direct_request"]
-# after_request = ["xpos.utils.after_request"]
+after_request = ["xpos.pwa.keep_session"]
 
 # Job Events
 # ----------

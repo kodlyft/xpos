@@ -6,6 +6,8 @@ from frappe.website.page_renderers.base_renderer import BaseRenderer
 
 PREFIX = "/xpos/"
 
+PUBLIC = re.compile(r"\A/xpos/[^/]+\.(js|map|webmanifest|svg|png|ico)\Z")
+
 ALLOWED = re.compile(r"\A(sw\.js(\.map)?|workbox-[A-Za-z0-9_-]+\.js(\.map)?|manifest\.webmanifest)\Z")
 
 CONTENT_TYPES = {
@@ -13,6 +15,12 @@ CONTENT_TYPES = {
 	".map": "application/json; charset=utf-8",
 	".webmanifest": "application/manifest+json; charset=utf-8",
 }
+
+
+def keep_session(response=None, request=None):
+	if request and PUBLIC.match(request.path) and hasattr(frappe.local, "cookie_manager"):
+		frappe.local.cookie_manager.cookies.clear()
+		frappe.local.cookie_manager.to_delete.clear()
 
 
 def asset_dir() -> str:
