@@ -299,9 +299,9 @@ async function saveChanges() {
 	try {
 		const payload: Record<string, unknown> = {
 			customer_name: form.value.customer_name,
-			mobile_no: form.value.mobile_no || undefined,
-			email_id: form.value.email_id || undefined,
-			tax_id: form.value.tax_id || undefined,
+			mobile_no: form.value.mobile_no || "",
+			email_id: form.value.email_id || "",
+			tax_id: form.value.tax_id || "",
 			gender: form.value.gender || undefined,
 			referral_code: form.value.referral_code || undefined,
 			birthday: form.value.birthday || undefined,
@@ -319,8 +319,8 @@ async function saveChanges() {
 			name: cartStore.customer.name,
 			customer_name: result.customer_name || form.value.customer_name,
 			image: cartStore.customer.image,
-			mobile_no: result.mobile_no || form.value.mobile_no,
-			email_id: result.email_id || form.value.email_id,
+			mobile_no: result.mobile_no ?? form.value.mobile_no,
+			email_id: result.email_id ?? form.value.email_id,
 		});
 
 		showSuccess(__("Customer updated successfully!"));
