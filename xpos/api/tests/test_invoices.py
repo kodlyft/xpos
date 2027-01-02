@@ -775,3 +775,49 @@ class TestChangeCappedAtOverpayment(unittest.TestCase):
 		invoices.cap_change_at_overpayment(doc)
 		doc.validate_change_amount()
 		self.assertEqual(doc.change_amount, 0)
+
+
+class TestRepeatSearch(unittest.TestCase):
+	@patch("xpos.api.invoices.frappe")
+	def test_search_term_matches_invoice_number_or_customer(self, mock_frappe):
+		mock_frappe.get_list.return_value = []
+		invoices.search_invoices_for_repeat("_Test Company", search_term="Ali")
+		kwargs = mock_frappe.get_list.call_args.kwargs
+		self.assertNotIn("name", kwargs["filters"])
+		self.assertEqual(
+			kwargs["or_filters"],
+			[
+				["name", "like", "%Ali%"],
+				["customer", "like", "%Ali%"],
+				["customer_name", "like", "%Ali%"],
+			],
+		)
+
+	@patch("xpos.api.invoices.frappe")
+	def test_no_search_term_searches_everything(self, mock_frappe):
+		mock_frappe.get_list.return_value = []
+		invoices.search_invoices_for_repeat("_Test Company")
+		self.assertIsNone(mock_frappe.get_list.call_args.kwargs["or_filters"])
+
+
+class TestRepeatLeavesOutGifts(unittest.TestCase):
+	@patch("xpos.api.invoices.get_pos_invoice")
+	@patch("xpos.api.invoices.frappe")
+	def test_pricing_rule_free_line_is_not_repeated(self, mock_frappe, mock_get_invoice):
+		mock_frappe.db.exists.return_value = True
+		paid = frappe._dict(item_code="TOY", item_name="Toy", qty=1, rate=5000, uom="Nos", stock_uom="Nos")
+		free = frappe._dict(paid, rate=0, is_free_item=1)
+		offer = frappe._dict(paid, rate=0, is_offer=1)
+		mock_get_invoice.return_value = SimpleNamespace(
+			name="SINV-1",
+			customer="C",
+			customer_name="C",
+			posting_date="2027-01-01",
+			grand_total=5000,
+			currency="PKR",
+			items=[paid, free, offer],
+		)
+
+		result = invoices.get_invoice_for_repeat("SINV-1")
+
+		self.assertEqual([(i["item_code"], i["rate"]) for i in result["items"]], [("TOY", 5000)])

@@ -2328,8 +2328,6 @@ def search_invoices_for_repeat(
 		"is_return": 0,
 	}
 
-	if search_term:
-		filters["name"] = ["like", f"%{search_term}%"]
 	if customer:
 		filters["customer"] = ["like", f"%{customer}%"]
 	if from_date and to_date:
@@ -2339,9 +2337,16 @@ def search_invoices_for_repeat(
 	elif to_date:
 		filters["posting_date"] = ["<=", to_date]
 
+	or_filters = (
+		[[field, "like", f"%{search_term}%"] for field in ("name", "customer", "customer_name")]
+		if search_term
+		else None
+	)
+
 	invoices = frappe.get_list(
 		doctype,
 		filters=filters,
+		or_filters=or_filters,
 		fields=[
 			"name",
 			"customer",
@@ -2386,7 +2391,7 @@ def get_invoice_for_repeat(invoice_name: str, pos_profile: str = "", doctype: st
 
 	items = []
 	for item in doc.items:
-		if getattr(item, "is_offer", False):
+		if getattr(item, "is_offer", False) or cint(item.get("is_free_item")):
 			continue
 
 		item_data = {

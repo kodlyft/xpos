@@ -444,6 +444,8 @@ def update_customer(customer: str, data: str | dict, pos_profile: str | None = N
 				frappe.PermissionError,
 			)
 
+	sync_primary_contact(doc, data)
+
 	for field in updatable_fields:
 		if field in data:
 			doc.set(field, data[field])
@@ -464,6 +466,39 @@ def update_customer(customer: str, data: str | dict, pos_profile: str | None = N
 		"mobile_no": doc.mobile_no,
 		"email_id": doc.email_id,
 	}
+
+
+def sync_primary_contact(doc, data: dict):
+	"""Write mobile and email to the primary contact, which Customer reads them back from on save."""
+	if not doc.customer_primary_contact or not ("mobile_no" in data or "email_id" in data):
+		return
+	contact = frappe.get_doc("Contact", doc.customer_primary_contact)
+	if "mobile_no" in data:
+		set_primary_row(contact, "phone_nos", "phone", "is_primary_mobile_no", data["mobile_no"])
+	if "email_id" in data:
+		set_primary_row(contact, "email_ids", "email_id", "is_primary", data["email_id"])
+	contact.save(ignore_permissions=True)
+
+
+def set_primary_row(contact, table: str, field: str, flag: str, value: str | None):
+	value = (value or "").strip()
+	rows = contact.get(table)
+	current = next((row for row in rows if cint(row.get(flag))), None)
+	if current and current.get(field) == value:
+		return
+	if not value:
+		if current:
+			contact.remove(current)
+		return
+	match = next((row for row in rows if row.get(field) == value), None)
+	if match:
+		if current:
+			current.set(flag, 0)
+		match.set(flag, 1)
+	elif current:
+		current.set(field, value)
+	else:
+		contact.append(table, {field: value, flag: 1})
 
 
 SEARCH_FIELDS = ("name", "customer_name", "mobile_no", "email_id", "tax_id")

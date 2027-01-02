@@ -13116,4 +13116,3 @@ msgstr ""
 #, python-brace-format
 msgid "← → cycle • 1-{0} select"
 msgstr ""
-
