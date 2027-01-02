@@ -37,17 +37,17 @@ const line = (overrides: Record<string, unknown>) => ({
 describe("what a return pays back", () => {
 	it("pays back only what was paid on a sale sold partly on credit", () => {
 		const settlement = { grand_total: 20000, loyalty_amount: 0, returned_amount: 0, outstanding: 15000 };
-		expect(settleReturn(settlement, -20000)).toEqual({ refund: 5000, loyalty: 0, owed: 15000 });
+		expect(settleReturn(settlement, -20000)).toEqual({ refund: 5000, loyalty: 0, owed: 15000, kept: 0 });
 	});
 
 	it("clears what is owed before paying anything back", () => {
 		const settlement = { grand_total: 20000, loyalty_amount: 0, returned_amount: 0, outstanding: 15000 };
-		expect(settleReturn(settlement, -10000)).toEqual({ refund: 0, loyalty: 0, owed: 10000 });
+		expect(settleReturn(settlement, -10000)).toEqual({ refund: 0, loyalty: 0, owed: 10000, kept: 0 });
 	});
 
 	it("gives the points back as points, not as cash", () => {
 		const settlement = { grand_total: 20000, loyalty_amount: 5000, returned_amount: 0, outstanding: 0 };
-		expect(settleReturn(settlement, -20000)).toEqual({ refund: 15000, loyalty: 5000, owed: 0 });
+		expect(settleReturn(settlement, -20000)).toEqual({ refund: 15000, loyalty: 5000, owed: 0, kept: 0 });
 	});
 
 	it("gives points back in proportion to the goods, over several returns", () => {
@@ -55,12 +55,37 @@ describe("what a return pays back", () => {
 			{ grand_total: 20000, loyalty_amount: 5000, returned_amount: 0, outstanding: 0 },
 			-8000,
 		);
-		expect(first).toEqual({ refund: 6000, loyalty: 2000, owed: 0 });
+		expect(first).toEqual({ refund: 6000, loyalty: 2000, owed: 0, kept: 0 });
 		const rest = settleReturn(
 			{ grand_total: 20000, loyalty_amount: 5000, returned_amount: 8000, outstanding: 0 },
 			-12000,
 		);
-		expect(rest).toEqual({ refund: 9000, loyalty: 3000, owed: 0 });
+		expect(rest).toEqual({ refund: 9000, loyalty: 3000, owed: 0, kept: 0 });
+	});
+
+	const spent = (used: number, returned = 0) => ({
+		grand_total: 50000,
+		loyalty_amount: 0,
+		returned_amount: returned,
+		outstanding: 0,
+		spent_points: { eligible: 50000, factor: 1000, used, returned, value: 100 },
+	});
+
+	it("keeps the value of earned points the customer already spent", () => {
+		expect(settleReturn(spent(40), -50000)).toEqual({ refund: 46000, loyalty: 0, owed: 0, kept: 4000 });
+	});
+
+	it("keeps nothing while the points left still cover what was spent", () => {
+		expect(settleReturn(spent(40), -10000)).toEqual({ refund: 10000, loyalty: 0, owed: 0, kept: 0 });
+	});
+
+	it("keeps only the spent points each further return takes away", () => {
+		expect(settleReturn(spent(40, 10000), -20000)).toEqual({
+			refund: 18000,
+			loyalty: 0,
+			owed: 0,
+			kept: 2000,
+		});
 	});
 });
 
@@ -125,7 +150,7 @@ describe("filling a return cart", () => {
 			settlement: { grand_total: 20000, loyalty_amount: 0, returned_amount: 0, outstanding: 15000 },
 		});
 
-		expect(cart.returnRefund).toEqual({ refund: 5000, loyalty: 0, owed: 15000 });
+		expect(cart.returnRefund).toEqual({ refund: 5000, loyalty: 0, owed: 15000, kept: 0 });
 	});
 });
 

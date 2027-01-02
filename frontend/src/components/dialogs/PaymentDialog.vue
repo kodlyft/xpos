@@ -127,6 +127,18 @@
 										])
 									}}
 								</p>
+								<p
+									v-if="cartStore.returnRefund?.kept"
+									class="text-xs text-warning-soft-foreground"
+									data-testid="return-spent-points-kept"
+								>
+									{{
+										__(
+											"{0} is kept for loyalty points this sale earned and the customer already spent",
+											[money(cartStore.returnRefund.kept)],
+										)
+									}}
+								</p>
 							</div>
 							<Button
 								variant="ghost"

@@ -620,6 +620,108 @@ class TestReturnMatchesWhatEachLineCost(unittest.TestCase):
 		self.assertEqual(prepared[0]["qty"], -3)
 
 
+class TestFreePiecesComeBackWithWhatEarnedThem(unittest.TestCase):
+	"""A free piece goes back when the paid products left no longer earn it."""
+
+	buy_one_get_one = frappe._dict(
+		apply_on="Item Code", same_item=1, min_qty=1, free_qty=1, is_recursive=0, recurse_for=0
+	)
+
+	@patch("xpos.api.invoices.frappe")
+	def call_validator(self, sold, items, mock_frappe, rule=None, returned=None):
+		mock_frappe.db.exists.return_value = True
+		mock_frappe.get_doc.return_value = SimpleNamespace(
+			customer="CUST-1", customer_name="Customer 1", items=sold
+		)
+		mock_frappe.db.sql.return_value = returned or []
+		mock_frappe.db.get_value.return_value = rule
+		mock_frappe.throw.side_effect = frappe.ValidationError
+		return invoices.validate_return_invoice("INV-001", "CUST-1", items)
+
+	def sold(self, paid=1, free=1):
+		return [
+			SoldLine(
+				name="PAID",
+				item_code="ITEM",
+				item_name="Item",
+				qty=paid,
+				rate=5000,
+				net_amount=5000 * paid,
+				pricing_rules='["PRLE-1"]',
+			),
+			SoldLine(
+				name="FREE",
+				item_code="ITEM",
+				item_name="Item",
+				qty=free,
+				rate=0,
+				net_amount=0,
+				is_free_item=1,
+				pricing_rules='["PRLE-1"]',
+			),
+		]
+
+	def test_returning_only_the_paid_piece_asks_for_the_free_one(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.call_validator(
+				self.sold(), [{"item_code": "ITEM", "qty": -1, "rate": 5000}], rule=self.buy_one_get_one
+			)
+
+	def test_returning_both_pieces_is_accepted(self):
+		prepared = self.call_validator(
+			self.sold(),
+			[{"item_code": "ITEM", "qty": -1, "rate": 5000}, {"item_code": "ITEM", "qty": -1, "rate": 0}],
+			rule=self.buy_one_get_one,
+		)
+
+		self.assertEqual(sorted(row["sales_invoice_item"] for row in prepared), ["FREE", "PAID"])
+
+	def test_the_free_piece_stays_while_the_paid_ones_left_still_earn_it(self):
+		prepared = self.call_validator(
+			self.sold(paid=2), [{"item_code": "ITEM", "qty": -1, "rate": 5000}], rule=self.buy_one_get_one
+		)
+
+		self.assertEqual([row["sales_invoice_item"] for row in prepared], ["PAID"])
+
+	def test_a_recursive_rule_asks_back_only_what_is_no_longer_earned(self):
+		every_two = frappe._dict(
+			apply_on="Item Code",
+			same_item=1,
+			min_qty=2,
+			free_qty=1,
+			is_recursive=1,
+			recurse_for=2,
+			round_free_qty=1,
+		)
+		with self.assertRaises(frappe.ValidationError):
+			self.call_validator(
+				self.sold(paid=4, free=2), [{"item_code": "ITEM", "qty": -2, "rate": 5000}], rule=every_two
+			)
+		prepared = self.call_validator(
+			self.sold(paid=4, free=2),
+			[{"item_code": "ITEM", "qty": -2, "rate": 5000}, {"item_code": "ITEM", "qty": -1, "rate": 0}],
+			rule=every_two,
+		)
+
+		self.assertEqual(len(prepared), 2)
+
+	def test_a_rule_gone_since_the_sale_asks_back_in_proportion(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.call_validator(
+				self.sold(paid=2, free=2), [{"item_code": "ITEM", "qty": -1, "rate": 5000}], rule=None
+			)
+
+	def test_the_free_piece_returned_before_is_not_asked_again(self):
+		prepared = self.call_validator(
+			self.sold(),
+			[{"item_code": "ITEM", "qty": -1, "rate": 5000}],
+			rule=self.buy_one_get_one,
+			returned=[frappe._dict(row_name="FREE", returned_qty=1)],
+		)
+
+		self.assertEqual([row["sales_invoice_item"] for row in prepared], ["PAID"])
+
+
 class ReturnedRow(SoldLine):
 	pass
 
@@ -689,6 +791,56 @@ class TestReturnSettlement(unittest.TestCase):
 		self.assertEqual((first.refund, first.loyalty), (6000, 2000))
 		self.assertEqual((rest.refund, rest.loyalty), (9000, 3000))
 
+	def spent(self, used, returned=0):
+		return {
+			"grand_total": 50000,
+			"loyalty_amount": 0,
+			"returned_amount": returned,
+			"outstanding": 0,
+			"spent_points": {
+				"eligible": 50000,
+				"factor": 1000,
+				"used": used,
+				"returned": returned,
+				"value": 100,
+			},
+		}
+
+	def test_the_value_of_spent_earned_points_is_kept_from_the_refund(self):
+		result = self.settle(self.spent(40), -50000)
+
+		self.assertEqual((result.refund, result.kept), (46000, 4000))
+
+	def test_nothing_is_kept_while_the_points_left_cover_what_was_spent(self):
+		result = self.settle(self.spent(40), -10000)
+
+		self.assertEqual((result.refund, result.kept), (10000, 0))
+
+	def test_a_further_return_keeps_only_the_points_it_takes_away(self):
+		result = self.settle(self.spent(40, returned=10000), -20000)
+
+		self.assertEqual((result.refund, result.kept), (18000, 2000))
+
+	@patch("xpos.api.invoices.prepare_invoice_totals_for_loyalty_validation")
+	@patch("xpos.api.invoices.frappe")
+	def test_the_kept_points_are_written_off_to_the_program_account(self, mock_frappe, _prepare):
+		mock_frappe._dict = frappe._dict
+		mock_frappe.get_cached_value.return_value = ("Loyalty Expense - T", "Main - T")
+		original = SimpleNamespace(loyalty_program="LP")
+		original.get = lambda field: getattr(original, field, None)
+		mock_frappe.get_doc.return_value = original
+		doc = SimpleNamespace(
+			doctype="Sales Invoice", return_against="INV-1", currency="PKR", grand_total=-50000
+		)
+		doc.get = lambda field: getattr(doc, field, None)
+		with patch("xpos.api.invoices.return_settlement_basis", return_value=self.spent(40)):
+			invoices.settle_return(doc, {}, -46000)
+
+		self.assertEqual(
+			(doc.write_off_amount, doc.write_off_account, doc.write_off_cost_center),
+			(-4000, "Loyalty Expense - T", "Main - T"),
+		)
+
 	@patch("xpos.api.invoices.prepare_invoice_totals_for_loyalty_validation")
 	@patch("xpos.api.invoices.frappe")
 	def test_paying_back_more_is_refused(self, mock_frappe, _prepare):
@@ -735,6 +887,94 @@ class TestReturnSettlement(unittest.TestCase):
 			invoices.settle_return(doc, {}, -15000)
 
 		self.assertEqual((doc.write_off_amount, doc.write_off_account), (-5000, "Loyalty - T"))
+
+
+class TestSpentEarnedPointsOnReturn(unittest.TestCase):
+	"""A return of a sale whose earned points were spent lowers the earned entry instead of failing."""
+
+	def entry(self):
+		return frappe._dict(
+			name="LPE-EARNED",
+			loyalty_points=50,
+			loyalty_program="LP",
+			loyalty_program_tier="",
+			purchase_amount=50000,
+			used=40,
+		)
+
+	def return_doc(self):
+		doc = MagicMock()
+		doc.doctype = "Sales Invoice"
+		doc.return_against = "INV-1"
+		doc.loyalty_program = "LP"
+		doc.flags = frappe._dict()
+		doc.get = lambda field: {
+			"is_return": 1,
+			"return_against": "INV-1",
+			"loyalty_program": doc.loyalty_program,
+		}.get(field)
+		return doc
+
+	@patch("xpos.api.invoices.spent_earned_entry")
+	@patch("xpos.api.invoices.frappe")
+	def test_erpnext_is_kept_from_booking_the_points_again(self, mock_frappe, mock_entry):
+		mock_entry.return_value = self.entry()
+		doc = self.return_doc()
+
+		invoices.hold_earned_points(doc)
+
+		self.assertIsNone(doc.loyalty_program)
+		self.assertEqual(doc.flags.xpos_loyalty_program, "LP")
+
+	@patch("xpos.api.invoices.spent_earned_entry", return_value=None)
+	@patch("xpos.api.invoices.frappe")
+	def test_unspent_points_are_left_to_erpnext(self, mock_frappe, _entry):
+		doc = self.return_doc()
+
+		invoices.hold_earned_points(doc)
+
+		self.assertEqual(doc.loyalty_program, "LP")
+
+	@patch("xpos.api.invoices.points_per_amount", return_value=1000)
+	@patch("xpos.api.invoices.spent_earned_entry")
+	@patch("xpos.api.invoices.frappe")
+	def test_the_entry_keeps_what_was_spent_when_all_is_returned(self, mock_frappe, mock_entry, _factor):
+		mock_entry.return_value = self.entry()
+		mock_frappe.get_doc.return_value = frappe._dict(name="INV-1", grand_total=50000, loyalty_amount=0)
+		mock_frappe.get_all.return_value = [-50000]
+		doc = self.return_doc()
+		doc.flags.xpos_loyalty_program = "LP"
+
+		invoices.lower_earned_points(doc)
+
+		self.assertEqual(doc.loyalty_program, "LP")
+		mock_frappe.db.set_value.assert_called_once_with(
+			"Loyalty Point Entry",
+			"LPE-EARNED",
+			{"loyalty_points": 40, "purchase_amount": 0},
+			update_modified=False,
+		)
+
+	@patch("xpos.api.invoices.points_per_amount", return_value=1000)
+	@patch("xpos.api.invoices.spent_earned_entry")
+	@patch("xpos.api.invoices.frappe")
+	def test_a_partial_return_lowers_the_entry_to_what_is_still_earned(
+		self, mock_frappe, mock_entry, _factor
+	):
+		mock_entry.return_value = frappe._dict(self.entry(), used=10)
+		mock_frappe.get_doc.return_value = frappe._dict(name="INV-1", grand_total=50000, loyalty_amount=0)
+		mock_frappe.get_all.return_value = [-20000]
+		doc = self.return_doc()
+		doc.flags.xpos_loyalty_program = "LP"
+
+		invoices.lower_earned_points(doc)
+
+		mock_frappe.db.set_value.assert_called_once_with(
+			"Loyalty Point Entry",
+			"LPE-EARNED",
+			{"loyalty_points": 30, "purchase_amount": 30000},
+			update_modified=False,
+		)
 
 
 if __name__ == "__main__":
