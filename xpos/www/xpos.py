@@ -6,9 +6,10 @@ from xpos.constants import RTL_LANGUAGES
 
 
 def get_context(context):
+	lang = frappe.local.lang
 	context.boot = get()
 	if frappe.session.user == "Guest":
-		context.boot["lang"] = frappe.local.lang
+		frappe.local.lang = context.boot["lang"] = lang
 		context.boot["__messages"] = get_messages_for_boot()
 	# get_csrf_token() saves the token on the session. A token generated here and not saved passes
 	# only until something else (the desk in another tab) creates the session's real token; after
