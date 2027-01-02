@@ -258,7 +258,7 @@ doc_events = {
 # Request Events
 # ----------------
 # before_request = ["xpos.utils.before_request"]
-# after_request = ["xpos.utils.after_request"]
+after_request = ["xpos.pwa.keep_session"]
 
 # Job Events
 # ----------
