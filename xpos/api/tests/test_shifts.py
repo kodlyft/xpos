@@ -65,6 +65,18 @@ class TestGetOpeningData(unittest.TestCase):
 		self.assertIn("Test Company 1", company_names)
 		self.assertIn("Test Company 2", company_names)
 
+	@patch("xpos.api.shifts.frappe")
+	def test_payment_methods_come_in_the_order_of_the_profile(self, mock_frappe):
+		mock_frappe.session.user = "cashier@test.com"
+		mock_frappe.db.sql.return_value = [
+			{"name": "POS-PROFILE-1", "company": "Test Company", "currency": "USD", "warehouse": "W1"}
+		]
+		mock_frappe.get_list.return_value = []
+
+		shifts.get_opening_data()
+
+		self.assertEqual(mock_frappe.get_list.call_args.kwargs["order_by"], "parent, idx")
+
 
 class TestOpenShift(unittest.TestCase):
 	"""Tests for open_shift function."""

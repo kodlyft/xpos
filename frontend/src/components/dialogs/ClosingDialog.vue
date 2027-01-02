@@ -285,7 +285,7 @@ import { isElectron } from "@/services/electronBridge";
 import type { InvoiceData } from "@/types/pos.types";
 import ConfirmDialog from "@/components/dialogs/ConfirmDialog.vue";
 import { useMoney } from "@/composables/useMoney";
-import { showSuccess, showError } from "@/services/api";
+import { showSuccess, showError, showInfo } from "@/services/api";
 import { hasPermission } from "@/services/userRights";
 import { formatFor, precisionFor, roundFor } from "@/composables/useCurrency";
 import type { ShiftModeTotal } from "@/types/pos.types";
@@ -394,11 +394,20 @@ function buildClosingDetails(data: ClosingSummary): ClosingDetail[] {
 	});
 }
 
+async function loadTotals() {
+	const data = (await posStore.fetchClosingData()) as ClosingSummary | undefined;
+	summary.value = data || null;
+	if (data) closingDetails.value = buildClosingDetails(data);
+}
+
 onMounted(async () => {
 	try {
-		const data = (await posStore.fetchClosingData()) as ClosingSummary | undefined;
-		summary.value = data || null;
-		if (data) closingDetails.value = buildClosingDetails(data);
+		if (!isElectron()) await sendQueuedSales();
+	} catch (error) {
+		console.error("Sending the waiting sales failed:", error);
+	}
+	try {
+		await loadTotals();
 	} catch (error) {
 		showError(__("Failed to load shift data"));
 	} finally {
@@ -412,20 +421,38 @@ function calculateDifference(index: number) {
 	detail.difference = roundFor(detail.currency, (detail.closing_amount || 0) - detail.expected_amount);
 }
 
-async function queuedSalesAllowClosing(acceptRefused: boolean): Promise<boolean> {
-	if (isElectron()) return true;
+function shiftQueue() {
+	const shift = posStore.posOpeningShift?.name;
+	return useOfflineStore().pendingInvoices.filter((invoice) => {
+		const data = invoice.data as Partial<InvoiceData> & { is_draft?: boolean };
+		return !data?.is_draft && (!data?.pos_opening_shift || data.pos_opening_shift === shift);
+	});
+}
+
+async function sendQueuedSales() {
 	const offlineStore = useOfflineStore();
 	for (let waited = 0; offlineStore.isSyncing && waited < 150; waited++) {
 		await new Promise((resolve) => setTimeout(resolve, 200));
 	}
 	await offlineStore.syncPendingInvoices();
 	await offlineStore.loadPendingInvoices();
+	return shiftQueue();
+}
 
-	const shift = posStore.posOpeningShift?.name;
-	const ofShift = offlineStore.pendingInvoices.filter((invoice) => {
-		const data = invoice.data as Partial<InvoiceData> & { is_draft?: boolean };
-		return !data?.is_draft && (!data?.pos_opening_shift || data.pos_opening_shift === shift);
-	});
+async function queuedSalesAllowClosing(acceptRefused: boolean): Promise<boolean> {
+	if (isElectron()) return true;
+	await useOfflineStore().loadPendingInvoices();
+	const queuedBefore = shiftQueue().length;
+	const ofShift = await sendQueuedSales();
+	if (ofShift.length < queuedBefore) {
+		await loadTotals();
+		showInfo(
+			__(
+				"Sales that were waiting have been sent, so the expected amounts changed. Count again, then close the shift.",
+			),
+		);
+		return false;
+	}
 	const waiting = ofShift.filter((invoice) => invoice.status !== "dead_letter").length;
 	if (waiting) {
 		showError(
