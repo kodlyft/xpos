@@ -101,6 +101,7 @@ def delete_draft_invoices(pos_opening_shift, pos_profile):
 			doctype,
 			invoice_name,
 			force=True,
+			ignore_permissions=True,
 		)
 
 

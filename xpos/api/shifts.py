@@ -307,7 +307,7 @@ def get_opening_data():
 			filters={"parent": ["in", profile_names]},
 			fields=["parent", "mode_of_payment", "default"],
 			limit_page_length=0,
-			order_by="parent",
+			order_by="parent, idx",
 			ignore_permissions=True,
 		)
 		data["payment_methods"] = payment_methods

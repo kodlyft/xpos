@@ -7,9 +7,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 
-const { closeShift, showError, offline } = vi.hoisted(() => ({
+const { closeShift, showError, showInfo, fetchClosingData, offline } = vi.hoisted(() => ({
 	closeShift: vi.fn(),
 	showError: vi.fn(),
+	showInfo: vi.fn(),
+	fetchClosingData: vi.fn(),
 	offline: {
 		isSyncing: false,
 		pendingInvoices: [] as Record<string, unknown>[],
@@ -18,7 +20,7 @@ const { closeShift, showError, offline } = vi.hoisted(() => ({
 	},
 }));
 
-vi.mock("@/services/api", () => ({ call: vi.fn(), showError, showSuccess: vi.fn(), showInfo: vi.fn() }));
+vi.mock("@/services/api", () => ({ call: vi.fn(), showError, showSuccess: vi.fn(), showInfo }));
 vi.mock("@/services/userRights", () => ({ hasPermission: () => true }));
 vi.mock("@/stores/cartSessionStore", () => ({
 	useCartSessionStore: () => ({ shiftCloseBlocker: () => "", unfinishedCount: () => 0 }),
@@ -31,11 +33,7 @@ vi.mock("@/stores/posStore", () => ({
 		invoiceCurrency: "USD",
 		giftCardMode: "",
 		posOpeningShift: { name: "SHIFT-1" },
-		fetchClosingData: async () => ({
-			total_invoices: 1,
-			expected_amounts: { Cash: { amount: 0, currency: "USD" } },
-			opening_balances: { Cash: { amount: 0, currency: "USD" } },
-		}),
+		fetchClosingData,
 		closeShift,
 	}),
 }));
@@ -71,7 +69,13 @@ function buttons(label: string) {
 beforeEach(() => {
 	vi.clearAllMocks();
 	closeShift.mockResolvedValue({ name: "CLOSE-1" });
+	fetchClosingData.mockResolvedValue({
+		total_invoices: 1,
+		expected_amounts: { Cash: { amount: 0, currency: "USD" } },
+		opening_balances: { Cash: { amount: 0, currency: "USD" } },
+	});
 	offline.pendingInvoices = [];
+	offline.syncPendingInvoices.mockImplementation(async () => {});
 });
 
 describe("closing a shift with sales on the device", () => {
@@ -107,5 +111,31 @@ describe("closing a shift with sales on the device", () => {
 		confirm.click();
 		await flushPromises();
 		expect(closeShift).toHaveBeenCalledTimes(1);
+	});
+
+	it("sends what waits before it loads the expected amounts", async () => {
+		const order: string[] = [];
+		offline.syncPendingInvoices.mockImplementation(async () => {
+			order.push("send");
+		});
+		fetchClosingData.mockImplementation(async () => {
+			order.push("totals");
+			return { expected_amounts: { Cash: { amount: 0, currency: "USD" } } };
+		});
+		document.body.innerHTML = "";
+		mount(ClosingDialog, { attachTo: document.body });
+		await flushPromises();
+		expect(order).toEqual(["send", "totals"]);
+	});
+
+	it("loads the amounts again and stops when a waiting sale is sent at closing", async () => {
+		offline.pendingInvoices = [sale("pending")];
+		offline.syncPendingInvoices.mockImplementation(async () => {
+			if (fetchClosingData.mock.calls.length) offline.pendingInvoices = [];
+		});
+		await pressClose();
+		expect(closeShift).not.toHaveBeenCalled();
+		expect(fetchClosingData).toHaveBeenCalledTimes(2);
+		expect(String(showInfo.mock.calls[0][0])).toContain("Count again");
 	});
 });
