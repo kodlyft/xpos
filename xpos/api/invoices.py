@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import math
 import re
 from collections import defaultdict
 from contextlib import suppress
@@ -18,6 +19,8 @@ from xpos.api.exchange import get_currency_precision
 from xpos.api.profile_rules import (
 	check_zero_payable,
 	get_line_rate,
+	offer_matching_lines,
+	parse_rule_names,
 	price_unavailable,
 	repricing_changes,
 	resolve_selling_price_list,
@@ -2069,13 +2072,25 @@ def settle_return(invoice_doc, pos, total_payment: float) -> None:
 				fmt_money(settlement.refund, currency=invoice_doc.currency)
 			)
 		)
-	if settlement.loyalty and original.get("loyalty_redemption_account"):
-		invoice_doc.write_off_amount = -settlement.loyalty
-		invoice_doc.write_off_account = original.loyalty_redemption_account
-		invoice_doc.write_off_cost_center = original.get("loyalty_redemption_cost_center") or pos.get(
-			"write_off_cost_center"
-		)
-		invoice_doc.write_off_outstanding_amount_automatically = 0
+	loyalty = settlement.loyalty if original.get("loyalty_redemption_account") else 0
+	if not (loyalty or settlement.kept):
+		return
+	account = original.get("loyalty_redemption_account") if loyalty else None
+	cost_center = original.get("loyalty_redemption_cost_center") if loyalty else None
+	if not account:
+		account, cost_center = frappe.get_cached_value(
+			"Loyalty Program", original.loyalty_program, ["expense_account", "cost_center"]
+		) or (None, None)
+		if not account:
+			frappe.throw(
+				_(
+					"Set an Expense Account on Loyalty Program {0} to keep the spent points from the refund."
+				).format(original.loyalty_program)
+			)
+	invoice_doc.write_off_amount = -flt(loyalty + settlement.kept, 2)
+	invoice_doc.write_off_account = account
+	invoice_doc.write_off_cost_center = cost_center or pos.get("write_off_cost_center")
+	invoice_doc.write_off_outstanding_amount_automatically = 0
 
 
 def sale_total(doc) -> float:
@@ -2099,7 +2114,117 @@ def return_settlement_basis(original) -> dict:
 		"loyalty_amount": flt(original.loyalty_amount) if cint(original.get("redeem_loyalty_points")) else 0,
 		"returned_amount": flt(sum(sale_total(row) for row in returned), 2),
 		"outstanding": flt(max(outstanding, 0), 2),
+		"spent_points": spent_points_basis(original, returned),
 	}
+
+
+def spent_earned_entry(original):
+	"""The points entry the sale earned, with what later sales already spent of it; None while none is spent."""
+	entries = frappe.get_all(
+		"Loyalty Point Entry",
+		filters={"invoice_type": original.doctype, "invoice": original.name, "loyalty_points": (">", 0)},
+		fields=["name", "loyalty_points", "loyalty_program", "loyalty_program_tier", "purchase_amount"],
+		order_by="purchase_amount desc",
+	)
+	if not entries:
+		return None
+	spent = frappe.get_all(
+		"Loyalty Point Entry",
+		filters={
+			"redeem_against": ("in", [entry.name for entry in entries]),
+			"invoice": ("!=", original.name),
+		},
+		fields=["redeem_against", "loyalty_points"],
+	)
+	if not spent:
+		return None
+	entry = entries[0]
+	entry.used = -sum(cint(row.loyalty_points) for row in spent if row.redeem_against == entry.name)
+	return entry
+
+
+def points_per_amount(entry) -> float:
+	factor = frappe.db.get_value(
+		"Loyalty Program Collection",
+		{"parent": entry.loyalty_program, "tier_name": entry.loyalty_program_tier},
+		"collection_factor",
+	)
+	return flt(factor) or 1
+
+
+def points_earned_after(basis: dict, returned: float) -> int:
+	"""Points the sale earns once ``returned`` of it came back, as ERPNext's make_loyalty_point_entry counts them."""
+	return max(cint((basis["eligible"] - returned) / basis["factor"]), 0)
+
+
+def spent_points_basis(original, returned: list) -> dict | None:
+	entry = spent_earned_entry(original)
+	if not entry:
+		return None
+	return {
+		"eligible": flt(original.grand_total) - cint(original.get("loyalty_amount")),
+		"factor": points_per_amount(entry),
+		"used": entry.used,
+		"returned": flt(sum(abs(flt(row.grand_total)) for row in returned), 2),
+		"value": flt(frappe.get_cached_value("Loyalty Program", entry.loyalty_program, "conversion_factor")),
+	}
+
+
+def spent_points_kept(basis: dict | None, return_total: float) -> float:
+	"""Value of the spent points this return takes away from the sale, kept from the refund."""
+	if not basis:
+		return 0
+
+	def short(returned: float) -> int:
+		return max(basis["used"] - points_earned_after(basis, returned), 0)
+
+	points = short(basis["returned"] + return_total) - short(basis["returned"])
+	return flt(max(points, 0) * basis["value"], 2)
+
+
+def hold_earned_points(doc, method=None) -> None:
+	"""Keep ERPNext from booking the sale's points again: it refuses once any are spent (see lower_earned_points)."""
+	if not (cint(doc.get("is_return")) and doc.get("return_against") and doc.get("loyalty_program")):
+		return
+	if cint(doc.get("is_consolidated")):
+		return
+	if spent_earned_entry(frappe.get_doc(doc.doctype, doc.return_against)):
+		doc.flags.xpos_loyalty_program = doc.loyalty_program
+		doc.loyalty_program = None
+
+
+def lower_earned_points(doc) -> None:
+	"""Set the earned entry to what the sale still earns after its returns, never below what was spent of it."""
+	program = doc.flags.pop("xpos_loyalty_program", None)
+	if not program:
+		return
+	doc.loyalty_program = program
+	doc.db_set("loyalty_program", program, update_modified=False)
+	original = frappe.get_doc(doc.doctype, doc.return_against)
+	entry = spent_earned_entry(original)
+	if not entry:
+		return
+	returned = sum(
+		abs(flt(total))
+		for total in frappe.get_all(
+			doc.doctype,
+			filters={"return_against": original.name, "docstatus": 1, "is_return": 1},
+			pluck="grand_total",
+		)
+	)
+	basis = {
+		"eligible": flt(original.grand_total) - cint(original.get("loyalty_amount")),
+		"factor": points_per_amount(entry),
+	}
+	frappe.db.set_value(
+		"Loyalty Point Entry",
+		entry.name,
+		{
+			"loyalty_points": max(points_earned_after(basis, returned), entry.used),
+			"purchase_amount": max(basis["eligible"] - returned, 0),
+		},
+		update_modified=False,
+	)
 
 
 def loyalty_back_by(basis: dict, returned: float) -> float:
@@ -2116,6 +2241,7 @@ def rebook_redeemed_points(doc, method=None) -> None:
 	"""Redeem again the points of a sale that its returns do not give back (ERPNext frees them all)."""
 	if not (cint(doc.get("is_return")) and doc.get("return_against")):
 		return
+	lower_earned_points(doc)
 	original = frappe.get_doc(doc.doctype, doc.return_against)
 	points = cint(original.get("loyalty_points"))
 	if not (cint(original.get("redeem_loyalty_points")) and points and original.get("loyalty_program")):
@@ -2176,7 +2302,8 @@ def return_settlement(original, return_total: float) -> frappe._dict:
 	loyalty = flt(max(0, loyalty_back_by(basis, before + total) - loyalty_back_by(basis, before)), 2)
 	after_points = flt(total - loyalty, 2)
 	owed = flt(min(after_points, basis["outstanding"]), 2)
-	return frappe._dict(loyalty=loyalty, owed=owed, refund=flt(after_points - owed, 2))
+	kept = flt(min(spent_points_kept(basis.get("spent_points"), total), after_points - owed), 2)
+	return frappe._dict(loyalty=loyalty, owed=owed, kept=kept, refund=flt(after_points - owed - kept, 2))
 
 
 @frappe.whitelist()
@@ -2416,8 +2543,159 @@ def _validate_return_invoice(return_against: str, customer: str, items: str | li
 				)
 			)
 
+	def left_after(source_item) -> float:
+		return max(left_on(source_item), 0)
+
+	owed = free_pieces_owed(original.items, left_after)
+	if owed:
+		frappe.throw(
+			_("Also return {0}: given free with the products that come back.").format(
+				", ".join(f"{flt(qty, 3):g} × {name}" for name, qty in owed)
+			)
+		)
+
 	prepared_items = [row for index in range(len(items)) for row in prepared_by_line[index]]
 	return prepared_items
+
+
+def is_given_row(row) -> bool:
+	return bool(cint(row.get("is_free_item")) or cint(row.get("is_offer")))
+
+
+def free_pieces_owed(rows, left_after) -> list[tuple[str, float]]:
+	"""Free pieces the customer would keep although the paid products left no longer earn them."""
+	paid_rows = [row for row in rows if not is_given_row(row)]
+	given_groups = defaultdict(list)
+	for row in rows:
+		if cint(row.get("is_free_item")):
+			rule_names = parse_rule_names(row.get("pricing_rules"))
+			given_groups[("Pricing Rule", rule_names[0] if rule_names else "", row.item_code)].append(row)
+		elif cint(row.get("is_offer")):
+			given_groups[("POS Offer", row.get("offers") or "", row.item_code)].append(row)
+
+	owed = []
+	for (kind, source, item_code), given_rows in given_groups.items():
+		kept = sum(left_after(row) for row in given_rows)
+		if kept <= 0:
+			continue
+		given = sum(flt(row.qty) for row in given_rows)
+		earned = free_qty_still_earned(kind, source, item_code, paid_rows, given, left_after)
+		if kept > earned + 0.0001:
+			owed.append((given_rows[0].get("item_name") or item_code, kept - earned))
+	return owed
+
+
+def free_qty_still_earned(kind, source, item_code, paid_rows, given, left_after) -> float:
+	"""What the paid products left still earn; in proportion when the rule no longer gives what the sale got."""
+	earn = None
+	if kind == "Pricing Rule":
+		earn = pricing_rule_earning(source, item_code, paid_rows)
+	elif source and frappe.db.exists("POS Offer", source):
+		earn = offer_earning(frappe.get_cached_doc("POS Offer", source), paid_rows)
+
+	def sold(row) -> float:
+		return flt(row.qty)
+
+	if earn and abs(earn(sold) - given) < 0.0001:
+		return earn(left_after)
+
+	linked = [row for row in paid_rows if source in parse_rule_names(row.get("pricing_rules"))] or paid_rows
+	paid = sum(flt(row.qty) for row in linked)
+	if not paid:
+		return 0
+	return math.floor(given * sum(left_after(row) for row in linked) / paid + 0.0001)
+
+
+def pricing_rule_earning(rule_name: str, item_code: str, paid_rows: list):
+	rule = (
+		frappe.db.get_value(
+			"Pricing Rule",
+			rule_name,
+			[
+				"apply_on",
+				"same_item",
+				"mixed_conditions",
+				"min_qty",
+				"max_qty",
+				"free_qty",
+				"is_recursive",
+				"recurse_for",
+				"apply_recursion_over",
+				"round_free_qty",
+			],
+			as_dict=True,
+		)
+		if rule_name
+		else None
+	)
+	if not rule:
+		return None
+	rows = [
+		row
+		for row in paid_rows
+		if rule_name in parse_rule_names(row.get("pricing_rules"))
+		and (not cint(rule.same_item) or row.item_code == item_code)
+	]
+	if not rows:
+		return None
+	if cint(rule.same_item) or cint(rule.mixed_conditions) or rule.apply_on == "Transaction":
+		groups = [rows]
+	else:
+		by_item = defaultdict(list)
+		for row in rows:
+			by_item[row.item_code].append(row)
+		groups = list(by_item.values())
+
+	def earn(qty_of) -> float:
+		return sum(
+			rule_free_qty(
+				rule,
+				sum(qty_of(row) for row in group),
+				sum(qty_of(row) * (flt(row.get("conversion_factor")) or 1) for row in group),
+			)
+			for group in groups
+		)
+
+	return earn
+
+
+def rule_free_qty(rule, qty: float, stock_qty: float) -> float:
+	"""Free qty of a Product pricing rule for ``qty`` paid, as ERPNext's get_product_discount_rule gives it."""
+	if qty <= 0:
+		return 0
+	if (flt(rule.min_qty) and stock_qty < flt(rule.min_qty)) or (
+		flt(rule.max_qty) and stock_qty > flt(rule.max_qty)
+	):
+		return 0
+	free = flt(rule.free_qty) or 1
+	if not cint(rule.is_recursive) or rule.apply_on == "Transaction":
+		return free
+	over = qty - flt(rule.apply_recursion_over)
+	if over <= 0:
+		return free
+	recurse_for = flt(rule.recurse_for) or 1
+	earned = (over // recurse_for) * free if cint(rule.round_free_qty) else over * free / recurse_for
+	if flt(rule.apply_recursion_over) and flt(rule.apply_recursion_over) == flt(rule.min_qty):
+		earned += free
+	return earned
+
+
+def offer_earning(offer, paid_rows: list):
+	if offer.offer != "Give Product" or flt(offer.given_qty) <= 0:
+		return None
+
+	def earn(qty_of) -> float:
+		lines = [
+			{"item_code": row.item_code, "qty": qty_of(row), "rate": paid_rate(row)}
+			for row in paid_rows
+			if qty_of(row) > 0
+		]
+		matching = offer_matching_lines(offer, lines)
+		if not matching:
+			return 0
+		return flt(offer.given_qty) * (len(matching) if cint(offer.replace_item) else 1)
+
+	return earn
 
 
 @frappe.whitelist()

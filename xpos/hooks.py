@@ -181,17 +181,17 @@ doc_events = {
 	"Sales Invoice": {
 		"validate": "xpos.x_pos.api.invoice.validate",
 		"before_print": "xpos.api.print_formats.enforce_reprint_right",
-		"before_submit": "xpos.x_pos.api.invoice.before_submit",
+		"before_submit": ["xpos.x_pos.api.invoice.before_submit", "xpos.api.invoices.hold_earned_points"],
 		"on_submit": "xpos.api.invoices.rebook_redeemed_points",
-		"before_cancel": "xpos.x_pos.api.invoice.before_cancel",
+		"before_cancel": ["xpos.x_pos.api.invoice.before_cancel", "xpos.api.invoices.hold_earned_points"],
 		"on_cancel": ["xpos.x_pos.api.invoice.on_cancel", "xpos.api.invoices.rebook_redeemed_points"],
 	},
 	"POS Invoice": {
 		"validate": "xpos.x_pos.api.invoice.validate",
 		"before_print": "xpos.api.print_formats.enforce_reprint_right",
-		"before_submit": "xpos.x_pos.api.invoice.before_submit",
+		"before_submit": ["xpos.x_pos.api.invoice.before_submit", "xpos.api.invoices.hold_earned_points"],
 		"on_submit": "xpos.api.invoices.rebook_redeemed_points",
-		"before_cancel": "xpos.x_pos.api.invoice.before_cancel",
+		"before_cancel": ["xpos.x_pos.api.invoice.before_cancel", "xpos.api.invoices.hold_earned_points"],
 		"on_cancel": ["xpos.x_pos.api.invoice.on_cancel", "xpos.api.invoices.rebook_redeemed_points"],
 	},
 	"Mode of Payment": {

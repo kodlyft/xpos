@@ -462,11 +462,20 @@ export interface IssuedGiftCard {
 	valid_upto?: string | null;
 }
 
+export interface SpentPoints {
+	eligible: number;
+	factor: number;
+	used: number;
+	returned: number;
+	value: number;
+}
+
 export interface ReturnSettlement {
 	grand_total: number;
 	loyalty_amount: number;
 	returned_amount: number;
 	outstanding: number;
+	spent_points?: SpentPoints | null;
 }
 
 export interface GiftCardRefund {
