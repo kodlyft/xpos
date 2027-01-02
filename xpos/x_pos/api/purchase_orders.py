@@ -2350,8 +2350,6 @@ def get_item_purchase_details(item_code: str, pos_profile: str | None = None) ->
 	selling_price_list = get_price_list("selling", pos_profile)
 
 	selling_rate = row_sale_price(item_code, selling_price_list, purchase_cf)
-	if not selling_rate:
-		selling_rate = flt(item.standard_selling_rate) * (flt(purchase_cf) or 1)
 
 	barcodes = [b.barcode for b in (item.barcodes or []) if b.barcode]
 

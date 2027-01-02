@@ -1921,6 +1921,11 @@ class TestPurchasePrices(HardeningTestCase):
 		self.assertEqual((details["purchase_uom"], details["purchase_cf"]), ("Box", 12))
 		self.assertEqual(details["buying_rate"], 120)
 
+	def test_item_without_a_selling_price_comes_with_an_empty_one(self):
+		frappe.db.delete("Item Price", {"item_code": ITEM_B, "selling": 1})
+		self.price(10, "Nos")
+		self.assertEqual(flt(self.details()["selling_rate"]), 0)
+
 	def test_uom_specific_price_takes_precedence(self):
 		self.price(10, "Nos")
 		self.price(100, "Box")
