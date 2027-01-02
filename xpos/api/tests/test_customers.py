@@ -282,3 +282,82 @@ class TestCustomerGroupFiltering(unittest.TestCase):
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+class Row(frappe._dict):
+	def set(self, key, value):
+		self[key] = value
+
+
+class FakeContact(SimpleNamespace):
+	def get(self, table):
+		return getattr(self, table)
+
+	def append(self, table, row):
+		getattr(self, table).append(Row(row))
+
+	def remove(self, row):
+		for table in (self.phone_nos, self.email_ids):
+			if row in table:
+				table.remove(row)
+
+
+def contact_with(phones=(), emails=()):
+	return FakeContact(
+		phone_nos=[Row(phone=p, is_primary_mobile_no=int(i == 0)) for i, p in enumerate(phones)],
+		email_ids=[Row(email_id=e, is_primary=int(i == 0)) for i, e in enumerate(emails)],
+		save=MagicMock(),
+	)
+
+
+def primary(contact, table, field, flag):
+	return [row[field] for row in contact.get(table) if row.get(flag)]
+
+
+class TestCustomerEditReachesPrimaryContact(unittest.TestCase):
+	def setUp(self):
+		self.customer = MagicMock(customer_primary_contact="CONT-1")
+
+	def sync(self, contact, data):
+		with patch("xpos.api.customers.frappe.get_doc", return_value=contact):
+			customers.sync_primary_contact(self.customer, data)
+
+	def test_new_mobile_replaces_the_primary_number(self):
+		contact = contact_with(phones=["3001112233"])
+		self.sync(contact, {"mobile_no": "3009998877"})
+		self.assertEqual(primary(contact, "phone_nos", "phone", "is_primary_mobile_no"), ["3009998877"])
+		self.assertEqual(len(contact.phone_nos), 1)
+		contact.save.assert_called_once_with(ignore_permissions=True)
+
+	def test_existing_number_becomes_primary_without_a_duplicate(self):
+		contact = contact_with(phones=["3001112233", "3009998877"])
+		self.sync(contact, {"mobile_no": "3009998877"})
+		self.assertEqual(primary(contact, "phone_nos", "phone", "is_primary_mobile_no"), ["3009998877"])
+		self.assertEqual(len(contact.phone_nos), 2)
+
+	def test_empty_mobile_and_email_are_removed(self):
+		contact = contact_with(phones=["3001112233"], emails=["a@example.com"])
+		self.sync(contact, {"mobile_no": "", "email_id": ""})
+		self.assertEqual(contact.phone_nos, [])
+		self.assertEqual(contact.email_ids, [])
+
+	def test_first_email_is_added_as_primary(self):
+		contact = contact_with()
+		self.sync(contact, {"email_id": "b@example.com"})
+		self.assertEqual(primary(contact, "email_ids", "email_id", "is_primary"), ["b@example.com"])
+
+	def test_unchanged_number_keeps_one_row(self):
+		contact = contact_with(phones=["3001112233"])
+		self.sync(contact, {"mobile_no": "3001112233"})
+		self.assertEqual(len(contact.phone_nos), 1)
+
+	def test_name_only_edit_leaves_the_contact_alone(self):
+		with patch("xpos.api.customers.frappe.get_doc") as get_doc:
+			customers.sync_primary_contact(self.customer, {"customer_name": "X"})
+		get_doc.assert_not_called()
+
+	def test_customer_without_contact_is_left_to_erpnext(self):
+		self.customer.customer_primary_contact = None
+		with patch("xpos.api.customers.frappe.get_doc") as get_doc:
+			customers.sync_primary_contact(self.customer, {"mobile_no": "3009998877"})
+		get_doc.assert_not_called()
